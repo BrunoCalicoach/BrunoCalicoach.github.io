@@ -407,3 +407,6 @@ a.lang-option:hover { color: #ffffff; }
 .brand-mark { width: 30px; height: 30px; flex-shrink: 0; display: block; }
 .brand-footer .brand-mark { width: 40px; height: 40px; }
 @media (max-width: 400px) { .brand { gap: 8px; } .brand-mark { width: 26px; height: 26px; } }
+
+/* The site is dark by design: Samsung Internet's dark mode leaves pages alone that handle dark mode in their stylesheet */
+@media (prefers-color-scheme: dark) { html { color-scheme: dark; } }

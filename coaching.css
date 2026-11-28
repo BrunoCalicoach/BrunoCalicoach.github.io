@@ -678,3 +678,10 @@ a.chip { text-decoration: none; }
 /* The app is dark by design. Samsung Internet's dark mode recolours pages unless their stylesheet handles dark mode
    itself, so say so here as well (the meta color-scheme tag in the page head covers Chrome). */
 @media (prefers-color-scheme: dark) { :root { color-scheme: dark; } }
+
+/* Chart legend: a dot in each line's colour next to its name (weight chart on Progress) */
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 4px; font-size: 13px; color: var(--text-soft); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.lg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+.lg-dot.daily { background: #8c8c8c; }
+.lg-dot.avg { width: 12px; height: 12px; background: #4db8b8; box-shadow: 0 0 0 3px rgba(77,184,184,.18); }

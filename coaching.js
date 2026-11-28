@@ -825,7 +825,11 @@ function renderProgress() {
     el('div', { class: 'card stack' },
       cardHead('chart', 'Weekly average'),
       lineChart(points, { avg, unit: 'kg' }),
-      el('p', { class: 'tiny muted' }, 'Grey: daily weigh-ins. Teal: weekly average. Daily numbers jump with water and food; the weekly average is what counts.'),
+      // Legend with the chart's own colours instead of colour words
+      el('div', { class: 'chart-legend' },
+        el('span', {}, el('i', { class: 'lg-dot daily' }), 'Daily weigh-in'),
+        el('span', {}, el('i', { class: 'lg-dot avg' }), 'Weekly average')),
+      el('p', { class: 'tiny muted' }, 'Daily numbers jump with water and food; the weekly average is what counts.'),
       weekRows.length ? el('div', { class: 'wk-list' }, ...weekRows) : null,
       el('p', { class: 'tiny muted' }, 'Estimated balance: change in weekly average × 7,700 kcal per kg ÷ 7 days. Negative means a deficit. It is a rough guide that settles after 2–3 weeks; aim for at least 4 weigh-ins a week.')),
     measurementsCard(),

@@ -223,7 +223,43 @@ function mealPlanEditor(meals, target, onChange, block, athlete = { name: 'Athle
         target ? null : el('p', { class: 'tiny muted', style: 'text-align:center;margin-top:6px' }, 'No targets yet: set them under "Daily targets" below.')),
       allergyNotice,
       ...mealCards,
+      supplementsCard(day),
       settingsCard(day, split)].filter(Boolean));
+  }
+
+  // Supplements for this athlete: name, dose and when (with a meal of every plan, or a time of day). Shown to the
+  // athlete in the matching meal card and in one overview. Stored once per athlete (meals.supplements), not per plan.
+  function supplementsCard(day) {
+    meals.supplements = Array.isArray(meals.supplements) ? meals.supplements : [];
+    const list = meals.supplements;
+    const rows = el('div', { class: 'stack', style: 'gap:8px' });
+    const hint = el('p', { class: 'small muted' }, 'None yet. The athlete sees each one in the meal it goes with, plus one overview.');
+    const whenOptions = () => [...day.meals.map((m, i) => [`meal:${i}`, `With ${m.name.toLowerCase()}`]), ...SUPP_TIMES];
+    const drawRows = () => { hint.classList.toggle('hidden', list.length > 0); rows.replaceChildren(...list.map((s, i) => {
+      const name = el('input', { class: 'field', value: s.name || '', placeholder: 'e.g. Creatine', maxLength: 60, 'aria-label': 'Supplement' });
+      const dose = el('input', { class: 'field', value: s.dose || '', placeholder: 'e.g. 5 g', maxLength: 40, 'aria-label': 'Dose' });
+      const when = el('select', { class: 'select field', 'aria-label': 'When' }, ...whenOptions().map(([v, l]) => el('option', { value: v, selected: v === s.when }, l)));
+      if (!whenOptions().some(([v]) => v === s.when)) when.value = 'any';   // its meal no longer exists (fewer meals a day)
+      const note = el('input', { class: 'field', value: s.note || '', placeholder: 'Note (optional), e.g. with water, not with coffee', maxLength: 120, 'aria-label': 'Note' });
+      name.addEventListener('input', () => { s.name = name.value; onChange(); });
+      dose.addEventListener('input', () => { s.dose = dose.value; onChange(); });
+      when.addEventListener('change', () => { s.when = when.value; onChange(); });
+      note.addEventListener('input', () => { s.note = note.value || undefined; onChange(); });
+      return el('div', { class: 'supp-edit' },
+        el('div', { class: 'supp-edit-top' }, name, dose,
+          el('button', { class: 'kebab', type: 'button', title: 'Remove', 'aria-label': `Remove ${s.name || 'supplement'}`, onclick: () => { list.splice(i, 1); drawRows(); onChange(); } }, '×')),
+        when, note);
+    })); };
+    drawRows();
+    return el('div', { class: 'card tight stack' },
+      el('div', { class: 'row between' }, el('h3', { class: 'row', style: 'gap:8px;margin:0' }, el('span', { class: 'meal-icon' }, icon('pill', 18)), 'Supplements'),
+        el('span', { class: 'tiny muted' }, 'Same for every plan')),
+      hint,
+      rows,
+      el('button', { class: 'btn small', type: 'button', onclick: () => {
+        list.push({ id: uid(), name: '', dose: '', when: day.meals.length ? 'meal:0' : 'any' }); drawRows(); onChange();
+        rows.lastElementChild?.querySelector('input')?.focus();
+      } }, '+ Add supplement'));
   }
 
   // Less used settings, folded away: meals a day, meal split, fibre/vitamins/minerals of this plan, note above the plans

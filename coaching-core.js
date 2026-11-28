@@ -1,7 +1,4 @@
-function rowVideo(row) {
-  const urls = Object.values(row?.c || {}).flatMap((v) => String(v || '').match(URL_RE) || []);
-  return urls.find((u) => youtubeInfo(u)) || urls[0] || null;   // YouTube first, any other link otherwise
-}// Shared code for the 1-on-1 coaching app (coaching.html for athletes, coach.html for Bruno).
+// Shared code for the 1-on-1 coaching app (coaching.html for athletes, coach.html for Bruno).
 // Separate from the challenge: own tables (supabase/coaching.sql), same Supabase project and login.
 // The publishable key is public by design; row level security limits every athlete to their own rows.
 // Add ?demo to either page to try everything with sample data kept only in this browser.
@@ -53,6 +50,7 @@ const ICONS = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   timer: '<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2M10 3h4"/>',
+  pill: '<path d="M10.5 20.5a4.95 4.95 0 0 1-7-7l7-7a4.95 4.95 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
   play: '<path d="M7 4.5v15l12.5-7.5z"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -1433,3 +1431,15 @@ function parseExerciseLibrary(body) {
     return { name: name || 'Video', url };
   }).filter(Boolean);
 }
+
+/* ---------- Supplements in the meal plan (PRO): name, dose and when, set by Bruno per athlete ---------- */
+// when: 'meal:<index>' = with that meal of every plan; otherwise one of the times below
+const SUPP_TIMES = [['wake', 'When you wake up'], ['pre', 'Before training'], ['post', 'After training'], ['bed', 'Before bed'], ['any', 'Any time of day']];
+// "With breakfast", "Before training"…; meals come from the athlete's own meal names
+function suppWhenLabel(when, meals) {
+  const m = String(when || '').match(/^meal:(\d+)$/);
+  if (m) { const meal = meals?.[Number(m[1])]; return meal ? `With ${meal.name.toLowerCase()}` : 'Any time of day'; }
+  return (SUPP_TIMES.find(([k]) => k === when) || SUPP_TIMES[4])[1];
+}
+// The supplements to take with meal number i (only those set to a meal that exists in the plan)
+const suppsForMeal = (supps, i) => (supps || []).filter((s) => s.when === `meal:${i}` && String(s.name || '').trim());

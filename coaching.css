@@ -685,3 +685,16 @@ a.chip { text-decoration: none; }
 .lg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
 .lg-dot.daily { background: #8c8c8c; }
 .lg-dot.avg { width: 12px; height: 12px; background: #4db8b8; box-shadow: 0 0 0 3px rgba(77,184,184,.18); }
+
+/* Supplements: pills in the meal card, an overview card, and Bruno's editor rows */
+.supp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.supp-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 13px;
+  background: rgba(0,128,128,.14); border: 1px solid rgba(77,184,184,.35); color: var(--text); }
+.supp-chip svg { color: var(--accent-soft); flex: none; }
+.supp-chip span { color: var(--text-soft); }
+.supp-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.supp-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.supp-list li:first-child { border-top: 0; }
+.supp-when { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.supp-edit { display: grid; gap: 6px; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+.supp-edit-top { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 6px; align-items: center; }

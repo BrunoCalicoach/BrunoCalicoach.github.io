@@ -689,8 +689,14 @@ function renderNutrition(body) {
   const legacy = isLegacyMealPlan(meals.plans);
   const mealState = el('span', { class: 'save-state' });
   const saveMeals = debounce(async () => {
-    try { await Data.upsert('coaching_meal_plans', { client_id: C.current, plans: meals.plans, note: meals.note || null, split: meals.split || null }); C.d.meals = meals; mealState.textContent = 'Saved, live'; mealState.className = 'save-state live'; }
-    catch (e) { mealState.textContent = 'Not saved: ' + e.message; }
+    // Supplements only go along once there are some (or were), so saving works before the supplements column exists
+    const row = { client_id: C.current, plans: meals.plans, note: meals.note || null, split: meals.split || null };
+    if (Array.isArray(meals.supplements) && (meals.supplements.length || C.d.meals?.supplements?.length)) row.supplements = meals.supplements;
+    try { await Data.upsert('coaching_meal_plans', row); C.d.meals = clone(meals); mealState.textContent = 'Saved, live'; mealState.className = 'save-state live'; }
+    catch (e) {
+      mealState.textContent = /supplements/i.test(e.message || '')
+        ? 'Not saved: supplements need a small database update first (supabase/coaching-update-2026-11-28-supplements.sql)' : 'Not saved: ' + e.message;
+    }
   }, 900);
   const mealChanged = () => { mealState.textContent = 'Saving…'; mealState.className = 'save-state'; saveMeals(); };
   const editorHost = el('div', {}, el('p', { class: 'muted' }, 'Loading foods…'));

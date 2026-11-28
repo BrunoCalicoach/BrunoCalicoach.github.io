@@ -1274,6 +1274,7 @@ function mealDaysCard(days, note, dayTarget) {
               el('div', { class: 'fkcal' }, fmt(ft.kcal, 0)));
           })),
           m.note && !m.choice ? el('p', { class: 'small soft pre', style: 'margin-top:8px' }, m.note) : null,
+          suppChips(suppsForMeal(S.meals?.supplements, mi)),
           macroCounters(t, target),
           canSwap ? el('div', { class: 'row', style: 'margin-top:10px' },
             el('button', { class: 'btn small', type: 'button', onclick: () => swapMealDialog(day, mi) }, `⇄ Swap ${m.name.toLowerCase()}`),
@@ -1287,7 +1288,26 @@ function mealDaysCard(days, note, dayTarget) {
     el('div', { class: 'row between' }, el('h2', {}, 'Meal plan'), el('span', { class: 'pill pro' }, 'PRO')),
     el('p', { class: 'small soft' }, note || 'Swap any meal for the same meal in another plan, or swap single foods: your calories and macros stay on target.'),
     block.any ? el('p', { class: 'tiny muted' }, `Swaps never include: ${[...block.allergens.map(allergenLabel), ...block.avoid].join(', ')}.`) : null,
-    seg, body);
+    seg, body, supplementsOverview(days[0]?.meals));
+}
+
+// Supplements Bruno set for this meal, as small pills: "Creatine · 5 g"
+function suppChips(list) {
+  if (!list.length) return null;
+  return el('div', { class: 'supp-chips' }, ...list.map((s) => el('span', { class: 'supp-chip', title: s.note || '' },
+    icon('pill', 14), el('b', {}, s.name), s.dose ? el('span', {}, ` · ${s.dose}`) : null)));
+}
+
+// All of the athlete's supplements in one card, in the order of the day
+function supplementsOverview(mealsOfDay) {
+  const list = (S.meals?.supplements || []).filter((s) => String(s.name || '').trim());
+  if (!list.length) return null;
+  const order = (s) => { const m = String(s.when).match(/^meal:(\d+)$/); return s.when === 'wake' ? -1 : m ? Number(m[1]) : { pre: 50, post: 51, bed: 90, any: 99 }[s.when] ?? 99; };
+  return el('div', { class: 'card' },
+    el('div', { class: 'meal-head' }, el('span', { class: 'meal-icon' }, icon('pill', 18)), el('h3', {}, 'Supplements')),
+    el('ul', { class: 'supp-list' }, ...list.slice().sort((a, b) => order(a) - order(b)).map((s) => el('li', {},
+      el('div', { class: 'grow' }, el('b', {}, s.name), s.note ? el('div', { class: 'tiny muted' }, s.note) : null),
+      el('div', { class: 'supp-when' }, s.dose ? el('b', {}, s.dose) : null, el('span', { class: 'tiny muted' }, suppWhenLabel(s.when, mealsOfDay)))))));
 }
 
 function legacyMealPlansCard(plans, note) {

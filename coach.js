@@ -613,14 +613,45 @@ function renderNutrition(body) {
   const est = C.d.profile ? Calc.targets(C.d.profile, Calc.latestWeight(C.d.daily, C.d.profile)) : null;
 
   // Daily targets (folded): the app's estimate, or Bruno's own numbers
-  const field = (k, ph) => el('input', { class: 'field', inputMode: 'numeric', value: t[k] ?? '', placeholder: ph });
-  const kcal = field('kcal', est ? String(est.kcal) : ''), protein = field('protein', est ? String(est.protein) : ''),
-    fat = field('fat', est ? String(est.fat) : ''), carbs = field('carbs', est ? String(est.carbs) : '');
+  // Macros fill themselves in (grey) from the calories: protein from bodyweight (the estimate's 1.8–2.0 g/kg), fat 25% of
+  // calories, carbs whatever is left. A number Bruno types stays; the macros after it keep adjusting (carbs always last).
+  const field = (k) => el('input', { class: 'field', inputMode: 'numeric', value: t[k] ?? '' });
+  const kcal = field('kcal'), protein = field('protein'), fat = field('fat'), carbs = field('carbs');
+  kcal.placeholder = est ? String(est.kcal) : '';
+  const autoMacros = (k) => {
+    const cal = num(k) || 0;
+    const p = num(protein.value) || (est ? est.protein : Math.round((cal * 0.25) / 4));
+    const f = num(fat.value) || Math.round((cal * 0.25) / 9);
+    return { p, f, c: Math.max(0, Math.round((cal - p * 4 - f * 9) / 4)), over: cal > 0 && p * 4 + f * 9 > cal };
+  };
+  const macroMsg = el('p', { class: 'tiny muted' });
+  const refill = () => {
+    const a = autoMacros(kcal.value || kcal.placeholder);
+    protein.placeholder = a.p ? String(a.p) : ''; fat.placeholder = a.f ? String(a.f) : ''; carbs.placeholder = String(a.c);
+    const shown = { p: num(protein.value) || a.p, f: num(fat.value) || a.f, c: num(carbs.value) || a.c };
+    const total = shown.p * 4 + shown.f * 9 + shown.c * 4;
+    const cal = num(kcal.value || kcal.placeholder) || 0;
+    macroMsg.className = a.over ? 'tiny' : 'tiny muted';
+    macroMsg.style.color = a.over ? '#ff9d96' : '';
+    macroMsg.textContent = a.over ? 'Protein and fat alone are above the calories: lower one of them.'
+      : cal && Math.abs(total - cal) > 30 ? `These macros add up to ${fmt(total, 0)} kcal (${total > cal ? '+' : '−'}${fmt(Math.abs(total - cal), 0)}).` : '';
+  };
+  // A saved macro that matches the rule shows as automatic again, so it keeps following the calories
+  const savedCal = num(t.kcal);
+  if (savedCal) {
+    if (est && num(t.protein) === est.protein) protein.value = '';
+    if (num(t.fat) === Math.round((savedCal * 0.25) / 9)) fat.value = '';
+    if (Math.abs(num(t.carbs) - autoMacros(savedCal).c) <= 1) carbs.value = '';
+  }
+  [kcal, protein, fat, carbs].forEach((i) => i.addEventListener('input', refill));
+  refill();
   const note = el('textarea', { class: 'field', value: t.note || '', placeholder: 'Note shown with the targets (optional)' });
   const msg = el('p', { class: 'msg' });
   const save = el('button', { class: 'btn primary' }, 'Save targets');
   save.addEventListener('click', async () => {
-    const row = { client_id: C.current, kcal: num(kcal.value), protein: num(protein.value), fat: num(fat.value), carbs: num(carbs.value), note: note.value.trim() || null };
+    // Grey (automatic) numbers are saved as they are shown
+    const value = (i) => num(i.value) || num(i.placeholder) || null;
+    const row = { client_id: C.current, kcal: num(kcal.value), protein: value(protein), fat: value(fat), carbs: value(carbs), note: note.value.trim() || null };
     if (!row.kcal) { msg.className = 'msg err'; msg.textContent = 'Enter calories, or use "Use the estimate".'; return; }
     try { await Data.upsert('coaching_targets', row); C.d.targets = { ...(C.d.targets || {}), ...row }; render(); }
     catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
@@ -650,6 +681,8 @@ function renderNutrition(body) {
         : 'The athlete has not entered their details yet, so there is no estimate. You can still set targets yourself.'),
       el('div', { class: 'form-grid' }, el('label', { class: 'lab' }, 'Calories (kcal)', kcal), el('label', { class: 'lab' }, 'Protein min (g)', protein),
         el('label', { class: 'lab' }, 'Fat min (g)', fat), el('label', { class: 'lab' }, 'Carbs (g)', carbs)),
+      el('p', { class: 'tiny muted' }, 'Grey numbers fill in from the calories (protein from bodyweight, fat 25%, carbs the rest). Type a number to fix it.'),
+      macroMsg,
       note, el('div', { class: 'row' }, save, byCoach ? reset : null), msg));
 
   // Water: the target (estimate or Bruno's) and what the athlete logged lately

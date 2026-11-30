@@ -8,7 +8,7 @@ addTranslations({
   'Progress': 'Napredak',
   'Nutrition': 'Prehrana',
   'Shopping': 'Kupnja',
-  'Lifestyle': 'Životne navike',
+  'Lifestyle': 'Navike',
   'Sections': 'Sekcije',
   'Log out': 'Odjava',
   'How the app works': 'Kako aplikacija radi',

@@ -95,6 +95,59 @@ sub translate_text {
   return $text;
 }
 
+# Text inside the phone mockups: the Croatian app's own wording (coaching-hr.js).
+my %PHONE = (
+  'This week' => 'Ovaj tjedan', 'Week 6' => 'Tjedan 6', 'done' => 'gotovo',
+  '1 workout to go this week.' => 'Još 1 trening ovaj tjedan.',
+  'DAY 1' => 'DAN 1', 'DAY 2' => 'DAN 2', 'DAY 3' => 'DAN 3', 'DAY 4' => 'DAN 4',
+  '✓ Done' => '✓ Gotovo', 'Done' => 'Gotovo',
+  '5 exercises' => '5 vježbi', '4 exercises' => '4 vježbe',
+  'Feedback from Bruno' => 'Povratna informacija od Brune',
+  'Training' => 'Trening', 'Progress' => 'Napredak', 'Nutrition' => 'Prehrana', 'Shopping' => 'Kupnja', 'Lifestyle' => 'Navike',
+  'Week 6 · 23 – 29 Nov' => 'Tjedan 6 · 23. – 29. stu',
+  'Rest' => 'Odmor', 'SETS' => 'SERIJE', 'REPS' => 'PONAVLJANJA', 'WEIGHT' => 'KILAŽA', 'REST' => 'ODMOR',
+  'Last time: 6, 6, 5, 5 @ 12.5 kg · RPE 8' => 'Prošli put: 6, 6, 5, 5 @ 12,5 kg · RPE 8',
+  'Bruno: elbows close, full lockout at the top.' => 'Bruno: laktovi uz tijelo, potpuno ispruži ruke na vrhu.',
+  'Ready in 2:00' => 'Spreman za 2:00',
+  'WEEKLY AVERAGE' => 'TJEDNI PROSJEK',
+  '−0.41 kg this week' => '−0,41 kg ovaj tjedan', '≈ −450 kcal a day' => '≈ −450 kcal dnevno',
+  'Grey: daily weigh-ins · Teal: weekly average' => 'Sivo: dnevna vaganja · Tirkizno: tjedni prosjek',
+  '16 – 22 Nov' => '16. – 22. stu', '9 – 15 Nov' => '9. – 15. stu', '2 – 8 Nov' => '2. – 8. stu',
+  'Weekly check-in' => 'Tjedni check-in', 'Due' => 'Na redu',
+  'Measurements · Progress photos' => 'Mjere · Fotografije napretka',
+  'Meal plan' => 'Plan prehrane', 'Carbs' => 'Ugljikohidrati', 'Protein' => 'Proteini', 'Fat' => 'Masti',
+  'Breakfast' => 'Doručak', 'Lunch' => 'Ručak',
+  'Oats (rolled)' => 'Zobene pahuljice', 'Greek yogurt, 0%' => 'Grčki jogurt, 0 %', 'Greek yogurt, 0% fat' => 'Grčki jogurt, 0 % masti',
+  'Blueberries' => 'Borovnice', 'Walnuts' => 'Orasi',
+  'Instead of chicken breast' => 'Umjesto: pileća prsa',
+  '200 g now. Each option keeps this meal on its calorie and macro target; the amount is adjusted for you.'
+    => 'Sada 200 g. Svaka opcija drži ovaj obrok unutar cilja kalorija i makronutrijenata; količina se prilagodi sama.',
+  'Turkey breast' => 'Pureća prsa', 'Tuna, canned in water' => 'Tuna, u vlastitom soku', 'Cod' => 'Bakalar',
+  'Swap the whole meal' => 'Zamijeni cijeli obrok',
+  'Use lunch from one of your other plans instead, same calories and macros.' => 'Uzmi ručak iz nekog drugog plana, uz iste kalorije i makronutrijente.',
+  'Shopping list' => 'Popis za kupnju', 'ticked' => 'označeno', 'Everything for 7 days' => 'Sve za 7 dana', 'Your swaps included' => 'Uključene tvoje zamjene',
+  'Vegetables' => 'Povrće', 'Broccoli' => 'Brokula', 'Tomato' => 'Rajčica', 'Meat, fish and eggs' => 'Meso, riba i jaja',
+  'Chicken breast' => 'Pileća prsa', 'Salmon' => 'Losos', 'Grains, bread and potatoes' => 'Žitarice, kruh i krumpir',
+  'Rice, white' => 'Riža, bijela', 'Potatoes' => 'Krumpir',
+  # Plan content Bruno writes himself (exercise names, day titles) stays as written
+  map { $_ => $_ } ('PUSH WEIGHTED + PULL', 'PULL WEIGHTED + PUSH', 'TECHNIQUE + LEGS + CORE', 'FULL BODY CIRCUIT', 'Weighted pull-ups', 'Bodyweight dips'),
+);
+my @phone_missing;
+sub phone_text {
+  my ($text, $page) = @_;
+  my $key = norm($text);
+  return $text if $key eq '' || $KEEP{$key};
+  if ($key !~ /\p{L}/) { (my $t = $text) =~ s/(\d)\.(\d)/$1,$2/g; return $t; }   # "81.1" -> "81,1"
+  my ($lead) = $text =~ /^(\s*)/; my ($trail) = $text =~ /(\s*)$/;
+  if (exists $PHONE{$key}) { return $lead . $PHONE{$key} . $trail; }
+  # "Meal: 780 kcal · P 58 · C 85 · F 18" -> "Obrok: 780 kcal · P 58 · UH 85 · M 18"
+  if ($key =~ /^Meal: (\d+) kcal · P (\d+) · C (\d+) · F (\d+)$/) { return "${lead}Obrok: $1 kcal · P $2 · UH $3 · M $4$trail"; }
+  # Amounts and units only ("1.4 kg", "−0.41 kg", "90 s", "kcal"): decimal comma
+  if ($key =~ /^[\d.,\s−+–:≈@·%]*(?:kg|g|kcal|s|min|ml|RPE|KG|PRO)?[\d.,\s−+–]*$/) { (my $t = $text) =~ s/(\d)\.(\d)/$1,$2/g; return $t; }
+  push @phone_missing, "$page: $key";
+  return $text;
+}
+
 sub fix_paths {
   # Pages in hr/ sit one folder deeper: point images, styles and scripts one level up.
   my $tag = shift;
@@ -146,15 +199,15 @@ for my $page (@PAGES) {
 
   # Croatian copy.
   my $hr = '';
-  # The phone mockups (<div class="phone">) show the app's own screens, which are in English,
-  # so their text stays English. $phone counts the open <div>s inside one.
+  # The phone mockups (<div class="phone">) show the app's own screens: in Croatian they use the
+  # Croatian app's wording (%PHONE), with decimal commas. $phone counts the open <div>s inside one.
   my $phone = 0;
   for my $part (split /(<!--.*?-->|<script\b.*?<\/script>|<style\b.*?<\/style>|<[^>]+>)/s, $en) {
     next unless defined $part && length $part;
     if ($phone) {
       $phone++ if $part =~ /^<div\b/;
       $phone-- if $part =~ /^<\/div>/;
-      $hr .= $part =~ /^</ ? fix_paths($part) : $part;
+      $hr .= $part =~ /^</ ? fix_paths($part) : phone_text($part, $page);
     }
     elsif ($part =~ /^<div\b[^>]*\bclass="phone"/) { $phone = 1; $hr .= translate_tag($part); }
     elsif ($part =~ /^<!--/) { $hr .= $part; }
@@ -201,6 +254,10 @@ if (@missing) {
   my %seen; print "  $_\n" for grep { !$seen{$_}++ } @missing;
 } else {
   print "\nEvery piece of page text has a Croatian version.\n";
+}
+if (@phone_missing) {
+  print "\nPhone mockup text without a Croatian version (add it to %PHONE in this file):\n";
+  my %seen; print "  $_\n" for grep { !$seen{$_}++ } @phone_missing;
 }
 my @unused = grep { !$used{$_} } sort keys %TEXT;
 if (@unused) {

@@ -1,6 +1,7 @@
 // Coaching app sales page (app.html): small animations inside the phone screens, and the FAQ.
 // Illustration only, with example data; the real app is coaching.html.
 (function () {
+  const HR_PAGE = (document.documentElement.lang || '').startsWith('hr');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const CIRC = 2 * Math.PI * 40;
   const setRing = (ring, part) => {
@@ -55,7 +56,7 @@
       const fill = setRing(timer, elapsed / TOTAL);
       fill.style.stroke = elapsed < MIN ? '#b5473f' : '#3fb37f';
       timerText.textContent = clock(TOTAL - elapsed);
-      note.textContent = elapsed < MIN ? `Ready in ${clock(MIN - elapsed)}` : 'You can start when ready';
+      note.textContent = elapsed < MIN ? `${HR_PAGE ? 'Spreman za' : 'Ready in'} ${clock(MIN - elapsed)}` : (HR_PAGE ? 'Možeš krenuti kad budeš spreman' : 'You can start when ready');
     };
     // 4 sets; between them the rest timer runs (sped up: 15 seconds a step)
     loop(sets, 140, () => {

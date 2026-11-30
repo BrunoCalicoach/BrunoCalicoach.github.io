@@ -647,6 +647,7 @@ function startTimer(rest, name) {
       el('div', { class: 'stack', style: 'gap:6px' }, el('button', { class: 'btn small', type: 'button', onclick: () => { timer.extra += 30; } }, '+30 s'),
         el('button', { class: 'btn small primary', type: 'button', onclick: stopTimer }, 'Done'))));
   document.body.append(box);
+  timerSize(box, ring);
   let buzzedMin = false;
   timer = { box, extra: 0, tick: setInterval(() => {
     const t = (Date.now() - started) / 1000;
@@ -675,6 +676,7 @@ function startInterval(seconds, name, rounds) {
       el('div', { class: 'stack', style: 'gap:6px' }, pause,
         el('button', { class: 'btn small primary', type: 'button', onclick: stopTimer }, 'Done'))));
   document.body.append(box);
+  timerSize(box, ring);
   buzz(1);
   const draw = () => {
     const t = ((pausedAt || Date.now()) - started) / 1000;
@@ -693,6 +695,35 @@ function startInterval(seconds, name, rounds) {
   // keep the phone screen on while the intervals run
   try { navigator.wakeLock?.request('screen').then((l) => { if (timer?.box === box) timer.lock = l; else l.release(); }).catch(() => {}); } catch (e) { /* not supported */ }
   draw();
+}
+/* Big timer: a button on the ring switches between the small bar and a full-screen clock that can be read from
+   across the room (EMOMs with the phone on the floor). The athlete's choice is remembered for the next timer. */
+const TIMER_FULL_KEY = 'coaching-timer-full';
+const SIZE_ICONS = {
+  grow: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
+  shrink: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>'
+};
+function timerSize(box, ring) {
+  let full = false;
+  try { full = localStorage.getItem(TIMER_FULL_KEY) === '1'; } catch (e) { /* private mode */ }
+  const toggle = el('button', { class: 'timer-size', type: 'button' });
+  const small = el('button', { class: 'btn small timer-min', type: 'button' }, 'Minimize');
+  const apply = () => {
+    box.classList.toggle('full', full);
+    toggle.innerHTML = full ? SIZE_ICONS.shrink : SIZE_ICONS.grow;
+    toggle.setAttribute('aria-label', full ? 'Make the timer small' : 'Make the timer big');
+    // keep the screen on while the big clock is showing
+    if (full && timer?.box === box && !timer.lock) {
+      try { navigator.wakeLock?.request('screen').then((l) => { if (timer?.box === box && !timer.lock) timer.lock = l; else l.release(); }).catch(() => {}); } catch (e) { /* not supported */ }
+    }
+  };
+  const flip = () => { full = !full; try { localStorage.setItem(TIMER_FULL_KEY, full ? '1' : '0'); } catch (e) { /* ignore */ } apply(); };
+  toggle.addEventListener('click', flip);
+  small.addEventListener('click', flip);
+  ring.classList.add('timer-ring');
+  ring.append(toggle);
+  box.querySelector('.stack')?.prepend(small);
+  setTimeout(apply);   // after `timer` is set, so the wake lock can be kept
 }
 function beep(times, freq) { buzz(times, freq, true); }   // a short, lower beep for the 3-2-1 countdown
 

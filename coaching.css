@@ -175,6 +175,26 @@ label.lab > .field, label.lab > .select { margin-top: 6px; }
   border-radius: 16px; padding: 12px 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.6);
 }
 .timer .big { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Size button on the timer ring; "full" = a big clock filling the screen */
+.timer-ring { position: relative; flex: 0 0 auto; }
+.timer-size { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid var(--line-strong); background: var(--surface-hi); color: var(--text); cursor: pointer; padding: 0; }
+.timer-min { display: none; }
+.timer.full { inset: 0; transform: none; width: auto; border-radius: 0; border: 0; z-index: 60; background: #0b0b0b;
+  display: flex; align-items: center; justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+.timer.full > .row { flex-direction: column; align-items: center; text-align: center; gap: 28px; width: 100%; }
+.timer.full .timer-ring { width: min(82vw, 52vh) !important; height: min(82vw, 52vh) !important; }
+.timer.full .pring-text b { font-size: min(19vw, 12vh) !important; letter-spacing: -0.02em; }
+.timer.full .timer-size { width: 48px; height: 48px; right: 2%; bottom: 2%; }
+.timer.full .timer-size svg { width: 22px; height: 22px; }
+.timer.full .grow { flex: 0 0 auto; }
+.timer.full .mlabel { font-size: 15px; }
+.timer.full .grow .small { font-size: 22px; }
+.timer.full .grow .small.muted { font-size: 24px; font-weight: 700; color: var(--accent-soft); margin-top: 6px; }
+.timer.full .stack { display: flex; flex-direction: row; gap: 10px !important; flex-wrap: wrap; justify-content: center; }
+.timer.full .stack .btn { font-size: 17px; padding: 14px 22px; margin: 0; align-self: center; }
+.timer.full .timer-min { display: inline-flex; }
 .rating { display: flex; gap: 6px; flex-wrap: wrap; }
 .rating button { width: 42px; height: 42px; border-radius: 10px; border: 1px solid var(--line-strong); background: #111; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .rating button.active { background: var(--accent); border-color: var(--accent); }

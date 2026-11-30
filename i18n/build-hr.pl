@@ -129,6 +129,10 @@ my %PHONE = (
   'Vegetables' => 'Povrće', 'Broccoli' => 'Brokula', 'Tomato' => 'Rajčica', 'Meat, fish and eggs' => 'Meso, riba i jaja',
   'Chicken breast' => 'Pileća prsa', 'Salmon' => 'Losos', 'Grains, bread and potatoes' => 'Žitarice, kruh i krumpir',
   'Rice, white' => 'Riža, bijela', 'Potatoes' => 'Krumpir',
+  'Daily steps' => 'Dnevni koraci', 'steps' => 'koraka', 'Goal reached, nice!' => 'Cilj postignut, odlično!',
+  'This week: 7,950 a day on average' => 'Ovaj tjedan: prosječno 7.950 dnevno', 'Last 14 days' => 'Zadnjih 14 dana', 'of 8,000' => 'od 8.000',
+  'Bright bars reached 8,000 steps.' => 'Svijetli stupci su dosegnuli 8.000 koraka.', 'Activity, steps and healthy habits' => 'Aktivnost, koraci i zdrave navike',
+  'Sleep, daily movement, alcohol' => 'San, kretanje, alkohol', 'Your initial form' => 'Tvoj početni upitnik', 'Sent 3 Nov · View or update' => 'Poslano 3. stu · Pogledaj ili ažuriraj',
   # Plan content Bruno writes himself (exercise names, day titles) stays as written
   map { $_ => $_ } ('PUSH WEIGHTED + PULL', 'PULL WEIGHTED + PUSH', 'TECHNIQUE + LEGS + CORE', 'FULL BODY CIRCUIT', 'Weighted pull-ups', 'Bodyweight dips'),
 );

@@ -663,7 +663,8 @@ function startTimer(rest, name) {
    It keeps looping until "Done"; the round number shows how far along you are (of the number of sets, when known). */
 function startInterval(seconds, name, rounds) {
   stopTimer();
-  let started = Date.now(), pausedAt = null, lastBeep = null, lastRound = 1;
+  const READY = 5;   // a 5-second "get ready" countdown before the first round
+  let started = Date.now() + READY * 1000, pausedAt = null, lastBeep = null, lastRound = 0;
   const ring = progressRing(0, 1000, { size: 64, big: clock(seconds), color: 'var(--good)', stroke: 10 });
   const label = el('div', { class: 'small muted' });
   const pause = el('button', { class: 'btn small', type: 'button', onclick: () => {
@@ -677,9 +678,15 @@ function startInterval(seconds, name, rounds) {
         el('button', { class: 'btn small primary', type: 'button', onclick: stopTimer }, 'Done'))));
   document.body.append(box);
   timerSize(box, ring);
-  buzz(1);
   const draw = () => {
     const t = ((pausedAt || Date.now()) - started) / 1000;
+    if (t < 0) {   // get ready: 5, 4, 3, 2, 1, with a beep each second
+      const left = -t, whole = Math.ceil(left);
+      ring.update(((READY - left) / READY) * 1000, String(whole), undefined, '#e8c46a');
+      label.textContent = 'Get ready' + (pausedAt ? ' · paused' : '');
+      if (!pausedAt && whole !== lastBeep) { lastBeep = whole; beep(1, 660); }
+      return;
+    }
     const round = Math.floor(t / seconds) + 1;
     const left = seconds - (t % seconds);
     ring.update(((t % seconds) / seconds) * 1000, clock(left), undefined, left <= 3 ? '#e8c46a' : 'var(--good)');

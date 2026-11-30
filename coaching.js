@@ -186,7 +186,7 @@ function consentGate() {
       el('label', { class: 'row nowrap', style: 'align-items:flex-start;gap:12px;font-weight:600', for: 'consent' }, box,
         el('span', {}, 'I agree that my health and training data is stored for my coaching.')),
       el('p', { class: 'small soft' }, 'Under 18? A parent or legal guardian must agree to your coaching and to this before you continue.'),
-      el('p', { class: 'small' }, el('a', { href: 'privacy.html', target: '_blank', rel: 'noopener' }, 'Read the privacy policy')),
+      el('p', { class: 'small' }, el('a', { href: privacyUrl(), target: '_blank', rel: 'noopener' }, 'Read the privacy policy')),
       go)));
 }
 

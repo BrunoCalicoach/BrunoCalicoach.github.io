@@ -8,7 +8,7 @@ use warnings;
 use utf8;
 use open qw(:std :encoding(UTF-8));
 
-my @PAGES = qw(index.html about.html regular.html pro.html apply.html app.html);
+my @PAGES = qw(index.html about.html regular.html pro.html apply.html app.html privacy.html);
 my %IS_PAGE = map { $_ => 1 } @PAGES;
 my $SITE = 'https://brunozgela.com/';
 
@@ -46,6 +46,9 @@ my %ATTR = (
   'Regular Plan | Bruno Zgela Coaching' => 'Plan REGULAR | Bruno Zgela Coaching',
   'Pro Plan | Bruno Zgela Coaching' => 'Plan PRO | Bruno Zgela Coaching',
   'Coaching Application | Bruno Zgela Coaching' => 'Prijava za coaching | Bruno Zgela Coaching',
+  'How Bruno Zgela Coaching collects, uses and protects your personal data, and your rights under the GDPR.'
+    => 'Kako Bruno Zgela Coaching prikuplja, koristi i štiti tvoje osobne podatke te koja su tvoja prava prema GDPR-u.',
+  'Privacy Policy | Bruno Zgela Coaching' => 'Pravila privatnosti | Bruno Zgela Coaching',
   'Email' => 'E-mail',
   'Every 1-on-1 coaching client gets my coaching app: your weekly plan on your phone, set-by-set logging, my feedback on every workout, progress tracking and, in PRO, meal plans you can swap and an automatic shopping list.'
     => 'Svaki klijent 1-na-1 coachinga dobiva moju coaching aplikaciju: tjedni plan na mobitelu, bilježenje svake serije, moju povratnu informaciju za svaki trening, praćenje napretka i, u PRO planu, planove prehrane koje možeš mijenjati i automatski popis za kupnju.',
@@ -176,11 +179,6 @@ for my $page (@PAGES) {
   # The Croatian page is its own canonical page.
   $hr =~ s{<link rel="canonical" href="\Q$SITE\E(?!hr/)}{<link rel="canonical" href="${SITE}hr/};
 
-  # The privacy policy is only in English: say so next to the link on the app page.
-  if ($page eq 'app.html') {
-    $hr =~ s{(<a href="\.\./privacy\.html" class="text-\[#4db8b8\] underline">Pravila privatnosti</a>)(</p>)}{$1 (na engleskom)$2}
-      or die "Privacy policy link not found in hr/app.html";
-  }
 
   # The English level question isn't needed on the Croatian form. Its answer is still sent,
   # so every application email shows the same fields.

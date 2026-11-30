@@ -1173,6 +1173,9 @@ function lineChart(points, { avg = [], unit = '' } = {}) {
 const linkParams = new URLSearchParams(location.hash.slice(1) + '&' + location.search.slice(1));
 let recovering = linkParams.get('type') === 'recovery';
 
+// The privacy policy in the app's language (hr/privacy.html in Croatian)
+function privacyUrl() { return typeof LANG !== 'undefined' && LANG === 'hr' ? 'hr/privacy.html' : 'privacy.html'; }
+
 function authView(container, { title = 'Log in', intro = '' } = {}) {
   const errorFromLink = linkParams.get('error_code') === 'otp_expired'
     ? 'This link has expired or was already used. Links work once, for 1 hour. Please ask for a new one.'
@@ -1195,7 +1198,7 @@ function authView(container, { title = 'Log in', intro = '' } = {}) {
     else if (mode !== 'newpass') links.append(el('a', { href: '#', onclick: (e) => { e.preventDefault(); show('login'); } }, '← Back to log in'));
 
     const f = el('form', { class: 'card stack' }, ...fields, button, msg, links);
-    if (mode === 'signup') f.append(el('p', { class: 'tiny muted' }, 'By creating an account you accept the ', el('a', { href: 'privacy.html', target: '_blank', rel: 'noopener' }, 'privacy policy'), '.'));
+    if (mode === 'signup') f.append(el('p', { class: 'tiny muted' }, 'By creating an account you accept the ', el('a', { href: privacyUrl(), target: '_blank', rel: 'noopener' }, 'privacy policy'), '.'));
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
       button.disabled = true; msg.className = 'msg'; msg.textContent = 'Please wait…';

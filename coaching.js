@@ -376,6 +376,8 @@ function localGuide(g) {
   return { ...g, title: g.title === original?.title ? def.title : g.title, body: def.body && g.body === original?.body ? def.body : g.body };
 }
 const isPro = () => S.client.tier === 'pro';
+// An exercise's weight is "Kilaža" in Croatian (body weight stays "Težina")
+const colLabel = (label) => (LANG === 'hr' && label === 'Weight' ? 'Kilaža' : tr(label));
 
 function currentWeek() {
   const now = mondayOf();
@@ -579,7 +581,7 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1) {
   // Targets as small labelled tiles: SETS 4 · REPS 30, 28, 26 · WEIGHT 40kg …
   const chips = el('div', { class: 'targets' });
   const chip = (label, value) => { if (value && value !== '/') chips.append(el('div', { class: 'target' }, el('span', { class: 'tlabel' }, label), el('b', {}, value))); };
-  chip('Sets', row.c.sets); chip('Reps', row.c.reps); chip('Weight', row.c.weight); chip('Rest', row.c.rest); chip('RPE', row.c.rpe);
+  chip('Sets', row.c.sets); chip('Reps', row.c.reps); chip(colLabel('Weight'), row.c.weight); chip('Rest', row.c.rest); chip('RPE', row.c.rpe);
   // A cell that is only a link (e.g. a Video column) becomes the video button below, not a tile
   for (const col of extraCols) { const v = String(row.c[col.key] || '').trim(); if (!/^https?:\/\/\S+$/i.test(v)) chip(col.label, row.c[col.key]); }
   const videoUrl = rowVideo(row);
@@ -825,7 +827,7 @@ function printDay(week, day) {
     el('div', {}, `${S.client.name} · ${week.label || ''} · ${weekRange(week.week_start)}`),
     day.description ? el('p', { style: 'margin-top:6px' }, day.description) : null,
     el('table', {},
-      el('thead', {}, el('tr', {}, el('th', {}, 'Exercise'), ...cols.map((c) => el('th', {}, c.label)), el('th', { class: 'write' }, 'Done (reps / kg / RPE)'))),
+      el('thead', {}, el('tr', {}, el('th', {}, 'Exercise'), ...cols.map((c) => el('th', {}, colLabel(c.label))), el('th', { class: 'write' }, 'Done (reps / kg / RPE)'))),
       el('tbody', {}, ...rows.map((r) => r.kind === 'section'
         ? el('tr', { class: 'sec' }, el('td', { colSpan: cols.length + 2 }, r.c.name))
         : el('tr', {}, el('td', {}, r.c.name), ...cols.map((c) => el('td', {}, r.c[c.key] || '')), el('td', { class: 'write' }, ''))))));
@@ -854,7 +856,7 @@ async function dayImage(week, day) {
   for (const r of rows) {
     if (r.kind === 'section') { y += 16; ctx.fillStyle = '#4db8b8'; ctx.font = '800 26px Inter, sans-serif'; ctx.fillText(String(r.c.name).toUpperCase(), pad, y); y += 40; continue; }
     const nameLines = wrap(r.c.name, W - 2 * pad - 40, '700 32px Inter, sans-serif');
-    const detail = cols.filter((c) => r.c[c.key] && r.c[c.key] !== '/' && c.key !== 'notes').map((c) => `${tr(c.label)}: ${r.c[c.key]}`).join('   ·   ');
+    const detail = cols.filter((c) => r.c[c.key] && r.c[c.key] !== '/' && c.key !== 'notes').map((c) => `${colLabel(c.label)}: ${r.c[c.key]}`).join('   ·   ');
     const detailLines = wrap(detail, W - 2 * pad - 40, '400 26px Inter, sans-serif');
     const noteLines = r.c.notes ? wrap(r.c.notes, W - 2 * pad - 40, 'italic 400 23px Inter, sans-serif') : [];
     const h = 30 + nameLines.length * 42 + detailLines.length * 34 + noteLines.length * 30 + 20;

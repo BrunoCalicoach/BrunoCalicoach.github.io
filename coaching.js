@@ -395,14 +395,27 @@ function renderTraining(weekStart) {
   });
 
   const weekFb = feedbackFor(week.week_start, -1);
-  const history = S.weeks.slice().reverse().map((w) => {
+  const weekRow = (w) => {
     const t = (w.content.days || []).length;
     const done = (w.content.days || []).filter((_, i) => dayStatus(w, i) === 'done').length;
     return el('button', { class: 'card card-link tight week-row' + (w === week ? ' current' : ''), type: 'button', onclick: () => { location.hash = 'week/' + w.week_start; } },
       progressRing(done, t, { size: 40, big: String(done), stroke: 11, color: done === t && t ? 'var(--good)' : 'var(--kcal)' }),
       el('div', { class: 'grow' }, el('b', {}, w.label || 'Week'), el('div', { class: 'small muted' }, weekRange(w.week_start))),
       el('span', { class: 'small muted' }, `${done}/${t}`));
-  });
+  };
+  // This week and upcoming weeks stay in view; earlier weeks fold into "Previous weeks" (closed unless one of them is open)
+  const newest = S.weeks.slice().reverse();
+  const recent = newest.filter((w) => w.week_start >= thisMonday);
+  const past = newest.filter((w) => w.week_start < thisMonday);
+  const pastFold = past.length ? el('details', { class: 'past-weeks', open: S.pastWeeksOpen || past.includes(week) },
+    el('summary', { class: 'card card-link tight week-row' },
+      el('span', { class: 'past-count' }, String(past.length)),
+      el('div', { class: 'grow' }, el('b', {}, 'Previous weeks'),
+        el('div', { class: 'small muted' }, `${niceDate(past[past.length - 1].week_start)} – ${niceDate(addDays(past[0].week_start, 6))}`)),
+      el('span', { class: 'chev', 'aria-hidden': 'true' })),
+    el('div', { class: 'stack' }, ...past.map(weekRow))) : null;
+  pastFold?.addEventListener('toggle', () => { S.pastWeeksOpen = pastFold.open; });
+  const history = [...recent.map(weekRow), pastFold];
 
   show(el('div', { class: 'stack' }, nav,
     installCard(),

@@ -486,6 +486,13 @@ table.meal-table td { vertical-align: middle; }
 .chip.teal-chip { background: rgba(0,128,128,0.2); color: #7fd6d6; }
 .week-row { display: flex; align-items: center; gap: 12px; }
 .week-row.current { border-color: rgba(77,184,184,0.5); }
+/* Earlier weeks folded into one row on the Training tab */
+.past-weeks > summary { list-style: none; cursor: pointer; }
+.past-weeks > summary::-webkit-details-marker { display: none; }
+.past-weeks > .stack { margin-top: 10px; padding-left: 12px; border-left: 2px solid var(--line-strong); }
+.past-count { flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; background: var(--surface-hi); color: var(--text-soft); }
+.past-weeks .chev { width: 9px; height: 9px; border-right: 2px solid var(--text-muted); border-bottom: 2px solid var(--text-muted); transform: rotate(45deg); margin: 0 6px 4px 0; transition: transform .2s; }
+.past-weeks[open] .chev { transform: rotate(-135deg); margin-bottom: -2px; }
 
 .ex-head { display: flex; align-items: center; gap: 10px; }
 .targets { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }

@@ -28,21 +28,20 @@ body { font-family: Inter, sans-serif; background: #0b0b0b; color: #f2f2f2; }
 </style>
 <link rel="stylesheet" href="theme-dark.css?v=11">
 <link rel="stylesheet" href="challenge-page.css?v=1">
-<link rel="stylesheet" href="app-page.css?v=1">
+<link rel="stylesheet" href="app-page.css?v=2">
 </head>
 
 <body>
 
 <!-- ============ HERO ============ -->
 <section class="hero text-white">
-  <div class="hero-photo" aria-hidden="true" style="--hero-img:url('folder/about/today.jpg')"></div>
 
   <nav class="max-w-7xl mx-auto px-5 py-6 flex justify-between items-center">
     <a href="index.html" class="brand font-extrabold tracking-wide"><img class="brand-mark" src="icons/logo-mark.svg" alt="" width="30" height="30">BRUNO ZGELA COACHING</a>
     <a href="index.html" class="btn-secondary home-button rounded-xl" aria-label="Back to home page" title="Back to home page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
   </nav>
 
-  <div class="max-w-7xl mx-auto px-5 pt-16 pb-24 sm:pt-24">
+  <div class="max-w-7xl mx-auto px-5 pt-16 pb-24 sm:pt-24 hero-grid">
     <div class="max-w-2xl">
       <span class="text-[#4db8b8] font-semibold tracking-wide">THE COACHING APP · INCLUDED IN 1&#8209;ON&#8209;1 COACHING</span>
       <h1 class="challenge-title mt-4">
@@ -63,6 +62,71 @@ body { font-family: Inter, sans-serif; background: #0b0b0b; color: #f2f2f2; }
         <li><i data-feather="wifi-off"></i>Works without wifi</li>
         <li><i data-feather="lock"></i>Only you and I see it</li>
       </ul>
+    </div>
+    <!-- The app in 3D: a phone standing upright, slowly turning, showing three of the app's screens in turn -->
+    <div class="hero-device" aria-hidden="true">
+      <div class="device-glow"></div>
+      <div class="device-float">
+        <div class="phone device">
+          <div class="ui device-screen s1">
+            <div class="ui-card hero">
+              <div class="ui-label" style="text-align:center">This week</div>
+              <div class="ui-title" style="text-align:center">Week 6</div>
+              <div class="ui-row" style="margin-top:7px">
+                <div class="ui-ring" style="width:54px;height:54px"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" class="track"/><circle cx="50" cy="50" r="40" class="fill" stroke-dasharray="188.5 251.3"/></svg><div class="ui-ring-text"><b>3/4</b><span>done</span></div></div>
+                <div class="ui-muted" style="font-size:10px">1 workout to go this week.</div>
+              </div>
+            </div>
+            <div class="ui-card"><div class="ui-row"><span class="ui-num">01</span><span class="ui-b ui-grow">DAY 1</span><span class="ui-badge">✓ Done</span></div><div class="ui-muted" style="margin-top:3px">PUSH WEIGHTED + PULL</div><div style="margin-top:5px"><span class="ui-chip">5 exercises</span> <span class="ui-chip teal">Feedback from Bruno</span></div></div>
+            <div class="ui-card"><div class="ui-row"><span class="ui-num">02</span><span class="ui-b ui-grow">DAY 2</span><span class="ui-badge">✓ Done</span></div><div class="ui-muted" style="margin-top:3px">PULL WEIGHTED + PUSH</div><div style="margin-top:5px"><span class="ui-chip">4 exercises</span></div></div>
+            <div class="ui-card"><div class="ui-row"><span class="ui-num">03</span><span class="ui-b ui-grow">DAY 3</span><span class="ui-badge">✓ Done</span></div><div class="ui-muted" style="margin-top:3px">TECHNIQUE + LEGS + CORE</div></div>
+            <div class="ui-card"><div class="ui-row"><span class="ui-num">04</span><span class="ui-b ui-grow">DAY 4</span><span class="ui-muted">›</span></div><div class="ui-muted" style="margin-top:3px">FULL BODY CIRCUIT</div></div>
+            <div class="ui-tabs"><span class="on">Training</span><span>Progress</span><span>Nutrition</span><span>Shopping</span><span>Lifestyle</span></div>
+          </div>
+          <div class="ui device-screen s2">
+            <div class="ui-muted">Week 6 · 23 – 29 Nov</div>
+            <div class="ui-title">DAY 4</div>
+            <div class="ui-card">
+              <div class="ui-row"><span class="ui-num">01</span><span class="ui-b ui-grow">Weighted pull-ups</span><span class="ui-chip teal">Rest</span></div>
+              <div class="ui-tiles" style="margin-top:6px"><span class="ui-tile"><i>SETS</i><b>4</b></span><span class="ui-tile"><i>REPS</i><b>6</b></span><span class="ui-tile"><i>WEIGHT</i><b>15 kg</b></span><span class="ui-tile"><i>REST</i><b>2–3 min</b></span></div>
+              <div class="ui-muted" style="margin:6px 0 4px">Last time: 6, 6, 5, 5 @ 12.5 kg · RPE 8</div>
+              <div class="ui-head"><span>#</span><span>REPS</span><span>KG</span><span>RPE</span></div>
+              <div class="ui-sets">
+                <div class="ui-set"><span>1</span><span class="ui-in">6</span><span class="ui-in">15</span><span class="ui-in">8</span></div>
+                <div class="ui-set"><span>2</span><span class="ui-in">5</span><span class="ui-in">15</span><span class="ui-in">8.5</span></div>
+                <div class="ui-set"><span>3</span><span class="ui-in">4</span><span class="ui-in">15</span><span class="ui-in">9</span></div>
+                <div class="ui-set"><span>4</span><span class="ui-in">4</span><span class="ui-in">15</span><span class="ui-in">9</span></div>
+              </div>
+            </div>
+            <div class="ui-card"><div class="ui-row"><span class="ui-num">02</span><span class="ui-b ui-grow">Bodyweight dips</span><span class="ui-chip teal">Rest</span></div><div class="ui-muted" style="margin-top:5px">Bruno: elbows close, full lockout at the top.</div></div>
+            <div class="ui-timer">
+              <div class="ui-ring" style="width:44px;height:44px"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" class="track" style="stroke-width:11"/><circle cx="50" cy="50" r="40" class="fill" style="stroke-width:11;stroke:#3fb37f" stroke-dasharray="170 251.3"/></svg><div class="ui-ring-text"><b style="font-size:10px">0:58</b></div></div>
+              <div class="ui-grow"><div class="ui-muted" style="color:#b4b4b4">REST</div><div class="ui-b" style="font-size:9.5px">Weighted pull-ups</div><div class="ui-muted">You can start when ready</div></div>
+              <span class="ui-btn primary">Done</span>
+            </div>
+          </div>
+          <div class="ui device-screen s3">
+            <div class="ui-row"><div class="ui-title ui-grow">Meal plan</div><span class="ui-chip" style="background:#e8c46a;color:#111;font-weight:800">PRO</span></div>
+            <div class="ui-card ui-row" style="gap:9px">
+              <div class="ui-ring" style="width:58px;height:58px"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" class="track"/><circle cx="50" cy="50" r="40" class="fill" stroke-dasharray="251.3 251.3" style="stroke:#3fb37f"/></svg><div class="ui-ring-text"><b style="font-size:11px">2,230</b><span>kcal</span></div></div>
+              <div class="ui-grow" style="display:grid;gap:5px">
+                <div class="ui-macro carb"><b>Carbs</b><span class="bar"><span style="width:100%"></span></span><em>256 g</em></div>
+                <div class="ui-macro prot"><b>Protein</b><span class="bar"><span style="width:100%"></span></span><em>162 g</em></div>
+                <div class="ui-macro fat"><b>Fat</b><span class="bar"><span style="width:100%"></span></span><em>62 g</em></div>
+              </div>
+            </div>
+            <div class="ui-card">
+              <div class="ui-row"><span class="ui-num">01</span><span class="ui-b ui-grow">Breakfast</span><span class="ui-muted">655 kcal</span></div>
+              <div class="ui-food"><span class="ui-gram">80 g</span><div class="ui-grow">Oats (rolled) <span class="ui-swap">⇄</span><div class="ui-mini"><span class="carb" style="flex:7"></span><span class="prot" style="flex:2"></span><span class="fat" style="flex:1"></span></div></div></div>
+              <div class="ui-food"><span class="ui-gram">200 g</span><div class="ui-grow">Greek yogurt, 0% <span class="ui-swap">⇄</span><div class="ui-mini"><span class="carb" style="flex:3"></span><span class="prot" style="flex:7"></span></div></div></div>
+              <div class="ui-food"><span class="ui-gram">150 g</span><div class="ui-grow">Blueberries <span class="ui-swap">⇄</span><div class="ui-mini"><span class="carb" style="flex:9"></span><span class="fat" style="flex:1"></span></div></div></div>
+              <div class="ui-food"><span class="ui-gram">15 g</span><div class="ui-grow">Walnuts <span class="ui-swap">⇄</span><div class="ui-mini"><span class="carb" style="flex:1"></span><span class="prot" style="flex:1"></span><span class="fat" style="flex:8"></span></div></div></div>
+            </div>
+            <div class="ui-card"><div class="ui-row"><span class="ui-num">02</span><span class="ui-b ui-grow">Lunch</span><span class="ui-muted">780 kcal</span></div></div>
+          </div>
+          <div class="device-sheen"></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>

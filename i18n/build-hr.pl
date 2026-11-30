@@ -108,7 +108,7 @@ my %PHONE = (
   'Rest' => 'Odmor', 'SETS' => 'SERIJE', 'REPS' => 'PONAVLJANJA', 'WEIGHT' => 'KILAŽA', 'REST' => 'ODMOR',
   'Last time: 6, 6, 5, 5 @ 12.5 kg · RPE 8' => 'Prošli put: 6, 6, 5, 5 @ 12,5 kg · RPE 8',
   'Bruno: elbows close, full lockout at the top.' => 'Bruno: laktovi uz tijelo, potpuno ispruži ruke na vrhu.',
-  'Ready in 2:00' => 'Spreman za 2:00',
+  'Ready in 2:00' => 'Spreman za 2:00', 'You can start when ready' => 'Možeš krenuti kad budeš spreman',
   'WEEKLY AVERAGE' => 'TJEDNI PROSJEK',
   '−0.41 kg this week' => '−0,41 kg ovaj tjedan', '≈ −450 kcal a day' => '≈ −450 kcal dnevno',
   'Grey: daily weigh-ins · Teal: weekly average' => 'Sivo: dnevna vaganja · Tirkizno: tjedni prosjek',
@@ -133,11 +133,19 @@ my %PHONE = (
   map { $_ => $_ } ('PUSH WEIGHTED + PULL', 'PULL WEIGHTED + PUSH', 'TECHNIQUE + LEGS + CORE', 'FULL BODY CIRCUIT', 'Weighted pull-ups', 'Bodyweight dips'),
 );
 my @phone_missing;
+# Croatian number format: "81.1" -> "81,1", "2,230" -> "2.230"
+sub hr_number {
+  my $t = shift;
+  $t =~ s/(\d),(\d{3})(?!\d)/$1\x{1}$2/g;
+  $t =~ s/(\d)\.(\d)/$1,$2/g;
+  $t =~ s/\x{1}/./g;
+  return $t;
+}
 sub phone_text {
   my ($text, $page) = @_;
   my $key = norm($text);
   return $text if $key eq '' || $KEEP{$key};
-  if ($key !~ /\p{L}/) { (my $t = $text) =~ s/(\d)\.(\d)/$1,$2/g; return $t; }   # "81.1" -> "81,1"
+  if ($key !~ /\p{L}/) { return hr_number($text); }
   my ($lead) = $text =~ /^(\s*)/; my ($trail) = $text =~ /(\s*)$/;
   if (exists $PHONE{$key}) { return $lead . $PHONE{$key} . $trail; }
   # "Meal: 780 kcal · P 58 · C 85 · F 18" -> "Obrok: 780 kcal · P 58 · UH 85 · M 18"
@@ -209,7 +217,7 @@ for my $page (@PAGES) {
       $phone-- if $part =~ /^<\/div>/;
       $hr .= $part =~ /^</ ? fix_paths($part) : phone_text($part, $page);
     }
-    elsif ($part =~ /^<div\b[^>]*\bclass="phone"/) { $phone = 1; $hr .= translate_tag($part); }
+    elsif ($part =~ /^<div\b[^>]*\bclass="phone(?: [^"]*)?"/) { $phone = 1; $hr .= translate_tag($part); }
     elsif ($part =~ /^<!--/) { $hr .= $part; }
     elsif ($part =~ /^<script/) {
       my $script = $part;

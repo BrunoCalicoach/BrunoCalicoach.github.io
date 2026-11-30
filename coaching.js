@@ -644,7 +644,7 @@ function startTimer(rest, name) {
   const box = el('div', { class: 'timer', role: 'timer' },
     el('div', { class: 'row nowrap', style: 'gap:12px' }, ring,
       el('div', { class: 'grow' }, el('div', { class: 'mlabel', style: 'color:var(--text-muted)' }, 'Rest'), el('div', { class: 'small', style: 'font-weight:700' }, name), label),
-      el('div', { class: 'stack', style: 'gap:6px' }, el('button', { class: 'btn small', type: 'button', onclick: () => { timer.extra += 30; } }, '+30 s'),
+      el('div', { class: 'stack', style: 'gap:6px' }, el('button', { class: 'btn small', type: 'button', onclick: () => { timer.extra += 30; } }, '+30'),
         el('button', { class: 'btn small primary', type: 'button', onclick: stopTimer }, 'Done'))));
   document.body.append(box);
   timerSize(box, ring);

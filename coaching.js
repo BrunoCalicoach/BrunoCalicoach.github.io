@@ -22,6 +22,7 @@ const TABS = [
 
 /* ---------- Start ---------- */
 
+startTranslating();   // Croatian: app text is swapped as it is drawn (coaching-i18n.js)
 signOutButton.addEventListener('click', signOut);
 
 if (DEMO) {
@@ -55,7 +56,9 @@ if (DEMO) {
   }, () => {
     signOutButton.classList.add('hidden');
     tabsNav.classList.add('hidden');
-    authView(app, { title: 'Log in to your coaching', intro: 'Your training plan, progress and nutrition in one place.' });
+    const box = el('div');
+    show(el('div', {}, box, langSwitchLine()));   // the language switch stays under every log-in screen (sign up, reset…)
+    authView(box, { title: 'Log in to your coaching', intro: 'Your training plan, progress and nutrition in one place.' });
   });
 }
 
@@ -103,8 +106,48 @@ async function startFor(clientId, { preview = false, coachView = false, email = 
       el('span', {}, ` ${S.preview ? 'Preview of the draft plan' : 'Coach view'} for ${S.client.name}. Nothing here can be changed.`)));
   }
   registerWorker();
+  if (!S.readOnly) {
+    // The language saved in the profile wins (chosen on another phone, or set by Bruno); a choice only made on
+    // this phone is copied to the profile so Bruno sees it
+    const saved = LANGS[S.profile.lang] ? S.profile.lang : null;
+    if (saved && saved !== storedLang()) { setStoredLang(saved); if (saved !== LANG) return location.reload(); }
+    if (!saved && storedLang()) saveLang(storedLang());
+    if (!saved && !storedLang()) return languageGate();
+  }
   if (!S.readOnly && !S.profile.consent_at) return consentGate();
   openApp();
+}
+
+// First thing a new athlete sees: English or Croatian. The consent and the initial form then follow in that language.
+function languageGate() {
+  tabsNav.classList.add('hidden');
+  const pick = (code) => {
+    setStoredLang(code);
+    saveLang(code);
+    if (code !== LANG) return location.reload();
+    if (!S.profile.consent_at) return consentGate();
+    openApp();
+  };
+  show(el('div', { class: 'stack lang-gate', style: 'margin-top:30px', 'data-no-tr': '' },
+    el('h1', {}, 'Choose your language'),
+    el('p', { class: 'soft', style: 'margin-top:-6px' }, 'Odaberi jezik'),
+    el('div', { class: 'stack', style: 'margin-top:10px' }, langButton('en', pick, LANG === 'en'), langButton('hr', pick, LANG === 'hr')),
+    el('p', { class: 'small muted' }, 'You can change it later under ?  ·  Možeš ga promijeniti kasnije pod ?')));
+}
+// Kept in the athlete's profile so Bruno sees it; if the database isn't updated yet, the phone still remembers it
+async function saveLang(code) {
+  if (S.readOnly || !S.client) return;
+  try { await Data.upsert('coaching_profiles', { user_id: S.client.user_id, lang: code }); S.profile = { ...S.profile, lang: code }; }
+  catch (e) { console.warn('Language not saved in the profile', e); }
+}
+// The "?" button: the app tour and the language
+function helpMenu() {
+  const m = modal('Help and settings',
+    el('button', { class: 'btn primary block', type: 'button', onclick: () => { m.close(); startTour(); } }, 'Show the app tour'),
+    el('div', { class: 'stack', style: 'gap:8px;margin-top:6px' },
+      el('div', { class: 'mlabel', style: 'color:var(--text-muted)' }, 'Language'),
+      el('div', { class: 'lang-row' }, ...['en', 'hr'].map((c) => langButton(c, (code) => { if (code === LANG) return m.close(); switchLang(code, S.readOnly ? null : saveLang); }, c === LANG))),
+      el('p', { class: 'small muted' }, 'Language of the app. Plans and notes from Bruno stay as he writes them.')));
 }
 
 // After consent: the Initial Form first (until it is sent), then the app and, the first time, the tour
@@ -119,7 +162,7 @@ function openApp() {
 function ready() {
   const help = document.getElementById('help');
   help.classList.remove('hidden');
-  help.onclick = () => startTour();
+  help.onclick = helpMenu;
   if (!S.readOnly && !tourSeen()) setTimeout(() => startTour(), 400);
 }
 
@@ -321,7 +364,17 @@ function route() {
 
 const logFor = (week, day) => S.logs.find((l) => l.week_start === week && l.day_index === day);
 const feedbackFor = (week, day) => S.feedback.find((f) => f.week_start === week && f.day_index === day);
-const guide = (key) => S.guides.find((g) => g.key === key);
+const guide = (key) => localGuide(S.guides.find((g) => g.key === key));
+// In Croatian: Bruno's own Croatian version (coach page > Guide texts), else the app's default Croatian text
+function localGuide(g) {
+  if (!g || LANG !== 'hr') return g;
+  if (g.hr && (g.hr.title || g.hr.body)) return { ...g, title: g.hr.title || g.title, body: g.hr.body || g.body };
+  // The default Croatian text only stands in for the default English one: a text Bruno rewrote stays his until he adds Croatian
+  const def = typeof GUIDES_HR !== 'undefined' ? GUIDES_HR[g.key] : null;
+  const original = DEFAULT_GUIDES.find((d) => d.key === g.key);
+  if (!def) return g;
+  return { ...g, title: g.title === original?.title ? def.title : g.title, body: def.body && g.body === original?.body ? def.body : g.body };
+}
 const isPro = () => S.client.tier === 'pro';
 
 function currentWeek() {
@@ -346,7 +399,7 @@ function guideCard(key, open = false) {
   const g = guide(key);
   if (!g || !g.body) return null;
   const d = el('details', { class: 'card', open }, el('summary', { style: 'cursor:pointer;font-weight:700' }, g.title),
-    el('p', { class: 'soft pre small', style: 'margin-top:10px' }, g.body));
+    el('p', { class: 'soft pre small', style: 'margin-top:10px', 'data-no-tr': '' }, g.body));
   return d;
 }
 
@@ -492,7 +545,7 @@ function renderWorkout(weekStart, dayIndex) {
   const note = el('textarea', { class: 'field', placeholder: 'How did it feel? Energy, pain, anything you changed or could not finish…', disabled: S.readOnly, value: log.note || '' });
   note.addEventListener('input', () => { log.note = note.value; persist(); });
   const finish = el('button', { class: 'btn primary block', type: 'button', disabled: S.readOnly }, log.completed_at ? 'Save changes' : 'Finish workout');
-  const doneText = el('p', { class: 'small muted', style: 'text-align:center' }, log.completed_at ? `Completed ${new Date(log.completed_at).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '');
+  const doneText = el('p', { class: 'small muted', style: 'text-align:center' }, log.completed_at ? `Completed ${new Date(log.completed_at).toLocaleString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '');
   finish.addEventListener('click', () => {
     if (!log.completed_at) log.completed_at = new Date().toISOString();
     persist.flush();
@@ -793,15 +846,15 @@ async function dayImage(week, day) {
   };
   ctx.fillStyle = '#0b0b0b'; ctx.fillRect(0, 0, W, 4000);
   let y = pad + 10;
-  ctx.fillStyle = '#4db8b8'; ctx.font = '700 26px Inter, sans-serif'; ctx.fillText(`${week.label || ''} · ${weekRange(week.week_start)}`, pad, y); y += 54;
-  ctx.fillStyle = '#ffffff'; ctx.font = '800 52px Inter, sans-serif'; ctx.fillText(day.title || '', pad, y); y += 46;
+  ctx.fillStyle = '#4db8b8'; ctx.font = '700 26px Inter, sans-serif'; ctx.fillText(`${tr(week.label || '')} · ${weekRange(week.week_start)}`, pad, y); y += 54;
+  ctx.fillStyle = '#ffffff'; ctx.font = '800 52px Inter, sans-serif'; ctx.fillText(tr(day.title || ''), pad, y); y += 46;
   if (day.subtitle) { for (const l of wrap(day.subtitle, W - 2 * pad, '600 28px Inter, sans-serif')) { ctx.fillStyle = '#b4b4b4'; ctx.fillText(l, pad, y); y += 38; } }
   if (day.description) { y += 10; for (const l of wrap(day.description, W - 2 * pad, '400 24px Inter, sans-serif')) { ctx.fillStyle = '#b4b4b4'; ctx.fillText(l, pad, y); y += 32; } }
   y += 20;
   for (const r of rows) {
     if (r.kind === 'section') { y += 16; ctx.fillStyle = '#4db8b8'; ctx.font = '800 26px Inter, sans-serif'; ctx.fillText(String(r.c.name).toUpperCase(), pad, y); y += 40; continue; }
     const nameLines = wrap(r.c.name, W - 2 * pad - 40, '700 32px Inter, sans-serif');
-    const detail = cols.filter((c) => r.c[c.key] && r.c[c.key] !== '/' && c.key !== 'notes').map((c) => `${c.label}: ${r.c[c.key]}`).join('   ·   ');
+    const detail = cols.filter((c) => r.c[c.key] && r.c[c.key] !== '/' && c.key !== 'notes').map((c) => `${tr(c.label)}: ${r.c[c.key]}`).join('   ·   ');
     const detailLines = wrap(detail, W - 2 * pad - 40, '400 26px Inter, sans-serif');
     const noteLines = r.c.notes ? wrap(r.c.notes, W - 2 * pad - 40, 'italic 400 23px Inter, sans-serif') : [];
     const h = 30 + nameLines.length * 42 + detailLines.length * 34 + noteLines.length * 30 + 20;

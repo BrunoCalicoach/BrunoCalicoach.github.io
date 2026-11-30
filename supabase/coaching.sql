@@ -49,6 +49,7 @@ create table public.coaching_profiles (
   goal text check (goal in ('cut', 'maintain', 'gain')),
   consent_at timestamptz,
   tour_seen_at timestamptz, -- the app tour opened once by itself; later only from the "?" button
+  lang text check (lang in ('en', 'hr')), -- athlete app language (added 30 Nov 2026)
   updated_at timestamptz not null default now()
 );
 

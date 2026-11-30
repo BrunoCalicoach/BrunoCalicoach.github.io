@@ -747,6 +747,30 @@ function renderNutrition(body) {
 
 /* ---------- Settings ---------- */
 
+// The language of the athlete's app. The athlete picks it at their first log-in (and can change it under "?");
+// changing it here applies the next time they open the app.
+const APP_LANGS = { en: 'English', hr: 'Hrvatski' };
+function languageCard(c) {
+  const current = C.d.profile?.lang || null;
+  const msg = el('span', { class: 'small muted' }, current ? '' : 'Not chosen yet: the athlete picks it at their first log-in.');
+  const pick = async (code) => {
+    msg.className = 'small muted'; msg.textContent = 'Saving…';
+    try {
+      await Data.upsert('coaching_profiles', { user_id: c.user_id, lang: code });
+      C.d.profile = { ...(C.d.profile || { user_id: c.user_id }), lang: code };
+      toast(`App language: ${APP_LANGS[code]}`); render();
+    } catch (e) {
+      msg.className = 'small msg err';
+      msg.textContent = /lang/.test(e.message || '') ? 'Run the SQL update coaching-update-2026-11-30-language.sql first.' : 'Not saved: ' + e.message;
+    }
+  };
+  return el('div', { class: 'card stack' }, cardHead('globe', 'App language'),
+    el('div', { class: 'row', style: 'gap:8px' }, ...Object.entries(APP_LANGS).map(([k, label]) =>
+      el('button', { class: 'btn small' + (current === k ? ' primary' : ''), type: 'button', 'aria-pressed': String(current === k), onclick: () => pick(k) }, label))),
+    el('p', { class: 'small soft' }, 'The language of the buttons, texts and food names in their app. Your plans, notes and feedback stay as you write them, so write them in this language.'),
+    msg);
+}
+
 function renderSettings(body) {
   const c = client();
   const saved = () => JSON.stringify({ name: c.name, tier: c.tier, active: !!c.active, start_date: c.start_date || '', allergies: [...(c.allergies || [])].sort(), avoid_foods: c.avoid_foods || '' });
@@ -816,7 +840,8 @@ function renderSettings(body) {
       el('div', { class: 'card stack' }, cardHead('clipboard', 'Coaching plan'), planBox),
       el('div', { class: 'card stack' }, cardHead('lock', 'Access'),
         el('label', { class: 'switch-row' }, active, el('span', { class: 'switch', 'aria-hidden': 'true' }),
-          el('span', { class: 'grow' }, el('b', { style: 'display:block' }, 'Active'), accessText)))),
+          el('span', { class: 'grow' }, el('b', { style: 'display:block' }, 'Active'), accessText))),
+      languageCard(c)),
     el('div', { class: 'card stack' },
       cardHead('leaf', 'Allergies and foods to avoid', allergyCount),
       el('p', { class: 'small soft' }, 'Foods containing these are hidden from your food search and from every swap the athlete is offered. Meals that still contain one are flagged in the meal plan with a button to replace them.'),
@@ -913,17 +938,31 @@ async function renderGuides(content) {
     el('div', { class: 'stack' }, ...guides.map((g) => {
       const title = el('input', { class: 'field', style: 'font-weight:700', value: g.title });
       const text = el('textarea', { class: 'field', style: 'min-height:180px', value: g.body });
+      // The Croatian version for athletes using the app in Croatian; empty = the app's default Croatian text
+      // (for a text you rewrote in English: your English text, until you add Croatian here)
+      const hrDef = typeof GUIDES_HR !== 'undefined' ? GUIDES_HR[g.key] : null;
+      const hrTitle = el('input', { class: 'field', style: 'font-weight:700', value: g.hr?.title || '', placeholder: hrDef?.title || 'Naslov' });
+      const hrText = el('textarea', { class: 'field', style: 'min-height:180px', value: g.hr?.body || '', placeholder: hrDef?.body || 'Tekst na hrvatskom' });
       const pro = el('input', { type: 'checkbox', checked: g.pro_only });
       const msg = el('span', { class: 'save-state' });
       const save = el('button', { class: 'btn primary small' }, 'Save');
       save.addEventListener('click', async () => {
-        try { await Data.upsert('coaching_guides', { key: g.key, title: title.value, body: text.value, pro_only: pro.checked, sort: g.sort }); msg.textContent = 'Saved'; }
-        catch (e) { msg.textContent = 'Not saved: ' + e.message; }
+        try {
+          await Data.upsert('coaching_guides', { key: g.key, title: title.value, body: text.value, pro_only: pro.checked, sort: g.sort });
+          if (hrTitle.value.trim() || hrText.value.trim()) await Data.upsert('coaching_guides', { key: g.key + '.hr', title: hrTitle.value.trim() || hrDef?.title || title.value, body: hrText.value, pro_only: pro.checked, sort: g.sort });
+          else if (g.hr) await Data.remove('coaching_guides', { key: g.key + '.hr' });
+          msg.textContent = 'Saved';
+        } catch (e) { msg.textContent = 'Not saved: ' + e.message; }
       });
       const def = DEFAULT_GUIDES.find((d) => d.key === g.key);
       const hint = g.key === 'exercise_library' ? el('p', { class: 'small muted' }, 'On the Training tab. One exercise per line: its name, then its YouTube link, for example "Pull ups - https://youtu.be/ZxJQwLQlR8A". Athletes tap a name to watch the video in the app.') : null;
+      const fillHr = hrDef?.body ? el('button', { class: 'btn ghost small', type: 'button', onclick: () => { hrTitle.value = hrDef.title; hrText.value = hrDef.body; } }, 'Start from the default Croatian text') : null;
       return el('div', { class: 'card stack' }, title, hint, text,
+        el('details', { class: 'fold', open: !!g.hr }, el('summary', {}, g.hr ? 'Hrvatski (your version)' : 'Hrvatski (app default)'),
+          el('div', { class: 'stack', style: 'margin-top:10px' },
+            el('p', { class: 'small muted' }, 'Shown to athletes who use the app in Croatian. Leave it empty to use the grey default text.'),
+            hrTitle, hrText, fillHr)),
         el('div', { class: 'row' }, el('label', { class: 'row small' }, pro, 'PRO only'), el('div', { class: 'grow' }), msg,
-          def ? el('button', { class: 'btn ghost small', onclick: async () => { if (confirm('Go back to the default text?')) { await Data.remove('coaching_guides', { key: g.key }); render(); } } }, 'Default text') : null, save));
+          def ? el('button', { class: 'btn ghost small', onclick: async () => { if (confirm('Go back to the default text (English and Croatian)?')) { await Data.remove('coaching_guides', { key: g.key }); if (g.hr) await Data.remove('coaching_guides', { key: g.key + '.hr' }); render(); } } }, 'Default text') : null, save));
     })));
 }

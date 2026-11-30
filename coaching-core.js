@@ -63,7 +63,8 @@ const ICONS = {
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
   cart: '<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>',
   calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/>'
 };
 
 // Card header used across the app: a teal icon tile, the title and something on the right
@@ -101,10 +102,11 @@ function num(value) {
   const n = Number(String(value).replace(',', '.'));
   return Number.isFinite(n) ? n : null;
 }
+let LOCALE = 'en-GB';   // numbers and dates; the athlete app switches it to hr-HR in Croatian (coaching-i18n.js)
 function round(value, step = 1) { return Math.round(value / step) * step; }
 function fmt(value, digits = 1) {
   if (value === null || value === undefined || !Number.isFinite(value)) return '–';
-  return value.toLocaleString('en-GB', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  return value.toLocaleString(LOCALE, { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 }
 
 function modal(title, ...content) {
@@ -145,7 +147,7 @@ function mondayOf(date = new Date()) {
 }
 function today() { return ymd(new Date()); }
 function niceDate(text, opts = { day: 'numeric', month: 'short' }) {
-  return parseDay(text).toLocaleDateString('en-GB', opts);
+  return parseDay(text).toLocaleDateString(LOCALE, opts);
 }
 function weekRange(start) { return `${niceDate(start)} – ${niceDate(addDays(start, 6))}`; }
 
@@ -1089,8 +1091,11 @@ Track what you eat in an app for a few weeks: it teaches you portion sizes faste
 async function loadGuides() {
   let saved = [];
   try { saved = await Data.select('coaching_guides', {}, ['sort']); } catch (e) { console.warn(e); }
-  const byKey = new Map(DEFAULT_GUIDES.map((g) => [g.key, g]));
-  for (const g of saved) byKey.set(g.key, g);
+  const byKey = new Map(DEFAULT_GUIDES.map((g) => [g.key, { ...g }]));
+  // A Croatian version is saved as its own row, "<key>.hr", and travels with the English one as g.hr
+  const hr = new Map();
+  for (const g of saved) { if (g.key.endsWith('.hr')) hr.set(g.key.slice(0, -3), g); else byKey.set(g.key, { ...g }); }
+  for (const [key, g] of byKey) g.hr = hr.get(key) || null;
   return [...byKey.values()].sort((a, b) => a.sort - b.sort);
 }
 

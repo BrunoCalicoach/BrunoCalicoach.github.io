@@ -102,7 +102,7 @@
     'Included': 'Uključeno',
     'Not included': 'Nije uključeno',
     'The same in both': 'Isto u oba',
-    'Apply for {name}': 'Prijavi se za {name}',
+    'Secure your {name} spot': 'Osiguraj mjesto: {name}',
     'See all {name} details': 'Pogledaj sve detalje plana {name}',
     'vs': 'vs',
     Mon: 'Ponedjeljak', Tue: 'Utorak', Wed: 'Srijeda', Thu: 'Četvrtak', Fri: 'Petak'
@@ -266,7 +266,7 @@
       </div>
 
       <div class="cmp-actions">
-        ${keys.map((key) => `<a class="cmp-apply ${key === current ? 'primary' : ''}" href="${PROGRAMS[key].apply}">${t('Apply for {name}', { name: escape(PROGRAMS[key].name.replace('Coaching ', '')) })} ${icon('arrow', 16)}</a>`).join('')}
+        ${keys.map((key) => `<a class="cmp-apply ${key === current ? 'primary' : ''}" href="${PROGRAMS[key].apply}">${t('Secure your {name} spot', { name: escape(PROGRAMS[key].name.replace('Coaching ', '')) })} ${icon('arrow', 16)}</a>`).join('')}
         <a class="cmp-link" href="${PROGRAMS[other].page}">${t('See all {name} details', { name: escape(PROGRAMS[other].name.replace('Coaching ', '')) })}</a>
       </div>`;
 

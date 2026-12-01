@@ -489,6 +489,7 @@
   <link rel="stylesheet" href="theme-dark.css?v=11">
   <link rel="stylesheet" href="signup.css?v=1">
   <link rel="stylesheet" href="intro.css?v=16">
+  <link rel="stylesheet" href="new-year.css?v=1">
   <!-- Intro: plays on the first home page visit of a session (see intro.js). Decided before the page shows. -->
   <script>
     (function () {
@@ -757,6 +758,35 @@
 
   </section>
 
+  <!-- NEW YEAR OFFER: shown until the end date in coaching-status.js (CAMPAIGN_END), then removed by that script -->
+  <section id="new-year" class="ny-band" data-campaign>
+    <div class="max-w-5xl mx-auto px-5 ny-grid">
+      <div>
+        <span class="ny-pill"><i data-feather="zap"></i>New Year offer · until 15 January</span>
+        <h2 class="ny-title">Make 2027 your<br><span>strongest year</span></h2>
+        <p class="ny-line">I'm ready to make a change. Are you?</p>
+        <p class="ny-text">Start 1-on-1 coaching with 3 months and save 60€. Your plan, my feedback every week and the coaching app from day one.</p>
+        <div class="ny-actions">
+          <a href="apply.html" class="btn-primary px-7 py-4 rounded-xl font-semibold text-center">Secure your spot</a>
+          <span class="ny-days" data-campaign-days></span>
+        </div>
+      </div>
+      <div class="ny-offers">
+        <a class="ny-offer" href="apply.html?plan=regular-3">
+          <span class="ny-offer-name">Coaching REGULAR</span>
+          <span class="ny-offer-price"><s>600€</s> 540€</span>
+          <span class="ny-offer-note">3 months · save 60€</span>
+        </a>
+        <a class="ny-offer pro" href="apply.html?plan=pro-3">
+          <span class="ny-offer-name">Coaching PRO</span>
+          <span class="ny-offer-price"><s>900€</s> 840€</span>
+          <span class="ny-offer-note">3 months + nutrition · save 60€</span>
+        </a>
+        <p class="ny-small">Limited spots. Apply by 15 January for the New Year price.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- PLANS -->
   <section id="plans" class="section-spacing bg-white">
 
@@ -828,7 +858,7 @@
 
             <div class="plan-actions">
               <a href="regular.html" class="plan-details">Check details</a>
-              <a href="apply.html?plan=regular" class="plan-apply btn-primary" data-plan="regular">Apply Now</a>
+              <a href="apply.html?plan=regular" class="plan-apply btn-primary" data-plan="regular">Secure your spot</a>
             </div>
 
           </div>
@@ -876,7 +906,7 @@
 
             <div class="plan-actions">
               <a href="pro.html" class="plan-details">Check details</a>
-              <a href="apply.html?plan=pro" class="plan-apply btn-primary" data-plan="pro">Apply Now</a>
+              <a href="apply.html?plan=pro" class="plan-apply btn-primary" data-plan="pro">Secure your spot</a>
             </div>
 
           </div>
@@ -895,12 +925,12 @@
 
         <div class="signup-intro">
           <span class="signup-label">Stay in the loop</span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold mt-3">Coaching spots are limited</h2>
+          <h2 class="text-3xl sm:text-4xl font-extrabold mt-3">Not ready yet? Stay in the loop</h2>
           <p class="signup-text">
-            I only take on as many clients as I can coach properly. Join the list and you'll be the first to know when a 1-on-1 spot opens up, when the challenge launches, or when there's something new.
+            Not ready to apply yet? Join the list and you'll be the first to hear about new coaching spots and offers, the challenge launch, and anything new.
           </p>
           <ul class="signup-points">
-            <li><i data-feather="bell"></i><span>First to know when a spot opens</span></li>
+            <li><i data-feather="bell"></i><span>First to hear about new spots and offers</span></li>
             <li><i data-feather="check-circle"></i><span>Only the topics you choose, no spam</span></li>
             <li><i data-feather="log-out"></i><span>Unsubscribe with one click</span></li>
           </ul>
@@ -914,7 +944,7 @@
 
           <fieldset class="signup-topics">
             <legend>What would you like to hear about?</legend>
-            <label class="signup-topic"><input type="checkbox" name="lists_26[]" value="3"><span>A 1-on-1 coaching spot opens</span></label>
+            <label class="signup-topic"><input type="checkbox" name="lists_26[]" value="3"><span>New coaching spots and offers</span></label>
             <label class="signup-topic"><input type="checkbox" name="lists_26[]" value="4"><span>The challenge launches</span></label>
             <label class="signup-topic"><input type="checkbox" name="lists_26[]" value="5"><span>News and updates</span></label>
           </fieldset>
@@ -1402,7 +1432,7 @@
   </script>
 
 <script src="signup.js?v=2"></script>
-<script src="coaching-status.js?v=3"></script>
+<script src="coaching-status.js?v=4"></script>
 <script src="site-motion.js?v=3"></script>
 <script src="intro.js?v=14"></script>
 <script src="lang.js?v=1"></script>

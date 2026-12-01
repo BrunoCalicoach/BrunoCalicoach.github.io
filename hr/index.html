@@ -490,6 +490,7 @@
   <link rel="stylesheet" href="../theme-dark.css?v=11">
   <link rel="stylesheet" href="../signup.css?v=1">
   <link rel="stylesheet" href="../intro.css?v=16">
+  <link rel="stylesheet" href="../new-year.css?v=1">
   <!-- Intro: plays on the first home page visit of a session (see intro.js). Decided before the page shows. -->
   <script>
     (function () {
@@ -750,6 +751,35 @@
 
   </section>
 
+  <!-- NEW YEAR OFFER: shown until the end date in coaching-status.js (CAMPAIGN_END), then removed by that script -->
+  <section id="new-year" class="ny-band" data-campaign>
+    <div class="max-w-5xl mx-auto px-5 ny-grid">
+      <div>
+        <span class="ny-pill"><i data-feather="zap"></i>Novogodišnja ponuda · do 15. siječnja</span>
+        <h2 class="ny-title">Neka 2027. bude tvoja<br><span>najjača godina</span></h2>
+        <p class="ny-line">Ja sam spreman za promjenu. A ti?</p>
+        <p class="ny-text">Kreni s 1-na-1 coachingom na 3 mjeseca i uštedi 60€. Tvoj plan, moja povratna informacija svaki tjedan i coaching aplikacija od prvog dana.</p>
+        <div class="ny-actions">
+          <a href="apply.html" class="btn-primary px-7 py-4 rounded-xl font-semibold text-center">Osiguraj svoje mjesto</a>
+          <span class="ny-days" data-campaign-days></span>
+        </div>
+      </div>
+      <div class="ny-offers">
+        <a class="ny-offer" href="apply.html?plan=regular-3">
+          <span class="ny-offer-name">Coaching REGULAR</span>
+          <span class="ny-offer-price"><s>600€</s> 540€</span>
+          <span class="ny-offer-note">3 mjeseca · uštedi 60€</span>
+        </a>
+        <a class="ny-offer pro" href="apply.html?plan=pro-3">
+          <span class="ny-offer-name">Coaching PRO</span>
+          <span class="ny-offer-price"><s>900€</s> 840€</span>
+          <span class="ny-offer-note">3 mjeseca + prehrana · uštedi 60€</span>
+        </a>
+        <p class="ny-small">Broj mjesta je ograničen. Prijavi se do 15. siječnja za novogodišnju cijenu.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- PLANS -->
   <section id="plans" class="section-spacing bg-white">
 
@@ -821,7 +851,7 @@
 
             <div class="plan-actions">
               <a href="regular.html" class="plan-details">Pogledaj detalje</a>
-              <a href="apply.html?plan=regular" class="plan-apply btn-primary" data-plan="regular">Prijavi se</a>
+              <a href="apply.html?plan=regular" class="plan-apply btn-primary" data-plan="regular">Osiguraj svoje mjesto</a>
             </div>
 
           </div>
@@ -869,7 +899,7 @@
 
             <div class="plan-actions">
               <a href="pro.html" class="plan-details">Pogledaj detalje</a>
-              <a href="apply.html?plan=pro" class="plan-apply btn-primary" data-plan="pro">Prijavi se</a>
+              <a href="apply.html?plan=pro" class="plan-apply btn-primary" data-plan="pro">Osiguraj svoje mjesto</a>
             </div>
 
           </div>
@@ -888,12 +918,12 @@
 
         <div class="signup-intro">
           <span class="signup-label">Ostani u toku</span>
-          <h2 class="text-3xl sm:text-4xl font-extrabold mt-3">Broj mjesta za coaching je ograničen</h2>
+          <h2 class="text-3xl sm:text-4xl font-extrabold mt-3">Još nisi spreman? Ostani u toku</h2>
           <p class="signup-text">
-            Primam samo onoliko klijenata koliko mogu kvalitetno trenirati. Prijavi se na listu i prvi ćeš saznati kad se otvori mjesto za 1-na-1 coaching, kad krene challenge ili kad bude nešto novo.
+            Još se ne želiš prijaviti? Upiši se na listu i prvi ćeš saznati za nova mjesta i ponude za coaching, početak challengea i sve novo.
           </p>
           <ul class="signup-points">
-            <li><i data-feather="bell"></i><span>Prvi saznaješ kad se otvori mjesto</span></li>
+            <li><i data-feather="bell"></i><span>Prvi saznaješ za nova mjesta i ponude</span></li>
             <li><i data-feather="check-circle"></i><span>Samo teme koje odabereš, bez spama</span></li>
             <li><i data-feather="log-out"></i><span>Odjava jednim klikom</span></li>
           </ul>
@@ -907,7 +937,7 @@
 
           <fieldset class="signup-topics">
             <legend>O čemu želiš primati obavijesti?</legend>
-            <label class="signup-topic"><input type="checkbox" name="lists_26[]" value="3"><span>Otvori se mjesto za 1-na-1 coaching</span></label>
+            <label class="signup-topic"><input type="checkbox" name="lists_26[]" value="3"><span>Nova mjesta i ponude za coaching</span></label>
             <label class="signup-topic"><input type="checkbox" name="lists_26[]" value="4"><span>Izlazak challenge-a</span></label>
             <label class="signup-topic"><input type="checkbox" name="lists_26[]" value="5"><span>Novosti</span></label>
           </fieldset>
@@ -1394,7 +1424,7 @@
   </script>
 
 <script src="../signup.js?v=2"></script>
-<script src="../coaching-status.js?v=3"></script>
+<script src="../coaching-status.js?v=4"></script>
 <script src="../site-motion.js?v=3"></script>
 <script src="../intro.js?v=14"></script>
 <script src="../lang.js?v=1"></script>

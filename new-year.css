@@ -1,0 +1,38 @@
+/* New Year offer on the home page ("Make 2027 your strongest year"). The section is removed by
+   coaching-status.js after the offer ends (CAMPAIGN_END), so this file can stay. */
+.ny-band { position: relative; overflow: hidden; padding: 72px 0; color: #f2f2f2;
+  background:
+    radial-gradient(60% 80% at 85% 20%, rgba(0,128,128,.38), transparent 70%),
+    radial-gradient(40% 60% at 10% 100%, rgba(232,196,106,.12), transparent 70%),
+    #0b0b0b;
+  border-top: 1px solid rgba(0,128,128,.35); border-bottom: 1px solid rgba(0,128,128,.35); }
+/* a few falling sparks, like fireworks fading out */
+.ny-band::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: radial-gradient(2px 2px at 12% 18%, #e8c46a, transparent), radial-gradient(1.5px 1.5px at 72% 12%, #7fdcdc, transparent),
+    radial-gradient(2px 2px at 88% 64%, #e8c46a, transparent), radial-gradient(1.5px 1.5px at 34% 78%, #7fdcdc, transparent),
+    radial-gradient(1.5px 1.5px at 56% 36%, #fff, transparent), radial-gradient(2px 2px at 22% 52%, #7fdcdc, transparent);
+  animation: ny-sparks 6s ease-in-out infinite alternate; }
+@keyframes ny-sparks { from { transform: translateY(-6px); opacity: .35; } to { transform: translateY(6px); opacity: .7; } }
+.ny-grid { position: relative; display: grid; gap: 36px; align-items: center; }
+@media (min-width: 900px) { .ny-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; } }
+.ny-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: #111; background: #e8c46a; }
+.ny-pill svg { width: 14px; height: 14px; }
+.ny-title { margin-top: 18px; font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+.ny-title span { color: #4db8b8; }
+.ny-line { margin-top: 16px; font-size: 1.25rem; font-weight: 700; font-style: italic; color: #e6f4f4; }
+.ny-text { margin-top: 10px; max-width: 34rem; line-height: 1.7; color: #b4b4b4; }
+.ny-actions { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+.ny-actions .btn-primary { box-shadow: 0 10px 30px rgba(0,128,128,.45); }
+.ny-days { font-size: .9rem; font-weight: 700; color: #e8c46a; }
+.ny-offers { display: grid; gap: 12px; }
+.ny-offer { display: grid; gap: 4px; padding: 18px 20px; border-radius: 16px; text-decoration: none; color: inherit;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.12); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+.ny-offer:hover { transform: translateY(-2px); border-color: rgba(77,184,184,.7); background: rgba(0,128,128,.1); }
+.ny-offer.pro { border-color: rgba(232,196,106,.45); }
+.ny-offer-name { font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8c8c8c; }
+.ny-offer-price { font-size: 1.9rem; font-weight: 800; }
+.ny-offer-price s { font-size: 1.05rem; font-weight: 600; color: #6b6b6b; margin-right: 6px; }
+.ny-offer-note { font-size: .88rem; color: #86e0b5; font-weight: 600; }
+.ny-small { font-size: .82rem; color: #8c8c8c; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .ny-band::before { animation: none; } }

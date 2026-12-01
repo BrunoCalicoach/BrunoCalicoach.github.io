@@ -36,3 +36,14 @@
 .ny-offer-note { font-size: .88rem; color: #86e0b5; font-weight: 600; }
 .ny-small { font-size: .82rem; color: #8c8c8c; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .ny-band::before { animation: none; } }
+.ny-offer-price small { font-size: .95rem; font-weight: 600; color: #b4b4b4; margin-left: 4px; }
+/* 1 month first, for anyone who wants to try it */
+.ny-month { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 14px 16px; border-radius: 14px;
+  border: 1px dashed rgba(255,255,255,.18); font-size: .9rem; color: #d6d6d6; }
+.ny-month span { width: 100%; text-align: center; }
+.ny-month a { padding: 7px 14px; border-radius: 999px; font-weight: 700; color: #f2f2f2; text-decoration: none;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); transition: border-color .2s ease, background .2s ease; }
+.ny-month a:hover { border-color: rgba(77,184,184,.7); background: rgba(0,128,128,.12); }
+/* the plan cards' 3-month button during the offer */
+.billing-ny { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #e8c46a; margin-top: 2px; }
+@media (max-width: 560px) { .billing-ny { display: none; } }   /* no room for it on phones: "Save 60€" says it */

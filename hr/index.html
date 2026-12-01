@@ -490,7 +490,7 @@
   <link rel="stylesheet" href="../theme-dark.css?v=11">
   <link rel="stylesheet" href="../signup.css?v=1">
   <link rel="stylesheet" href="../intro.css?v=16">
-  <link rel="stylesheet" href="../new-year.css?v=1">
+  <link rel="stylesheet" href="../new-year.css?v=3">
   <!-- Intro: plays on the first home page visit of a session (see intro.js). Decided before the page shows. -->
   <script>
     (function () {
@@ -767,14 +767,20 @@
       <div class="ny-offers">
         <a class="ny-offer" href="apply.html?plan=regular-3">
           <span class="ny-offer-name">Coaching REGULAR</span>
-          <span class="ny-offer-price"><s>600€</s> 540€</span>
+          <span class="ny-offer-price"><s>600€</s> 540€ <small>= 180€ / mjesečno</small></span>
           <span class="ny-offer-note">3 mjeseca · uštedi 60€</span>
         </a>
         <a class="ny-offer pro" href="apply.html?plan=pro-3">
           <span class="ny-offer-name">Coaching PRO</span>
-          <span class="ny-offer-price"><s>900€</s> 840€</span>
+          <span class="ny-offer-price"><s>900€</s> 840€ <small>= 280€ / mjesečno</small></span>
           <span class="ny-offer-note">3 mjeseca + prehrana · uštedi 60€</span>
         </a>
+        <!-- One month first, for anyone who wants to try it before committing -->
+        <div class="ny-month">
+          <span>Želiš prvo isprobati? Kreni s 1 mjesecom:</span>
+          <a href="apply.html?plan=regular">REGULAR 200€</a>
+          <a href="apply.html?plan=pro">PRO 300€</a>
+        </div>
         <p class="ny-small">Broj mjesta je ograničen. Prijavi se do 15. siječnja za novogodišnju cijenu.</p>
       </div>
     </div>
@@ -1424,7 +1430,7 @@
   </script>
 
 <script src="../signup.js?v=2"></script>
-<script src="../coaching-status.js?v=4"></script>
+<script src="../coaching-status.js?v=5"></script>
 <script src="../site-motion.js?v=3"></script>
 <script src="../intro.js?v=14"></script>
 <script src="../lang.js?v=1"></script>

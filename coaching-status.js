@@ -124,9 +124,14 @@ const CAMPAIGN_END = '2027-01-16T00:00:00+01:00';   // the offer's last day is 1
   // (only in the last two weeks: "46 days left" doesn't make anyone hurry)
   if (days <= 14) document.querySelectorAll('[data-campaign-days]').forEach((el) => { el.textContent = TEXT.days; });
 
-  // 3. The plan cards on the home page open on the 3-month prices
+  // 3. The plan cards keep opening on 1 month (the lower first step); the 3-month button is marked as the offer
   const three = document.querySelector('.billing-option[data-billing="3"]');
-  if (three) three.click();
+  if (three && !three.querySelector('.billing-ny')) {
+    const tag = document.createElement('span');
+    tag.className = 'billing-ny';
+    tag.textContent = croatian ? 'Novogodišnja ponuda' : 'New Year offer';
+    three.append(tag);
+  }
 
   const style = document.createElement('style');
   style.textContent = `

@@ -283,7 +283,7 @@
     }
     /* Headline: always two lines; only the size changes with the screen width. */
     .hero-title {
-      font-size: min(1.9rem, 6vw);
+      font-size: min(1.9rem, 5vw);
       line-height: 1.18;
       letter-spacing: 0.02em;
       text-transform: uppercase;
@@ -291,7 +291,7 @@
     }
     .hero-title .hero-line { display: block; }
     /* First line light, second line extra bold (same font, Inter) */
-    .hero-line:first-child { font-weight: 300; }
+    .hero-line:first-child { font-weight: 300; font-size: .8em; }
     .hero-line + .hero-line { font-weight: 800; }
 
     /* Hero: the whole square photo always shows, and its edges fade softly into
@@ -489,7 +489,7 @@
   </style>
   <link rel="stylesheet" href="../theme-dark.css?v=11">
   <link rel="stylesheet" href="../signup.css?v=1">
-  <link rel="stylesheet" href="../intro.css?v=16">
+  <link rel="stylesheet" href="../intro.css?v=17">
   <link rel="stylesheet" href="../new-year.css?v=3">
   <!-- Intro: plays on the first home page visit of a session (see intro.js). Decided before the page shows. -->
   <script>
@@ -547,12 +547,12 @@
       <div class="max-w-2xl">
 
         <h1 class="hero-title font-extrabold">
-          <span class="hero-line">Postani jači</span>
-          <span class="hero-line text-[#008080]">gdje god ima šipka</span>
+          <span class="hero-line">Postani jači uz calisthenics</span>
+          <span class="hero-line text-[#008080]">Gdje god, kad god, kako god</span>
         </h1>
 
         <p class="mt-6 text-white leading-relaxed text-sm sm:text-base max-w-md">
-          1-na-1 online calisthenics coaching za svaku razinu. Napravi svoj prvi zgib ili muscle-up ili podigni zgibove, sklekove i propadanja na brojke za koje nisi mislio da ih možeš dosegnuti.
+          1-na-1 online calisthenics coaching za svaku razinu. Napravi svoj prvi zgib ili muscle-up ili povećaj broj ponavljanja u zgibovima, sklekovima i propadanjima više nego što si mislio da je moguće.
         </p>
 
         <ul class="hero-goals mt-5 flex flex-wrap gap-2 max-w-md text-sm font-semibold">
@@ -579,8 +579,6 @@
           </a>
 
         </div>
-
-        <p class="mt-5 text-sm text-gray-400">Postani jači i tijelo će te pratiti.</p>
 
       </div>
 

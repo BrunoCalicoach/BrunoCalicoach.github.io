@@ -282,7 +282,7 @@
     }
     /* Headline: always two lines; only the size changes with the screen width. */
     .hero-title {
-      font-size: min(1.9rem, 6vw);
+      font-size: min(1.9rem, 5vw);
       line-height: 1.18;
       letter-spacing: 0.02em;
       text-transform: uppercase;
@@ -290,7 +290,7 @@
     }
     .hero-title .hero-line { display: block; }
     /* First line light, second line extra bold (same font, Inter) */
-    .hero-line:first-child { font-weight: 300; }
+    .hero-line:first-child { font-weight: 300; font-size: .8em; }
     .hero-line + .hero-line { font-weight: 800; }
 
     /* Hero: the whole square photo always shows, and its edges fade softly into
@@ -488,7 +488,7 @@
   </style>
   <link rel="stylesheet" href="theme-dark.css?v=11">
   <link rel="stylesheet" href="signup.css?v=1">
-  <link rel="stylesheet" href="intro.css?v=16">
+  <link rel="stylesheet" href="intro.css?v=17">
   <link rel="stylesheet" href="new-year.css?v=3">
   <!-- Intro: plays on the first home page visit of a session (see intro.js). Decided before the page shows. -->
   <script>
@@ -546,13 +546,13 @@
       <div class="max-w-2xl">
 
         <h1 class="hero-title font-extrabold">
-          <span class="hero-line">Get stronger</span>
-          <span class="hero-line text-[#008080]">anywhere there's a bar</span>
+          <span class="hero-line">Get stronger with calisthenics</span>
+          <span class="hero-line text-[#008080]">Anywhere, anytime, anyhow</span>
         </h1>
 
         <p class="mt-6 text-white leading-relaxed text-sm sm:text-base max-w-md">
           1-on-1 online calisthenics coaching for every level. Get your first pull-up or muscle-up,
-          or push your pull-ups, push-ups and dips to numbers you never thought you'd reach.
+          or increase your reps in pull-ups, push-ups and dips beyond what you thought possible.
         </p>
 
         <ul class="hero-goals mt-5 flex flex-wrap gap-2 max-w-md text-sm font-semibold">
@@ -580,8 +580,6 @@
           </a>
 
         </div>
-
-        <p class="mt-5 text-sm text-gray-400">Get stronger and your body will follow.</p>
 
       </div>
 

@@ -183,9 +183,8 @@ legend.question-title + *{
     </h1>
 
     <p class="text-white mt-5 leading-relaxed">
-      Thanks for your interest in coaching! This short form helps me get to know you,
-      understand your goals, and determine how I can best help you, so please be thorough
-      with your answers. Please fill out the form either in Croatian or English language.
+      Five quick questions, about a minute. I'll read your answers and reply by email within 24–48 hours.
+      You can answer in English or Croatian.
     </p>
 
   </div>
@@ -208,97 +207,31 @@ legend.question-title + *{
       <input id="q-email" class="field" type="email" name="email" autocomplete="email" required>
     </div>
 
-    <div class="question">
-      <label class="question-title required" for="q-from">Where are you from?</label>
-      <input id="q-from" class="field" type="text" name="Where are you from?" required>
-    </div>
-
     <fieldset class="question">
-      <legend class="question-title required">Rate your english level on a scale</legend>
-      <label class="choice"><input type="radio" name="Rate your english level on a scale" value="1" required><span>1</span></label>
-      <label class="choice"><input type="radio" name="Rate your english level on a scale" value="2"><span>2</span></label>
-      <label class="choice"><input type="radio" name="Rate your english level on a scale" value="3"><span>3</span></label>
-      <label class="choice"><input type="radio" name="Rate your english level on a scale" value="4"><span>4</span></label>
-      <label class="choice"><input type="radio" name="Rate your english level on a scale" value="5"><span>5</span></label>
-      <label class="choice"><input type="radio" name="Rate your english level on a scale" value="I understand/speak Croatian"><span>I understand/speak Croatian</span></label>
+      <legend class="question-title required">What is your main goal?</legend>
+      <label class="choice"><input type="radio" name="What is your main goal?" value="My first pull-up" required><span>My first pull-up</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal?" value="My first muscle-up"><span>My first muscle-up</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal?" value="More reps in pull-ups, push-ups and dips"><span>More reps in pull-ups, push-ups and dips</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal?" value="Get stronger and look better"><span>Get stronger and look better</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal?" value="Something else"><span>Something else</span></label>
+      <label class="question-title mt-4" for="q-goal-more">Tell me a bit more (optional)</label>
+      <textarea id="q-goal-more" class="field" rows="3" name="More about the goal"></textarea>
     </fieldset>
 
     <fieldset class="question">
-      <legend class="question-title required">Have you ever been coached in person before?</legend>
-      <label class="choice"><input type="radio" name="Have you ever been coached in person before?" value="Yes" required><span>Yes</span></label>
-      <label class="choice"><input type="radio" name="Have you ever been coached in person before?" value="No"><span>No</span></label>
+      <legend class="question-title required">Where are you now?</legend>
+      <label class="choice"><input type="radio" name="Where are you now?" value="Beginner: 0–5 pull-ups" required><span>Beginner: 0–5 pull-ups</span></label>
+      <label class="choice"><input type="radio" name="Where are you now?" value="Intermediate: 6–15 pull-ups"><span>Intermediate: 6–15 pull-ups</span></label>
+      <label class="choice"><input type="radio" name="Where are you now?" value="Advanced: 15+ pull-ups or a muscle-up"><span>Advanced: 15+ pull-ups or a muscle-up</span></label>
     </fieldset>
 
     <fieldset class="question">
-      <legend class="question-title required">Have you ever been coached online before?</legend>
-      <label class="choice"><input type="radio" name="Have you ever been coached online before?" value="Yes" required><span>Yes</span></label>
-      <label class="choice"><input type="radio" name="Have you ever been coached online before?" value="No"><span>No</span></label>
-    </fieldset>
-
-    <div class="question">
-      <label class="question-title required" for="q-equipment">What is your workout equipment?</label>
-      <p class="text-gray-500 text-sm mt-2 leading-relaxed">
-        I need a list of equipment where you usually workout. Whether it's a gym, home gym or the park
-        where you go to have a workout. Anything that you think could be useful if someone creates a
-        program for you (given that I have no idea what kind of training equipment you have at the gym
-        or at home etc).
-      </p>
-      <textarea id="q-equipment" class="field" rows="4" name="What is your workout equipment?" required></textarea>
-    </div>
-
-    <div class="question">
-      <label class="question-title required" for="q-challenge">What is the biggest challenge you're facing right now?</label>
-      <textarea id="q-challenge" class="field" rows="4" name="What is the biggest challenge you're facing right now?" required></textarea>
-    </div>
-
-    <div class="question">
-      <label class="question-title required" for="q-outcome">What outcome are you hoping coaching will help you achieve?</label>
-      <textarea id="q-outcome" class="field" rows="4" name="What outcome are you hoping coaching will help you achieve?" required></textarea>
-    </div>
-
-    <div class="question">
-      <label class="question-title" for="q-else">Is there anything else you'd like me to know before we speak?</label>
-      <textarea id="q-else" class="field" rows="3" name="Is there anything else you'd like me to know before we speak?"></textarea>
-    </div>
-
-    <fieldset class="question">
-      <legend class="question-title">If we both feel we're a good fit, for how long are you ready to invest in coaching?</legend>
-      <label class="choice"><input type="radio" name="If we both feel we're a good fit, for how long are you ready to invest in coaching?" value="1 month – I'd like to try coaching and see if it's the right fit for me."><span>1 month – I'd like to try coaching and see if it's the right fit for me.</span></label>
-      <label class="choice"><input type="radio" name="If we both feel we're a good fit, for how long are you ready to invest in coaching?" value="At least 3 months – I want to build a strong foundation and continue applying what I learn on my own."><span>At least 3 months – I want to build a strong foundation and continue applying what I learn on my own.</span></label>
-      <label class="choice"><input type="radio" name="If we both feel we're a good fit, for how long are you ready to invest in coaching?" value="3+ months – I'm committed to making significant improvements and know lasting results take time."><span>3+ months – I'm committed to making significant improvements and know lasting results take time.</span></label>
-      <label class="choice"><input type="radio" name="If we both feel we're a good fit, for how long are you ready to invest in coaching?" value="For as long as it takes – I'm committed to working together until I achieve my goals."><span>For as long as it takes – I'm committed to working together until I achieve my goals.</span></label>
-    </fieldset>
-
-    <div class="question">
-      <label class="question-title required" for="q-coach">What are you looking for in a coach?</label>
-      <textarea id="q-coach" class="field" rows="4" name="What are you looking for in a coach?" required></textarea>
-    </div>
-
-    <fieldset class="question">
-      <legend class="question-title required">How committed are you to making changes?</legend>
-      <label class="choice"><input type="radio" name="How committed are you to making changes?" value="I'm just exploring." required><span>I'm just exploring.</span></label>
-      <label class="choice"><input type="radio" name="How committed are you to making changes?" value="I'm interested but unsure."><span>I'm interested but unsure.</span></label>
-      <label class="choice"><input type="radio" name="How committed are you to making changes?" value="I'm ready to put in the work."><span>I'm ready to put in the work.</span></label>
-      <label class="choice"><input type="radio" name="How committed are you to making changes?" value="I'll do whatever it takes."><span>I'll do whatever it takes.</span></label>
-    </fieldset>
-
-    <fieldset class="question">
-      <legend class="question-title required">What coaching plan are you interested in?</legend>
-      <label class="choice"><input type="radio" id="plan-regular" name="What coaching plan are you interested in?" value="Coaching REGULAR (1 month) - 200€" required><span>Coaching REGULAR (1 month) - 200€</span></label>
-      <label class="choice"><input type="radio" id="plan-regular-3" name="What coaching plan are you interested in?" value="Coaching REGULAR (3 months) - 540€, 60€ discount"><span>Coaching REGULAR (3 months) - 540€, 60€ discount</span></label>
-      <label class="choice"><input type="radio" id="plan-pro" name="What coaching plan are you interested in?" value="Coaching PRO (1 month) - 300€"><span>Coaching PRO (1 month) - 300€</span></label>
-      <label class="choice"><input type="radio" id="plan-pro-3" name="What coaching plan are you interested in?" value="Coaching PRO (3 months) - 840€, 60€ discount"><span>Coaching PRO (3 months) - 840€, 60€ discount</span></label>
-    </fieldset>
-
-    <fieldset class="question">
-      <legend class="question-title required">Do you have any injuries, medical conditions, or medications that I should be aware of before coaching you?</legend>
-      <label class="choice"><input type="radio" name="Do you have any injuries, medical conditions, or medications that I should be aware of before coaching you?" value="No" required><span>No</span></label>
-      <label class="choice"><input type="radio" id="medical-yes" name="Do you have any injuries, medical conditions, or medications that I should be aware of before coaching you?" value="Yes"><span>Yes</span></label>
-
-      <div id="medical-details" class="hidden mt-5">
-        <label class="question-title required" for="q-medical">Please explain.</label>
-        <textarea id="q-medical" class="field" rows="3" name="If you answered Yes to the previous question, please explain." disabled></textarea>
-      </div>
+      <legend class="question-title required">Which plan are you interested in?</legend>
+      <label class="choice"><input type="radio" id="plan-regular" name="Which plan are you interested in?" value="Coaching REGULAR (1 month) - 200€" required><span>Coaching REGULAR (1 month) - 200€</span></label>
+      <label class="choice"><input type="radio" id="plan-regular-3" name="Which plan are you interested in?" value="Coaching REGULAR (3 months) - 540€, 60€ discount"><span>Coaching REGULAR (3 months) - 540€, 60€ discount</span></label>
+      <label class="choice"><input type="radio" id="plan-pro" name="Which plan are you interested in?" value="Coaching PRO (1 month) - 300€"><span>Coaching PRO (1 month) - 300€</span></label>
+      <label class="choice"><input type="radio" id="plan-pro-3" name="Which plan are you interested in?" value="Coaching PRO (3 months) - 840€, 60€ discount"><span>Coaching PRO (3 months) - 840€, 60€ discount</span></label>
+      <label class="choice"><input type="radio" name="Which plan are you interested in?" value="Not sure yet, help me choose"><span>Not sure yet, help me choose</span></label>
     </fieldset>
 
     <!-- Hidden from visitors: catches spam bots -->
@@ -311,6 +244,10 @@ legend.question-title + *{
     <p class="text-sm text-center text-gray-500">
       Your answers are sent to my email and used only to reply to you.
       <a href="privacy.html" class="underline">Privacy policy</a>
+    </p>
+
+    <p class="text-sm text-center text-gray-500">
+      Prefer to talk first? <a href="https://ig.me/m/bruno.zgela" data-goatcounter-click="instagram-message" class="underline" target="_blank" rel="noopener">Message me on Instagram</a>
     </p>
 
     <p id="application-error" class="hidden text-sm text-center text-red-600" aria-live="polite"></p>
@@ -337,21 +274,11 @@ legend.question-title + *{
   const form = document.getElementById('application-form');
   const errorMessage = document.getElementById('application-error');
   const success = document.getElementById('application-success');
-  const medicalDetails = document.getElementById('medical-details');
-  const medicalText = document.getElementById('q-medical');
-  const medicalYes = document.getElementById('medical-yes');
 
   // Pre-select the plan when arriving from a plan's Apply button
   const plan = new URLSearchParams(location.search).get('plan');
   const planOption = document.getElementById('plan-' + plan);
   if (planOption) planOption.checked = true;
-
-  // The medical explanation is only asked for after answering Yes
-  form.addEventListener('change', () => {
-    medicalDetails.classList.toggle('hidden', !medicalYes.checked);
-    medicalText.disabled = !medicalYes.checked;
-    medicalText.required = medicalYes.checked;
-  });
 
   // Applications are forwarded to Bruno's email by Web3Forms
   form.addEventListener('submit', async (event) => {
@@ -393,6 +320,8 @@ legend.question-title + *{
 
       form.classList.add('hidden');
       success.classList.remove('hidden');
+      // Counted in the visitor stats (no answers are sent there)
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'application-sent', title: 'Application sent', event: true });
       success.focus();
       success.scrollIntoView({ block: 'center' });
     } catch (error) {
@@ -406,6 +335,8 @@ legend.question-title + *{
 
 <script src="coaching-status.js?v=5"></script>
 <script src="site-motion.js?v=3"></script>
+<!-- Visitor stats without cookies (GoatCounter, see the privacy policy) -->
+<script data-goatcounter="https://brunozgela.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="lang.js?v=1"></script>
 </body>
 </html>

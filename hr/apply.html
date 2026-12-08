@@ -184,7 +184,7 @@ legend.question-title + *{
     </h1>
 
     <p class="text-white mt-5 leading-relaxed">
-      Pet kratkih pitanja, oko minutu. Pročitat ću tvoje odgovore i javiti ti se e-mailom u roku od 24–48 sati. Možeš odgovarati na hrvatskom ili engleskom.
+      Deset pitanja, oko 5 minuta, a na većinu samo odabereš odgovor. Pročitat ću tvoje odgovore i javiti ti se e-mailom u roku od 24–48 sati. Možeš odgovarati na hrvatskom ili engleskom.
     </p>
 
     <p class="text-gray-300 mt-3 text-sm leading-relaxed">
@@ -212,21 +212,26 @@ legend.question-title + *{
     </div>
 
     <fieldset class="question">
-      <legend class="question-title required">Koji ti je glavni cilj?</legend>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="My first pull-up" required><span>Moj prvi zgib</span></label>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="My first muscle-up"><span>Moj prvi muscle-up</span></label>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="More reps in pull-ups, push-ups and dips"><span>Više ponavljanja u zgibovima, sklekovima i propadanjima</span></label>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="Get stronger and look better"><span>Biti jači i bolje izgledati</span></label>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="Something else"><span>Nešto drugo</span></label>
-      <label class="question-title mt-4" for="q-goal-more">Reci mi nešto više (nije obavezno)</label>
-      <textarea id="q-goal-more" class="field" rows="3" name="More about the goal"></textarea>
+      <legend class="question-title required">Koliko dugo treniraš?</legend>
+      <label class="choice"><input type="radio" name="How long have you been training?" value="Less than 1 year" required><span>Manje od 1 godine</span></label>
+      <label class="choice"><input type="radio" name="How long have you been training?" value="1–3 years"><span>1–3 godine</span></label>
+      <label class="choice"><input type="radio" name="How long have you been training?" value="3–5 years"><span>3–5 godina</span></label>
+      <label class="choice"><input type="radio" name="How long have you been training?" value="More than 5 years"><span>Više od 5 godina</span></label>
     </fieldset>
 
     <fieldset class="question">
-      <legend class="question-title required">Koja je tvoja trenutna razina?</legend>
-      <label class="choice"><input type="radio" name="Where are you now?" value="Beginner: 0–5 pull-ups" required><span>Početnik: 0–5 zgibova</span></label>
-      <label class="choice"><input type="radio" name="Where are you now?" value="Intermediate: 6–15 pull-ups"><span>Srednja razina: 6–15 zgibova</span></label>
-      <label class="choice"><input type="radio" name="Where are you now?" value="Advanced: 15+ pull-ups or a muscle-up"><span>Napredni: 15+ zgibova ili muscle-up</span></label>
+      <legend class="question-title required">Koji ti je glavni cilj trenutno?</legend>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Get my first pull-up" required><span>Napraviti prvi zgib</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Get my first muscle-up"><span>Napraviti prvi muscle-up</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Increase my max reps"><span>Povećati maksimalan broj ponavljanja</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Get stronger and look better"><span>Biti jači i bolje izgledati</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Something else"><span>Nešto drugo</span></label>
+    </fieldset>
+
+    <fieldset class="question">
+      <legend class="question-title required">Je li te itko prije trenirao online?</legend>
+      <label class="choice"><input type="radio" name="Have you ever been coached online before?" value="Yes" required><span>Da</span></label>
+      <label class="choice"><input type="radio" name="Have you ever been coached online before?" value="No"><span>Ne</span></label>
     </fieldset>
 
     <fieldset class="question">
@@ -237,6 +242,26 @@ legend.question-title + *{
       <label class="choice"><input type="radio" id="plan-pro-3" name="Which plan are you interested in?" value="Coaching PRO (3 months) - 840€, 60€ discount"><span>Coaching PRO (3 mjeseca) – 840€, 60€ popusta</span></label>
       <label class="choice"><input type="radio" name="Which plan are you interested in?" value="Not sure yet, help me choose"><span>Još nisam siguran, pomozi mi odabrati</span></label>
     </fieldset>
+
+    <div class="question">
+      <label class="question-title required" for="q-challenge">Koji ti je trenutno najveći izazov?</label>
+      <textarea id="q-challenge" class="field" rows="3" name="What is the biggest challenge you're facing right now?" required></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-title required" for="q-outcome">Kakav rezultat želiš postići uz coaching?</label>
+      <textarea id="q-outcome" class="field" rows="3" name="What outcome are you hoping coaching will help you achieve?" required></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-title required" for="q-coach">Što tražiš kod trenera?</label>
+      <textarea id="q-coach" class="field" rows="3" name="What are you looking for in a coach?" required></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-title" for="q-else">Želiš li mi još nešto reći prije nego što se čujemo?</label>
+      <textarea id="q-else" class="field" rows="3" name="Is there anything else you'd like me to know before we speak?"></textarea>
+    </div>
     <input type="hidden" name="Language" value="Croatian (applied on the Croatian page)">
 
     <!-- Hidden from visitors: catches spam bots -->

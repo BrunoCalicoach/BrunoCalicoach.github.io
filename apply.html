@@ -183,7 +183,7 @@ legend.question-title + *{
     </h1>
 
     <p class="text-white mt-5 leading-relaxed">
-      Five quick questions, about a minute. I'll read your answers and reply by email within 24–48 hours.
+      Ten questions, about 5 minutes, and most of them are just a tap. I'll read your answers and reply by email within 24–48 hours.
       You can answer in English or Croatian.
     </p>
 
@@ -212,21 +212,26 @@ legend.question-title + *{
     </div>
 
     <fieldset class="question">
-      <legend class="question-title required">What is your main goal?</legend>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="My first pull-up" required><span>My first pull-up</span></label>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="My first muscle-up"><span>My first muscle-up</span></label>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="More reps in pull-ups, push-ups and dips"><span>More reps in pull-ups, push-ups and dips</span></label>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="Get stronger and look better"><span>Get stronger and look better</span></label>
-      <label class="choice"><input type="radio" name="What is your main goal?" value="Something else"><span>Something else</span></label>
-      <label class="question-title mt-4" for="q-goal-more">Tell me a bit more (optional)</label>
-      <textarea id="q-goal-more" class="field" rows="3" name="More about the goal"></textarea>
+      <legend class="question-title required">How long have you been training?</legend>
+      <label class="choice"><input type="radio" name="How long have you been training?" value="Less than 1 year" required><span>Less than 1 year</span></label>
+      <label class="choice"><input type="radio" name="How long have you been training?" value="1–3 years"><span>1–3 years</span></label>
+      <label class="choice"><input type="radio" name="How long have you been training?" value="3–5 years"><span>3–5 years</span></label>
+      <label class="choice"><input type="radio" name="How long have you been training?" value="More than 5 years"><span>More than 5 years</span></label>
     </fieldset>
 
     <fieldset class="question">
-      <legend class="question-title required">Where are you now?</legend>
-      <label class="choice"><input type="radio" name="Where are you now?" value="Beginner: 0–5 pull-ups" required><span>Beginner: 0–5 pull-ups</span></label>
-      <label class="choice"><input type="radio" name="Where are you now?" value="Intermediate: 6–15 pull-ups"><span>Intermediate: 6–15 pull-ups</span></label>
-      <label class="choice"><input type="radio" name="Where are you now?" value="Advanced: 15+ pull-ups or a muscle-up"><span>Advanced: 15+ pull-ups or a muscle-up</span></label>
+      <legend class="question-title required">What is your main goal right now?</legend>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Get my first pull-up" required><span>Get my first pull-up</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Get my first muscle-up"><span>Get my first muscle-up</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Increase my max reps"><span>Increase my max reps</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Get stronger and look better"><span>Get stronger and look better</span></label>
+      <label class="choice"><input type="radio" name="What is your main goal right now?" value="Something else"><span>Something else</span></label>
+    </fieldset>
+
+    <fieldset class="question">
+      <legend class="question-title required">Have you ever been coached online before?</legend>
+      <label class="choice"><input type="radio" name="Have you ever been coached online before?" value="Yes" required><span>Yes</span></label>
+      <label class="choice"><input type="radio" name="Have you ever been coached online before?" value="No"><span>No</span></label>
     </fieldset>
 
     <fieldset class="question">
@@ -237,6 +242,26 @@ legend.question-title + *{
       <label class="choice"><input type="radio" id="plan-pro-3" name="Which plan are you interested in?" value="Coaching PRO (3 months) - 840€, 60€ discount"><span>Coaching PRO (3 months) - 840€, 60€ discount</span></label>
       <label class="choice"><input type="radio" name="Which plan are you interested in?" value="Not sure yet, help me choose"><span>Not sure yet, help me choose</span></label>
     </fieldset>
+
+    <div class="question">
+      <label class="question-title required" for="q-challenge">What is the biggest challenge you're facing right now?</label>
+      <textarea id="q-challenge" class="field" rows="3" name="What is the biggest challenge you're facing right now?" required></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-title required" for="q-outcome">What outcome are you hoping coaching will help you achieve?</label>
+      <textarea id="q-outcome" class="field" rows="3" name="What outcome are you hoping coaching will help you achieve?" required></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-title required" for="q-coach">What are you looking for in a coach?</label>
+      <textarea id="q-coach" class="field" rows="3" name="What are you looking for in a coach?" required></textarea>
+    </div>
+
+    <div class="question">
+      <label class="question-title" for="q-else">Is there anything else you'd like me to know before we speak?</label>
+      <textarea id="q-else" class="field" rows="3" name="Is there anything else you'd like me to know before we speak?"></textarea>
+    </div>
 
     <!-- Hidden from visitors: catches spam bots -->
     <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">

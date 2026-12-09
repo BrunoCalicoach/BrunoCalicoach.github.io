@@ -211,7 +211,9 @@ legend.question-title + *{
   .apply-started .ny-strip{ margin:10px 0 0; padding:8px 12px; font-size:.84rem; }
   .apply-started .plan-pick-grid{ gap:12px; margin-top:12px; }
   .apply-started .plan-pick{ padding-bottom:10px; }
-  .apply-started .plan-pick-photo{ height:56px; padding:8px 14px; flex-direction:row; justify-content:flex-start; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+  /* Phones: zoomed in on the face, which sits right of the plan name */
+  .apply-started .plan-pick-photo{ background-size:160% auto; background-position:var(--plan-pos-phone, center); }
+  .apply-started .plan-pick-photo{ height:72px; padding:8px 14px; flex-direction:column; justify-content:flex-end; align-items:flex-start; gap:0; }
   .apply-started .plan-pick-name{ font-size:1.05rem; }
   .apply-started .plan-pick-tagline{ font-size:.75rem; padding-bottom:1px; }
   .apply-started .plan-pick-badge{ top:8px; right:10px; }
@@ -223,8 +225,12 @@ legend.question-title + *{
   .apply-started .plan-pick-options .opt-tag{ order:3; }
   .apply-started .plan-pick-options .opt-note{ order:4; text-align:left; font-size:.72rem; }
   .apply-started .plan-pick-options .opt-note{ display:none; }
-  .apply-started .plan-pick-badge{ top:6px; padding:3px 8px; font-size:.58rem; }
+  .apply-started .plan-pick-badge{ top:8px; left:14px; right:auto; padding:3px 8px; font-size:.58rem; }
+  /* Shade only behind the text on the left; the face stays clear on the right */
+  .apply-started .plan-pick-photo::after{ background:linear-gradient(to right, rgba(20,20,20,.9) 0%, rgba(20,20,20,.6) 45%, rgba(20,20,20,0) 72%), linear-gradient(to bottom, rgba(20,20,20,0) 70%, #141414 100%); }
   .apply-started .plan-unsure{ margin-top:12px; }
+  .apply-started .plan-compare{ display:none; }
+  @media (max-width:359px){ .apply-started .plan-pick-options .plan-opt{ padding-left:30px; } .apply-started .plan-pick-options .plan-opt input{ left:8px; } .apply-started .opt-len{ white-space:nowrap; } }
 }
 </style>
 <link rel="stylesheet" href="theme-dark.css?v=11">
@@ -342,7 +348,7 @@ legend.question-title + *{
       <p class="ny-strip" data-campaign><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span><b>New Year offer:</b> choose 3 months and save 60€, until 15 January.</span></p>
       <div class="plan-pick-grid">
         <div class="plan-pick">
-          <div class="plan-pick-photo" style="--plan-img:url('folder/regular-wide.webp'); --plan-pos:50% 63%">
+          <div class="plan-pick-photo" style="--plan-img:url('folder/regular-wide.webp'); --plan-pos:50% 63%; --plan-pos-phone:0% 34%">
             <span class="plan-pick-badge">MOST POPULAR</span>
             <span class="plan-pick-name">Coaching REGULAR</span>
             <span class="plan-pick-tagline">Calisthenics Plan</span>
@@ -364,7 +370,7 @@ legend.question-title + *{
           </div>
         </div>
         <div class="plan-pick">
-          <div class="plan-pick-photo" style="--plan-img:url('folder/pro-wide.webp'); --plan-pos:50% 78%">
+          <div class="plan-pick-photo" style="--plan-img:url('folder/pro-wide.webp'); --plan-pos:50% 78%; --plan-pos-phone:0% 33%">
             <span class="plan-pick-name">Coaching PRO</span>
             <span class="plan-pick-tagline">Calisthenics + Nutrition</span>
           </div>
@@ -386,7 +392,7 @@ legend.question-title + *{
         </div>
       </div>
       <label class="choice plan-unsure"><input type="radio" name="Which plan are you interested in?" value="Not sure yet, help me choose"><span>Not sure yet, help me choose</span></label>
-      <p class="text-sm text-gray-500 mt-3"><a href="index.html#plans" target="_blank" class="underline underline-offset-2">Compare what each plan includes</a></p>
+      <p class="plan-compare text-sm text-gray-500 mt-3"><a href="index.html#plans" target="_blank" class="underline underline-offset-2">Compare what each plan includes</a></p>
     </fieldset>
 
     <div class="question">

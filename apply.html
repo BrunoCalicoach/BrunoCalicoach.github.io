@@ -207,13 +207,22 @@ legend.question-title + *{
   .apply-started .stepper .question-title.mt-5{ margin-top:14px; }
   .apply-started .step-top{ margin-bottom:0; }
   .apply-started .stepper .step-nav button{ padding:13px 20px; }
-  /* Plan step: slim photo band, the two lengths side by side */
+  /* Plan step: the two lengths side by side 
   .apply-started .ny-strip{ margin:10px 0 0; padding:8px 12px; font-size:.84rem; }
   .apply-started .plan-pick-grid{ gap:12px; margin-top:12px; }
   .apply-started .plan-pick{ padding-bottom:10px; }
-  /* Phones: zoomed in on the face, which sits right of the plan name */
-  .apply-started .plan-pick-photo{ background-size:160% auto; background-position:var(--plan-pos-phone, center); }
-  .apply-started .plan-pick-photo{ height:72px; padding:8px 14px; flex-direction:column; justify-content:flex-end; align-items:flex-start; gap:0; }
+  /* Phones: no photos; each plan has its own edge colour (blue REGULAR, yellow PRO) */
+  .apply-started .plan-pick-photo{ background:none; }
+  .apply-started .plan-pick-photo::after{ display:none; }
+  .apply-started .plan-pick-photo{ height:auto; padding:10px 14px 0; flex-direction:column; justify-content:flex-end; align-items:flex-start; gap:0; }
+  .apply-started .plan-pick{ --plan-c:77,184,184; border-color:rgba(var(--plan-c),.45); }
+  .apply-started .plan-regular{ --plan-c:59,155,232; }
+  .apply-started .plan-pro{ --plan-c:242,196,32; }
+  .apply-started .plan-pick:has(input:checked){ border-color:rgb(var(--plan-c)); box-shadow:0 0 0 1px rgb(var(--plan-c)), 0 8px 24px rgba(var(--plan-c),.18); }
+  .apply-started .plan-pick .plan-pick-tagline{ color:rgb(var(--plan-c)); }
+  .apply-started .plan-pick .plan-opt:hover{ border-color:rgba(var(--plan-c),.6); }
+  .apply-started .plan-pick .plan-opt:has(input:checked){ border-color:rgb(var(--plan-c)); background:rgba(var(--plan-c),.14); }
+  .apply-started .plan-pick .plan-opt input{ accent-color:rgb(var(--plan-c)); }
   .apply-started .plan-pick-name{ font-size:1.05rem; }
   .apply-started .plan-pick-tagline{ font-size:.75rem; padding-bottom:1px; }
   .apply-started .plan-pick-badge{ top:8px; right:10px; }
@@ -226,10 +235,13 @@ legend.question-title + *{
   .apply-started .plan-pick-options .opt-note{ order:4; text-align:left; font-size:.72rem; }
   .apply-started .plan-pick-options .opt-note{ display:none; }
   .apply-started .plan-pick-badge{ display:none; }
-  /* Shade only behind the text on the left; the face stays clear on the right */
-  .apply-started .plan-pick-photo::after{ background:linear-gradient(to right, rgba(20,20,20,.9) 0%, rgba(20,20,20,.6) 45%, rgba(20,20,20,0) 72%), linear-gradient(to bottom, rgba(20,20,20,0) 70%, #141414 100%); }
   .apply-started .plan-unsure{ margin-top:12px; }
   .apply-started .plan-compare{ display:none; }
+  .apply-started .plan-pick-grid{ gap:10px; margin-top:10px; }
+  .apply-started .plan-pick{ padding-bottom:8px; }
+  .apply-started .plan-pick-options .plan-opt{ padding-top:8px; padding-bottom:8px; }
+  .apply-started .plan-pick-options .plan-opt input{ top:10px; }
+  .apply-started .stepper .plan-unsure{ margin-top:10px; padding-top:10px; padding-bottom:10px; }
   @media (max-width:359px){ .apply-started .plan-pick-options .plan-opt{ padding-left:30px; } .apply-started .plan-pick-options .plan-opt input{ left:8px; } .apply-started .opt-len{ white-space:nowrap; } }
 }
 </style>
@@ -347,8 +359,8 @@ legend.question-title + *{
       <legend class="question-title required">Which plan are you interested in?</legend>
       <p class="ny-strip" data-campaign><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span><b>New Year offer:</b> choose 3 months and save 60€, until 15 January.</span></p>
       <div class="plan-pick-grid">
-        <div class="plan-pick">
-          <div class="plan-pick-photo" style="--plan-img:url('folder/regular-wide.webp'); --plan-pos:50% 63%; --plan-pos-phone:0% 34%">
+        <div class="plan-pick plan-regular">
+          <div class="plan-pick-photo" style="--plan-img:url('folder/regular-wide.webp'); --plan-pos:50% 63%">
             <span class="plan-pick-badge">MOST POPULAR</span>
             <span class="plan-pick-name">Coaching REGULAR</span>
             <span class="plan-pick-tagline">Calisthenics Plan</span>
@@ -369,8 +381,8 @@ legend.question-title + *{
           </label>
           </div>
         </div>
-        <div class="plan-pick">
-          <div class="plan-pick-photo" style="--plan-img:url('folder/pro-wide.webp'); --plan-pos:50% 78%; --plan-pos-phone:0% 33%">
+        <div class="plan-pick plan-pro">
+          <div class="plan-pick-photo" style="--plan-img:url('folder/pro-wide.webp'); --plan-pos:50% 78%">
             <span class="plan-pick-name">Coaching PRO</span>
             <span class="plan-pick-tagline">Calisthenics + Nutrition</span>
           </div>
@@ -519,7 +531,7 @@ legend.question-title + *{
   });
 </script>
 
-<script src="apply-steps.js?v=2"></script>
+<script src="apply-steps.js?v=3"></script>
 <script src="coaching-status.js?v=5"></script>
 <script src="site-motion.js?v=3"></script>
 <!-- Visitor stats without cookies (GoatCounter, see the privacy policy) -->

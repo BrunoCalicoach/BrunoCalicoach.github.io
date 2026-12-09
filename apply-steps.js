@@ -112,7 +112,8 @@
     save();
     if (e.target.type !== 'radio') return;
     const step = steps[current];
-    if (!step.contains(e.target) || step.querySelector('textarea') || current === steps.length - 1) return;
+    // (the plan step waits for Continue, so people can compare before choosing)
+    if (!step.contains(e.target) || step.querySelector('textarea') || step.classList.contains('plan-step') || current === steps.length - 1) return;
     setTimeout(() => { if (steps[current] === step) show(current + 1); }, 280);
   });
   form.addEventListener('input', save);

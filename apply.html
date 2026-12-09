@@ -159,6 +159,33 @@ legend.question-title + *{
 .stepper.last .step-send{ display:block; }
 .stepper.last .step-next{ display:none; }
 @media (prefers-reduced-motion: reduce){ .stepper .question.current{ animation:none; } }
+
+/* Plan step: two plan cards like the home page, the 3-month New Year price first */
+.ny-strip{ display:flex; gap:10px; align-items:flex-start; margin:14px 0 4px; padding:11px 14px; border-radius:12px; background:linear-gradient(90deg, rgba(0,128,128,.28), rgba(0,128,128,.1)); border:1px solid rgba(77,184,184,.35); color:#d9f2f2; font-size:.92rem; line-height:1.4; }
+.ny-strip svg{ flex-shrink:0; margin-top:2px; color:#4db8b8; }
+.plan-pick-grid{ display:grid; gap:16px; margin-top:14px; }
+@media (min-width:640px){ .plan-pick-grid{ grid-template-columns:1fr 1fr; } }
+.plan-pick{ background:#141414; border:1px solid rgba(255,255,255,.08); border-radius:18px; overflow:hidden; padding-bottom:12px; }
+.plan-pick:has(input:checked){ border-color:#008080; box-shadow:0 0 0 1px #008080, 0 10px 30px rgba(0,128,128,.18); }
+.plan-pick-photo{ position:relative; display:flex; flex-direction:column; justify-content:flex-end; height:120px; padding:14px 16px; background:var(--plan-img) var(--plan-pos, center) / cover no-repeat; }
+.plan-pick-photo::after{ content:''; position:absolute; inset:0; background:linear-gradient(to bottom, rgba(20,20,20,.05) 0%, rgba(20,20,20,.55) 55%, #141414 100%); }
+.plan-pick-photo > *{ position:relative; z-index:1; }
+.plan-pick-name{ font-size:1.25rem; font-weight:800; line-height:1.15; color:#fff; }
+.plan-pick-tagline{ font-size:.82rem; font-weight:600; color:#7fcccc; }
+.plan-pick-badge{ position:absolute; top:12px; right:12px; padding:4px 10px; border-radius:999px; font-size:.64rem; font-weight:800; letter-spacing:.08em; background:#008080; color:#fff; }
+.plan-opt{ position:relative; display:grid; grid-template-columns:auto 1fr auto; grid-template-areas:"dot len price" "dot tag note"; align-items:center; gap:2px 12px; margin:10px 12px 0; padding:12px 14px; border:1px solid rgba(255,255,255,.12); border-radius:12px; cursor:pointer; transition:border-color .2s, background .2s; }
+.plan-opt:hover{ border-color:rgba(77,184,184,.6); }
+.plan-opt input{ grid-area:dot; width:18px; height:18px; margin:0; accent-color:#008080; }
+.plan-opt:has(input:checked){ border-color:#4db8b8; background:rgba(0,128,128,.18); }
+.plan-opt:has(input:focus-visible){ outline:2px solid #4db8b8; outline-offset:2px; }
+.opt-len{ grid-area:len; font-weight:700; color:#fff; }
+.opt-price{ grid-area:price; justify-self:end; font-size:1.3rem; font-weight:800; color:#fff; white-space:nowrap; }
+.opt-price s{ font-size:.9rem; font-weight:700; color:#6b6b6b; text-decoration-thickness:2px; margin-right:4px; }
+.opt-note{ grid-area:note; justify-self:end; font-size:.78rem; color:#9a9a9a; text-align:right; }
+.opt-tag{ grid-area:tag; justify-self:start; padding:2px 8px; border-radius:999px; font-size:.68rem; font-weight:800; letter-spacing:.03em; background:#008080; color:#fff; white-space:nowrap; }
+.plan-opt:not(.best) .opt-note{ grid-column:2 / 4; }
+@media (max-width:480px){ .stepper .question.plan-step{ padding-left:14px; padding-right:14px; } .plan-opt{ margin-left:10px; margin-right:10px; padding:12px; gap:2px 10px; } }
+.plan-unsure{ margin-top:16px; }
 </style>
 <link rel="stylesheet" href="theme-dark.css?v=11">
 <link rel="alternate" hreflang="en" href="https://brunozgela.com/apply.html">
@@ -268,13 +295,52 @@ legend.question-title + *{
       <label class="choice"><input type="radio" name="Have you ever been coached online before?" value="No"><span>No</span></label>
     </fieldset>
 
-    <fieldset class="question">
+    <fieldset class="question plan-step">
       <legend class="question-title required">Which plan are you interested in?</legend>
-      <label class="choice"><input type="radio" id="plan-regular" name="Which plan are you interested in?" value="Coaching REGULAR (1 month) - 200€" required><span>Coaching REGULAR (1 month) - 200€</span></label>
-      <label class="choice"><input type="radio" id="plan-regular-3" name="Which plan are you interested in?" value="Coaching REGULAR (3 months) - 540€, 60€ discount"><span>Coaching REGULAR (3 months) - 540€, 60€ discount</span></label>
-      <label class="choice"><input type="radio" id="plan-pro" name="Which plan are you interested in?" value="Coaching PRO (1 month) - 300€"><span>Coaching PRO (1 month) - 300€</span></label>
-      <label class="choice"><input type="radio" id="plan-pro-3" name="Which plan are you interested in?" value="Coaching PRO (3 months) - 840€, 60€ discount"><span>Coaching PRO (3 months) - 840€, 60€ discount</span></label>
-      <label class="choice"><input type="radio" name="Which plan are you interested in?" value="Not sure yet, help me choose"><span>Not sure yet, help me choose</span></label>
+      <p class="ny-strip" data-campaign><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span><b>New Year offer:</b> choose 3 months and save 60€, until 15 January.</span></p>
+      <div class="plan-pick-grid">
+        <div class="plan-pick">
+          <div class="plan-pick-photo" style="--plan-img:url('folder/regular-wide.webp'); --plan-pos:50% 63%">
+            <span class="plan-pick-badge">MOST POPULAR</span>
+            <span class="plan-pick-name">Coaching REGULAR</span>
+            <span class="plan-pick-tagline">Calisthenics Plan</span>
+          </div>
+          <label class="plan-opt best">
+            <input type="radio" id="plan-regular-3" name="Which plan are you interested in?" value="Coaching REGULAR (3 months) - 540€, 60€ discount" required>
+            <span class="opt-len">3 months</span>
+            <span class="opt-tag">Save 60€</span>
+            <span class="opt-price"><s>600€</s> 540€</span>
+            <span class="opt-note">= 180€ / month</span>
+          </label>
+          <label class="plan-opt">
+            <input type="radio" id="plan-regular" name="Which plan are you interested in?" value="Coaching REGULAR (1 month) - 200€">
+            <span class="opt-len">1 month</span>
+            <span class="opt-price">200€</span>
+            <span class="opt-note">Monthly subscription</span>
+          </label>
+        </div>
+        <div class="plan-pick">
+          <div class="plan-pick-photo" style="--plan-img:url('folder/pro-wide.webp'); --plan-pos:50% 78%">
+            <span class="plan-pick-name">Coaching PRO</span>
+            <span class="plan-pick-tagline">Calisthenics + Nutrition</span>
+          </div>
+          <label class="plan-opt best">
+            <input type="radio" id="plan-pro-3" name="Which plan are you interested in?" value="Coaching PRO (3 months) - 840€, 60€ discount">
+            <span class="opt-len">3 months</span>
+            <span class="opt-tag">Save 60€</span>
+            <span class="opt-price"><s>900€</s> 840€</span>
+            <span class="opt-note">= 280€ / month</span>
+          </label>
+          <label class="plan-opt">
+            <input type="radio" id="plan-pro" name="Which plan are you interested in?" value="Coaching PRO (1 month) - 300€">
+            <span class="opt-len">1 month</span>
+            <span class="opt-price">300€</span>
+            <span class="opt-note">Monthly subscription</span>
+          </label>
+        </div>
+      </div>
+      <label class="choice plan-unsure"><input type="radio" name="Which plan are you interested in?" value="Not sure yet, help me choose"><span>Not sure yet, help me choose</span></label>
+      <p class="text-sm text-gray-500 mt-3"><a href="index.html#plans" target="_blank" class="underline underline-offset-2">Compare what each plan includes</a></p>
     </fieldset>
 
     <div class="question">

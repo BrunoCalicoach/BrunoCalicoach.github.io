@@ -426,7 +426,7 @@ Visiting this website	Posjet ovoj web stranici
 The website is hosted on GitHub Pages. Like every web server, GitHub briefly records technical data such as your IP address, browser and the pages requested, to deliver the site and keep it secure. Fonts (Google Fonts) and some code libraries (Tailwind CSS, Feather icons, Supabase's code library) are loaded from their providers' servers, which also receive your IP address so they can send the files.	Web stranica je smještena na GitHub Pages. Kao i svaki web poslužitelj, GitHub kratko bilježi tehničke podatke poput tvoje IP adrese, preglednika i zatraženih stranica, kako bi isporučio stranicu i održao je sigurnom. Fontovi (Google Fonts) i neke programske biblioteke (Tailwind CSS, Feather ikone, Supabaseova programska biblioteka) učitavaju se s poslužitelja njihovih pružatelja, koji također primaju tvoju IP adresu kako bi mogli poslati datoteke.
 Legal basis: my legitimate interest in running a working and secure website (Art. 6(1)(f) GDPR). I don't use advertising or tracking cookies.	Pravna osnova: moj legitimni interes da web stranica radi i bude sigurna (čl. 6. st. 1. t. (f) GDPR-a). Ne koristim kolačiće za oglašavanje ni praćenje.
 Applying for coaching or contacting me	Prijava za coaching ili kontaktiranje
-When you send the application form, I receive your name, email, phone number and your answers (for example your training experience, goals and anything else you choose to tell me). Until you send it, your answers are kept only on your own device, so you can finish later; sending the form removes them. The form is delivered to my email by the service Web3Forms.	Kad pošalješ obrazac za prijavu, primam tvoje ime, e-mail, broj mobitela i odgovore (na primjer tvoje iskustvo u treningu, ciljeve i sve ostalo što mi odlučiš reći). Dok ga ne pošalješ, odgovori se čuvaju samo na tvom uređaju, da možeš završiti kasnije; slanjem obrasca brišu se. Obrazac mi na e-mail dostavlja usluga Web3Forms.
+When you send the application form, I receive your name, age, email and your answers (for example your training experience, goals and anything else you choose to tell me). Until you send it, your answers are kept only on your own device, so you can finish later; sending the form removes them. The form is delivered to my email by the service Web3Forms.	Kad pošalješ obrazac za prijavu, primam tvoje ime, dob, e-mail i odgovore (na primjer tvoje iskustvo u treningu, ciljeve i sve ostalo što mi odlučiš reći). Dok ga ne pošalješ, odgovori se čuvaju samo na tvom uređaju, da možeš završiti kasnije; slanjem obrasca brišu se. Obrazac mi na e-mail dostavlja usluga Web3Forms.
 Legal basis: steps you ask for before we agree on coaching (Art. 6(1)(b) GDPR). Health information you choose to include is processed with your explicit consent, given by sending it (Art. 9(2)(a) GDPR).	Pravna osnova: radnje koje zatražiš prije nego što dogovorimo coaching (čl. 6. st. 1. t. (b) GDPR-a). Podaci o zdravlju koje odlučiš navesti obrađuju se uz tvoju izričitu privolu, koju daješ slanjem obrasca (čl. 9. st. 2. t. (a) GDPR-a).
 Newsletter and waitlist	Newsletter i lista čekanja
 If you sign up for updates, I store your email, first name and the topics you picked with Brevo, my email service. Sign-up uses double opt-in: nothing is sent until you confirm by email. Every email has an unsubscribe link.	Ako se prijaviš za novosti, tvoj e-mail, ime i odabrane teme spremam kod Breva, moje usluge za slanje e-mailova. Prijava ide uz dvostruku potvrdu: ništa ti ne šaljem dok je ne potvrdiš e-mailom. Svaki e-mail sadrži link za odjavu.
@@ -575,10 +575,10 @@ Is there anything else you'd like me to know before we speak?	Želiš li mi još
 Prepare for a competition	Pripremiti se za natjecanje
 Tell me a bit more (optional)	Reci mi nešto više (nije obavezno)
 First, a few details about you	Prvo, nekoliko podataka o tebi
-Your name	Ime i prezime
-Phone number (WhatsApp)	Broj mobitela (WhatsApp)
-With your country code, for example +385 for Croatia.	S pozivnim brojem države, npr. +385 za Hrvatsku.
 Back	Natrag
 Your answers are saved on this device, so you can finish later.	Tvoji odgovori spremaju se na ovom uređaju pa možeš završiti i kasnije.
 Email	E-mail
 Continue	Dalje
+First name	Ime
+Last name	Prezime
+Age	Dob

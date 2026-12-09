@@ -26,11 +26,34 @@
   send.replaceWith(nav);
   nav.append(back, next, send);
   send.classList.add('grow');
+  // Small print goes where it matters, so nothing hangs below the buttons:
+  // "answers are saved" on the first step, the privacy line on the last one, errors above the buttons
   const saved = document.createElement('p');
-  saved.className = 'text-xs text-center text-gray-500';
+  saved.className = 'text-xs text-gray-500 mt-4';
   saved.textContent = text('saved');
-  nav.after(saved);
+  steps[0].append(saved);
+  const privacy = form.querySelector('a[href$="privacy.html"]')?.closest('p');
+  if (privacy) { privacy.classList.add('mt-5'); steps[steps.length - 1].append(privacy); }
+  const error = document.getElementById('application-error');
+  if (error) nav.before(error);
   form.classList.add('stepper');
+
+  // Start screen: the introduction and a Start button; the questions come after it, one per screen
+  const startButton = document.getElementById('apply-start');
+  const instagram = form.querySelector('a[href*="ig.me"]')?.closest('p');
+  let started = false;
+  function start(scroll = true) {
+    started = true;
+    document.body.classList.remove('apply-intro');
+    document.body.classList.add('apply-started');
+    show(current, false);
+    if (scroll) window.scrollTo(0, 0);
+  }
+  if (startButton) {
+    startButton.hidden = false;
+    if (instagram) { instagram.className = 'text-sm text-gray-300 mt-5'; startButton.after(instagram); }
+    startButton.addEventListener('click', () => start());
+  }
   // The steps have their own entrance; the site's scroll fade-in (site-motion.js) leaves .reveal alone
   form.classList.add('reveal');
 
@@ -47,13 +70,12 @@
     steps.forEach((s, n) => s.classList.toggle('current', n === current));
     top.querySelector('.step-count').textContent = `${current + 1} / ${steps.length}`;
     top.querySelector('.step-bar span').style.width = `${((current + 1) / steps.length) * 100}%`;
-    back.style.visibility = current === 0 ? 'hidden' : 'visible';
+    back.style.visibility = current === 0 && !startButton ? 'hidden' : 'visible';
     form.classList.toggle('last', current === steps.length - 1);
-    track(`apply-step-${current + 1}`);
+    if (started) track(`apply-step-${current + 1}`);
     save();
     if (scroll) {
-      const y = top.getBoundingClientRect().top;
-      if (y < 0 || y > innerHeight * 0.4) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollTo(0, 0);
       // Typing questions: the cursor goes straight into the box (not on phones, where the keyboard would cover the screen)
       const box = steps[current].querySelector('input:not([type=radio]), textarea');
       if (box && matchMedia('(pointer: fine)').matches) box.focus({ preventScroll: true });
@@ -68,7 +90,15 @@
     return true;
   }
   next.addEventListener('click', () => { if (stepValid()) show(current + 1); });
-  back.addEventListener('click', () => show(current - 1));
+  back.addEventListener('click', () => {
+    // Back on the first question returns to the start screen
+    if (current === 0 && startButton) {
+      started = false;
+      document.body.classList.remove('apply-started');
+      document.body.classList.add('apply-intro');
+      window.scrollTo(0, 0);
+    } else show(current - 1);
+  });
 
   // Enter in a one-line box goes to the next step (in a text box it makes a new line, as usual)
   form.addEventListener('keydown', (e) => {
@@ -114,8 +144,15 @@
   }
 
   const plan = new URLSearchParams(location.search).get('plan');
-  const start = restore();
+  const savedStep = restore();
   // A plan chosen with a plan's button still wins over an older saved answer
   if (plan) { const option = document.getElementById('plan-' + plan); if (option) option.checked = true; }
-  show(start, false);
+  show(savedStep, false);
+  // Someone coming back to an application they had already begun goes straight to where they stopped
+  if (!startButton || savedStep > 0) start(false);
+  else document.body.classList.add('apply-intro');
+  // The offer bar's "Secure your spot" link on this page also starts the form
+  document.addEventListener('click', (e) => {
+    if (!started && e.target.closest('a[href="#application-form"]')) { e.preventDefault(); start(); }
+  });
 })();

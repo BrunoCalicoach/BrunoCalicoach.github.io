@@ -186,6 +186,46 @@ legend.question-title + *{
 .plan-opt:not(.best) .opt-note{ grid-column:2 / 4; }
 @media (max-width:480px){ .stepper .question.plan-step{ padding-left:14px; padding-right:14px; } .plan-opt{ margin-left:10px; margin-right:10px; padding:12px; gap:2px 10px; } }
 .plan-unsure{ margin-top:16px; }
+
+/* Start screen first; after Start, only the questions (apply-steps.js sets these classes on <body>) */
+.apply-intro main{ display:none; }
+@media (max-width:640px){ .apply-intro .hero-intro{ padding-top:12px; padding-bottom:28px; } #apply-start{ width:100%; } }
+.apply-started .hero-intro, .apply-started .hero-photo{ display:none; }
+/* The New Year bar stays on the other pages; here the plan step already shows the offer */
+.campaign-bar{ display:none !important; }
+.apply-started .hero nav{ padding-top:12px; padding-bottom:12px; }
+.apply-started main{ padding-top:8px; padding-bottom:0; }
+.apply-started .stepper .step-nav{ position:sticky; bottom:0; z-index:5; margin-top:0; padding:14px 0 calc(14px + env(safe-area-inset-bottom)); background:linear-gradient(to bottom, rgba(11,11,11,0), var(--page, #0b0b0b) 30%); }
+/* Phones: no box around the question, tighter spacing, so each step fits on one screen */
+@media (max-width:640px){
+  .apply-started .hero{ display:none; }
+  .apply-started main{ padding-top:16px; }
+  .apply-started .stepper .question{ background:transparent !important; border-color:transparent !important; padding:6px 0 8px; }
+  .apply-started .stepper .question > .question-title:first-child, .apply-started .stepper legend.question-title, .apply-started .step-heading{ font-size:1.15rem; }
+  .apply-started .stepper .choice{ margin-top:8px; padding:11px 14px; }
+  .apply-started .stepper .field{ margin-top:8px; padding:12px 14px; }
+  .apply-started .stepper .question-title.mt-5{ margin-top:14px; }
+  .apply-started .step-top{ margin-bottom:0; }
+  .apply-started .stepper .step-nav button{ padding:13px 20px; }
+  /* Plan step: slim photo band, the two lengths side by side */
+  .apply-started .ny-strip{ margin:10px 0 0; padding:8px 12px; font-size:.84rem; }
+  .apply-started .plan-pick-grid{ gap:12px; margin-top:12px; }
+  .apply-started .plan-pick{ padding-bottom:10px; }
+  .apply-started .plan-pick-photo{ height:56px; padding:8px 14px; flex-direction:row; justify-content:flex-start; align-items:flex-end; gap:8px; flex-wrap:wrap; }
+  .apply-started .plan-pick-name{ font-size:1.05rem; }
+  .apply-started .plan-pick-tagline{ font-size:.75rem; padding-bottom:1px; }
+  .apply-started .plan-pick-badge{ top:8px; right:10px; }
+  .apply-started .plan-pick-options{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 10px 0; }
+  .apply-started .plan-pick-options .plan-opt{ margin:0; padding:10px 10px 10px 36px; display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
+  .apply-started .plan-pick-options .plan-opt input{ position:absolute; left:11px; top:12px; }
+  .apply-started .plan-pick-options .opt-price{ justify-self:auto; font-size:1.15rem; order:2; }
+  .apply-started .plan-pick-options .opt-len{ order:1; font-size:.9rem; }
+  .apply-started .plan-pick-options .opt-tag{ order:3; }
+  .apply-started .plan-pick-options .opt-note{ order:4; text-align:left; font-size:.72rem; }
+  .apply-started .plan-pick-options .opt-note{ display:none; }
+  .apply-started .plan-pick-badge{ top:6px; padding:3px 8px; font-size:.58rem; }
+  .apply-started .plan-unsure{ margin-top:12px; }
+}
 </style>
 <link rel="stylesheet" href="theme-dark.css?v=11">
 <link rel="alternate" hreflang="en" href="https://brunozgela.com/apply.html">
@@ -219,7 +259,7 @@ legend.question-title + *{
 
   </nav>
 
-  <div class="max-w-7xl mx-auto px-5 pt-10 pb-24 md:pt-20 md:pb-36">
+  <div class="hero-intro max-w-7xl mx-auto px-5 pt-10 pb-24 md:pt-20 md:pb-36">
   <div class="max-w-xl">
 
     <span class="text-[#4db8b8] font-semibold">
@@ -238,6 +278,8 @@ legend.question-title + *{
     <p class="text-gray-300 mt-3 text-sm leading-relaxed">
       No reply within 48 hours? Email me at <a href="mailto:bruno.calicoach@gmail.com" class="underline">bruno.calicoach@gmail.com</a>.
     </p>
+
+    <button type="button" id="apply-start" class="btn-primary mt-8 px-10 py-4 rounded-xl text-white font-semibold text-lg" hidden>Start</button>
 
   </div>
 
@@ -305,6 +347,7 @@ legend.question-title + *{
             <span class="plan-pick-name">Coaching REGULAR</span>
             <span class="plan-pick-tagline">Calisthenics Plan</span>
           </div>
+          <div class="plan-pick-options">
           <label class="plan-opt best">
             <input type="radio" id="plan-regular-3" name="Which plan are you interested in?" value="Coaching REGULAR (3 months) - 540€, 60€ discount" required>
             <span class="opt-len">3 months</span>
@@ -318,12 +361,14 @@ legend.question-title + *{
             <span class="opt-price">200€</span>
             <span class="opt-note">Monthly subscription</span>
           </label>
+          </div>
         </div>
         <div class="plan-pick">
           <div class="plan-pick-photo" style="--plan-img:url('folder/pro-wide.webp'); --plan-pos:50% 78%">
             <span class="plan-pick-name">Coaching PRO</span>
             <span class="plan-pick-tagline">Calisthenics + Nutrition</span>
           </div>
+          <div class="plan-pick-options">
           <label class="plan-opt best">
             <input type="radio" id="plan-pro-3" name="Which plan are you interested in?" value="Coaching PRO (3 months) - 840€, 60€ discount">
             <span class="opt-len">3 months</span>
@@ -337,6 +382,7 @@ legend.question-title + *{
             <span class="opt-price">300€</span>
             <span class="opt-note">Monthly subscription</span>
           </label>
+          </div>
         </div>
       </div>
       <label class="choice plan-unsure"><input type="radio" name="Which plan are you interested in?" value="Not sure yet, help me choose"><span>Not sure yet, help me choose</span></label>
@@ -467,7 +513,7 @@ legend.question-title + *{
   });
 </script>
 
-<script src="apply-steps.js?v=1"></script>
+<script src="apply-steps.js?v=2"></script>
 <script src="coaching-status.js?v=5"></script>
 <script src="site-motion.js?v=3"></script>
 <!-- Visitor stats without cookies (GoatCounter, see the privacy policy) -->

@@ -589,6 +589,8 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1) {
 
   const body = el('tbody');
   const weightTargets = (i) => targetForSet(row.c.weight === '/' ? '' : row.c.weight, i, entry.sets.length);
+  // The Kg column only shows when Bruno set a weight for this exercise (or the athlete already wrote one in)
+  const showKg = Boolean(String(row.c.weight || '').trim() && row.c.weight !== '/') || entry.sets.some((s) => s.weight);
   function drawSets() {
     body.replaceChildren(...entry.sets.map((set, i) => {
       const target = targetForSet(row.c.reps, i, entry.sets.length);
@@ -599,7 +601,7 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1) {
       const tr = el('tr', { class: set.reps ? 'set-done' : '' },
         el('td', { class: 'n' }, String(i + 1)),
         el('td', { class: 't' }, target.length > 6 ? target : ''),
-        el('td', {}, reps), el('td', {}, weight), el('td', {}, rpe));
+        el('td', {}, reps), showKg ? el('td', {}, weight) : null, el('td', {}, rpe));
       const update = () => { set.reps = reps.value.trim(); set.weight = weight.value.trim(); set.rpe = rpe.value; tr.classList.toggle('set-done', Boolean(set.reps)); persist(); };
       reps.addEventListener('input', update); weight.addEventListener('input', update); rpe.addEventListener('change', update);
       reps.addEventListener('change', () => { if (reps.value && rest && i < entry.sets.length - 1) startTimer(rest, row.c.name); });
@@ -622,7 +624,7 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1) {
     videoUrl ? videoBlock(videoUrl, row.c.name) : null,
     prev ? el('div', { class: 'ex-last' }, `Last time (${niceDate(prev.log.week_start)}): ${summary(prev.entry)}`) : null,
     el('table', { class: 'sets' },
-      el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, hasLongTargets ? 'Target' : ''), el('th', {}, 'Reps'), el('th', {}, 'Kg'), el('th', {}, 'RPE'))),
+      el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, hasLongTargets ? 'Target' : ''), el('th', {}, 'Reps'), showKg ? el('th', {}, 'Kg') : null, el('th', {}, 'RPE'))),
       body),
     S.readOnly ? null : el('div', { class: 'row', style: 'margin-top:8px' },
       el('button', { class: 'btn small ghost', type: 'button', onclick: () => { entry.sets.push({ reps: '', weight: '', rpe: '' }); drawSets(); persist(); } }, '+ Set'),

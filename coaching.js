@@ -619,17 +619,15 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1, colum
   exNote.addEventListener('input', () => { entry.note = exNote.value; persist(); });
   const noteWrap = el('div', { class: entry.note ? '' : 'hidden' }, exNote);
 
-  // Timer buttons: Interval (the EMOM) first, then Rest (after it). With both, they get their own row under the name.
+  // Timer buttons on the right: Interval (the EMOM) first, then Rest (after it); on phones the two stack
   const timerButtons = [
     interval ? el('button', { class: 'btn small rest-btn', type: 'button', 'data-tour': 'rest', title: `Start the interval timer (every ${clock(interval)})`, onclick: () => startInterval(interval, row.c.name, setCount(row), rest ? () => startTimer(rest, row.c.name) : null) }, icon('timer', 16), 'Interval') : null,
     rest ? el('button', { class: 'btn small rest-btn', type: 'button', 'data-tour': 'rest', title: 'Start the rest timer', onclick: () => startTimer(rest, row.c.name) }, icon('timer', 16), 'Rest') : null
   ].filter(Boolean);
-  const both = timerButtons.length > 1;
 
   return el('div', { class: 'card ex' },
     el('div', { class: 'ex-head' }, numTag(number), el('div', { class: 'grow' }, el('div', { class: 'ex-name' }, row.c.name)),
-      ...(both ? [] : timerButtons)),
-    both ? el('div', { class: 'row', style: 'gap:8px;margin:-2px 0 10px' }, ...timerButtons) : null,
+      timerButtons.length > 1 ? el('div', { class: 'timer-btns' }, ...timerButtons) : timerButtons[0] || null),
     chips,
     notesText ? el('div', { class: 'ex-notes' }, notesText) : null,
     videoUrl ? videoBlock(videoUrl, row.c.name) : null,

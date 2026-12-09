@@ -335,6 +335,11 @@ function renderPlan(body) {
   const draft = draftRow;
   const content = draft.content;
   content.columns = content.columns || clone(DEFAULT_COLUMNS);
+  // Weeks made before the Interval column existed get it (empty) next to Rest
+  if (!content.columns.some(isIntervalCol)) {
+    const at = content.columns.findIndex((c) => c.key === 'rest');
+    content.columns.splice(at < 0 ? content.columns.length : at, 0, { key: 'interval', label: 'Interval', width: 90 });
+  }
   const save = debounce(async () => {
     setStatus('Saving…');
     try { await Data.upsert('coaching_drafts', { client_id: C.current, week_start: C.week, label: draft.label, content }); refreshStatus(); }

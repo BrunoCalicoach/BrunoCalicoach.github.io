@@ -382,6 +382,7 @@ const DEFAULT_COLUMNS = [
   { key: 'weight', label: 'Weight', width: 100 },
   { key: 'sets', label: 'Sets', width: 80 },
   { key: 'reps', label: 'Reps', width: 190 },
+  { key: 'interval', label: 'Interval', width: 90 },
   { key: 'rest', label: 'Rest', width: 110 },
   { key: 'rpe', label: 'RPE', width: 70 },
   { key: 'notes', label: 'Notes', width: 220 }
@@ -429,6 +430,20 @@ function intervalSeconds(text) {
   if (!m) return null;
   const s = Math.round(Number(m[1]) * (m[2] && m[2][0] === 'm' ? 60 : 1));
   return s >= 5 ? s : null;
+}
+
+/* The Interval column ("60", "60 s", "1 min"; also a column Bruno named "Interval" himself). Older plans with
+   "int 60" in the Rest column still work. Rest and Interval can both be set: the interval runs the EMOM, the rest comes after it. */
+function isIntervalCol(col) { return col.key === 'interval' || /^int(erval)?\.?$/i.test(String(col.label || '').trim()); }
+function intervalCell(row, columns) {
+  const col = (columns || []).find(isIntervalCol);
+  const v = col ? String(row.c[col.key] ?? '').trim() : '';
+  return v === '/' ? '' : v;
+}
+function rowInterval(row, columns) {
+  const cell = intervalCell(row, columns);
+  if (cell) { const s = intervalSeconds(cell) ?? intervalSeconds('int ' + cell); if (s) return s; }
+  return intervalSeconds(row.c.rest);
 }
 
 function restSeconds(text) {

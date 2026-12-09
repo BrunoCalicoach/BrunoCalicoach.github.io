@@ -517,7 +517,7 @@ function renderWorkout(weekStart, dayIndex) {
   const existing = logFor(weekStart, dayIndex);
   const log = existing ? clone(existing) : { client_id: S.client.user_id, week_start: weekStart, day_index: dayIndex, entries: {}, note: '', difficulty: null, completed_at: null };
   const columns = week.content.columns || DEFAULT_COLUMNS;
-  const extraCols = columns.filter((c) => !['name', 'weight', 'sets', 'reps', 'rest', 'rpe', 'notes'].includes(c.key));
+  const extraCols = columns.filter((c) => !['name', 'weight', 'sets', 'reps', 'rest', 'rpe', 'notes'].includes(c.key) && !isIntervalCol(c));
   const state = el('span', { class: 'save-state' }, '');
 
   const persist = debounce(async () => {
@@ -534,7 +534,7 @@ function renderWorkout(weekStart, dayIndex) {
   for (const row of day.rows || []) {
     if (row.kind === 'section') { if (row.c.name) blocks.push(el('div', { class: 'ex-section' }, row.c.name)); continue; }
     if (!String(row.c.name || '').trim()) continue;
-    blocks.push(exerciseCard(row, log, weekStart, extraCols, persist, ++number));
+    blocks.push(exerciseCard(row, log, weekStart, extraCols, persist, ++number, columns));
   }
 
   const fb = feedbackFor(weekStart, dayIndex);
@@ -570,18 +570,18 @@ function renderWorkout(weekStart, dayIndex) {
       difficulty, note, finish, doneText)));
 }
 
-function exerciseCard(row, log, weekStart, extraCols, persist, number = 1) {
+function exerciseCard(row, log, weekStart, extraCols, persist, number = 1, columns = []) {
   const entry = log.entries[row.id] = log.entries[row.id] || { sets: [] };
   const count = Math.max(setCount(row), entry.sets.length);
   while (entry.sets.length < count) entry.sets.push({ reps: '', weight: '', rpe: '' });
   const rest = restSeconds(row.c.rest);
-  const interval = intervalSeconds(row.c.rest);   // "int 60": a timer that starts again every 60 s
+  const interval = rowInterval(row, columns);   // the Interval column (or "int 60" in Rest): a timer that starts again every 60 s
   const prev = previousResult(weekStart, row);
 
   // Targets as small labelled tiles: SETS 4 · REPS 30, 28, 26 · WEIGHT 40kg …
   const chips = el('div', { class: 'targets' });
   const chip = (label, value) => { if (value && value !== '/') chips.append(el('div', { class: 'target' }, el('span', { class: 'tlabel' }, label), el('b', {}, value))); };
-  chip('Sets', row.c.sets); chip('Reps', row.c.reps); chip(colLabel('Weight'), row.c.weight); chip('Rest', row.c.rest); chip('RPE', row.c.rpe);
+  chip('Sets', row.c.sets); chip('Reps', row.c.reps); chip(colLabel('Weight'), row.c.weight); chip('Interval', intervalCell(row, columns)); chip('Rest', row.c.rest); chip('RPE', row.c.rpe);
   // A cell that is only a link (e.g. a Video column) becomes the video button below, not a tile
   for (const col of extraCols) { const v = String(row.c[col.key] || '').trim(); if (!/^https?:\/\/\S+$/i.test(v)) chip(col.label, row.c[col.key]); }
   const videoUrl = rowVideo(row);
@@ -604,7 +604,11 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1) {
         el('td', {}, reps), showKg ? el('td', {}, weight) : null, el('td', {}, rpe));
       const update = () => { set.reps = reps.value.trim(); set.weight = weight.value.trim(); set.rpe = rpe.value; tr.classList.toggle('set-done', Boolean(set.reps)); persist(); };
       reps.addEventListener('input', update); weight.addEventListener('input', update); rpe.addEventListener('change', update);
-      reps.addEventListener('change', () => { if (reps.value && rest && i < entry.sets.length - 1) startTimer(rest, row.c.name); });
+      reps.addEventListener('change', () => {
+        if (!reps.value || !rest) return;
+        // Normal sets: rest between sets. Interval (EMOM): the rest comes once, after the last round
+        if (interval ? i === entry.sets.length - 1 : i < entry.sets.length - 1) startTimer(rest, row.c.name);
+      });
       return tr;
     }));
   }
@@ -615,10 +619,17 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1) {
   exNote.addEventListener('input', () => { entry.note = exNote.value; persist(); });
   const noteWrap = el('div', { class: entry.note ? '' : 'hidden' }, exNote);
 
+  // Timer buttons: Interval (the EMOM) first, then Rest (after it). With both, they get their own row under the name.
+  const timerButtons = [
+    interval ? el('button', { class: 'btn small rest-btn', type: 'button', 'data-tour': 'rest', title: `Start the interval timer (every ${clock(interval)})`, onclick: () => startInterval(interval, row.c.name, setCount(row), rest ? () => startTimer(rest, row.c.name) : null) }, icon('timer', 16), 'Interval') : null,
+    rest ? el('button', { class: 'btn small rest-btn', type: 'button', 'data-tour': 'rest', title: 'Start the rest timer', onclick: () => startTimer(rest, row.c.name) }, icon('timer', 16), 'Rest') : null
+  ].filter(Boolean);
+  const both = timerButtons.length > 1;
+
   return el('div', { class: 'card ex' },
     el('div', { class: 'ex-head' }, numTag(number), el('div', { class: 'grow' }, el('div', { class: 'ex-name' }, row.c.name)),
-      rest ? el('button', { class: 'btn small rest-btn', type: 'button', 'data-tour': 'rest', title: 'Start the rest timer', onclick: () => startTimer(rest, row.c.name) }, icon('timer', 16), 'Rest') : null,
-      interval ? el('button', { class: 'btn small rest-btn', type: 'button', 'data-tour': 'rest', title: `Start the interval timer (every ${clock(interval)})`, onclick: () => startInterval(interval, row.c.name, setCount(row)) }, icon('timer', 16), 'Interval') : null),
+      ...(both ? [] : timerButtons)),
+    both ? el('div', { class: 'row', style: 'gap:8px;margin:-2px 0 10px' }, ...timerButtons) : null,
     chips,
     notesText ? el('div', { class: 'ex-notes' }, notesText) : null,
     videoUrl ? videoBlock(videoUrl, row.c.name) : null,
@@ -718,7 +729,7 @@ function startTimer(rest, name) {
 }
 /* Interval timer ("int 60" in the rest column): counts down from 60, beeps 3-2-1, then starts the next round at once.
    It keeps looping until "Done"; the round number shows how far along you are (of the number of sets, when known). */
-function startInterval(seconds, name, rounds) {
+function startInterval(seconds, name, rounds, then = null) {
   stopTimer();
   const READY = 5;   // a 5-second "get ready" countdown before the first round
   let started = Date.now() + READY * 1000, pausedAt = null, lastBeep = null, lastRound = 0;
@@ -744,6 +755,8 @@ function startInterval(seconds, name, rounds) {
       if (!pausedAt && whole !== lastBeep) { lastBeep = whole; beep(1, 660); }
       return;
     }
+    // All rounds done and Bruno set a rest after the EMOM: switch to the rest timer
+    if (then && rounds > 1 && t >= rounds * seconds) { buzz(2); then(); return; }
     const round = Math.floor(t / seconds) + 1;
     const left = seconds - (t % seconds);
     ring.update(((t % seconds) / seconds) * 1000, clock(left), undefined, left <= 3 ? '#e8c46a' : 'var(--good)');

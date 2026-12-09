@@ -29,6 +29,7 @@ my %ATTR = (
   'Message' => 'Poruka',
   'Your name' => 'Tvoje ime',
   'Back to home page' => 'Natrag na početnu stranicu',
+  'Start with your country code, for example +385' => 'Počni s pozivnim brojem države, npr. +385',
   'Subscription length' => 'Trajanje pretplate',
 
   # Page descriptions and share-preview titles (<meta content="...">)

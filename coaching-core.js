@@ -1332,6 +1332,11 @@ function filmSeed() {
     t.coaching_drafts.push({ client_id: id, week_start: week, label: 'TESTING PHASE', content: clone(content) });
     t.coaching_weeks.push({ client_id: id, week_start: week, label: 'TESTING PHASE', content, published_at: new Date().toISOString() });
   }
+  // targets set by Bruno and supplements in the meal plan, as in the Nutrition part of the video
+  t.coaching_targets = (t.coaching_targets || []).filter(mine);
+  for (const id of [A, R]) t.coaching_targets.push({ client_id: id, kcal: 2230, protein: 165, fat: 70, carbs: 230 });
+  const mp = (t.coaching_meal_plans || []).find((r) => r.client_id === A);
+  if (mp) mp.supplements = [{ name: 'Whey protein', dose: '30 g', when: 'meal:0' }, { name: 'Creatine', dose: '5 g', when: 'meal:1' }];
   return db;
 }
 

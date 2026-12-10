@@ -1671,11 +1671,13 @@ function installCard() {
   let dismissed = false;
   try { dismissed = localStorage.getItem('coaching-install-dismissed') === '1'; } catch (e) { /* ignore */ }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if (standalone || dismissed || S.readOnly || (!installEvent && !ios)) return null;
+  // film mode always shows it (with its button), so the tutorial video can explain it
+  if (!FILM && (standalone || dismissed || S.readOnly || (!installEvent && !ios))) return null;
+  if (FILM && dismissed) return null;
   const card = el('div', { class: 'card tight row nowrap' },
     el('div', { class: 'grow small' }, el('b', {}, 'Install the app'), el('div', { class: 'soft' },
       ios ? 'Tap the Share button, then "Add to Home Screen". Your plan then works without wifi.' : 'Add it to your home screen. Your plan then works without wifi.')),
-    installEvent ? el('button', { class: 'btn primary small', onclick: async () => { installEvent.prompt(); await installEvent.userChoice; installEvent = null; card.remove(); } }, 'Install') : null,
+    (installEvent || FILM) ? el('button', { class: 'btn primary small', onclick: async () => { if (!installEvent) return; installEvent.prompt(); await installEvent.userChoice; installEvent = null; card.remove(); } }, 'Install') : null,
     el('button', { class: 'btn ghost icon-btn', 'aria-label': 'Hide', onclick: () => { try { localStorage.setItem('coaching-install-dismissed', '1'); } catch (e) { /* ignore */ } card.remove(); } }, icon('x', 18)));
   return card;
 }

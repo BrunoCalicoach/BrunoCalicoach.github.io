@@ -581,7 +581,10 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1, colum
   // Targets as small labelled tiles: SETS 4 · REPS 30, 28, 26 · WEIGHT 40kg …
   const chips = el('div', { class: 'targets' });
   const chip = (label, value) => { if (value && value !== '/') chips.append(el('div', { class: 'target' }, el('span', { class: 'tlabel' }, label), el('b', {}, value))); };
-  chip('Sets', row.c.sets); chip('Reps', row.c.reps); chip(colLabel('Weight'), row.c.weight); chip('Interval', intervalCell(row, columns)); chip('Rest', row.c.rest); chip('RPE', row.c.rpe);
+  // Tiles and table use Bruno's own column names (e.g. Sets renamed to Rounds); the usual names are translated
+  const labelFor = (key, fallback) => colLabel(String(columns.find((c) => key === 'interval' ? isIntervalCol(c) : c.key === key)?.label || '').trim() || fallback);
+  chip(labelFor('sets', 'Sets'), row.c.sets); chip(labelFor('reps', 'Reps'), row.c.reps); chip(labelFor('weight', 'Weight'), row.c.weight);
+  chip(labelFor('interval', 'Interval'), intervalCell(row, columns)); chip(labelFor('rest', 'Rest'), row.c.rest); chip(labelFor('rpe', 'RPE'), row.c.rpe);
   // A cell that is only a link (e.g. a Video column) becomes the video button below, not a tile
   for (const col of extraCols) { const v = String(row.c[col.key] || '').trim(); if (!/^https?:\/\/\S+$/i.test(v)) chip(col.label, row.c[col.key]); }
   const videoUrl = rowVideo(row);
@@ -633,7 +636,7 @@ function exerciseCard(row, log, weekStart, extraCols, persist, number = 1, colum
     videoUrl ? videoBlock(videoUrl, row.c.name) : null,
     prev ? el('div', { class: 'ex-last' }, `Last time (${niceDate(prev.log.week_start)}): ${summary(prev.entry)}`) : null,
     el('table', { class: 'sets' },
-      el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, hasLongTargets ? 'Target' : ''), el('th', {}, 'Reps'), showKg ? el('th', {}, 'Kg') : null, el('th', {}, 'RPE'))),
+      el('thead', {}, el('tr', {}, el('th', {}, '#'), el('th', {}, hasLongTargets ? 'Target' : ''), el('th', {}, labelFor('reps', 'Reps')), showKg ? el('th', {}, 'Kg') : null, el('th', {}, labelFor('rpe', 'RPE')))),
       body),
     S.readOnly ? null : el('div', { class: 'row', style: 'margin-top:8px' },
       el('button', { class: 'btn small ghost', type: 'button', onclick: () => { entry.sets.push({ reps: '', weight: '', rpe: '' }); drawSets(); persist(); } }, '+ Set'),

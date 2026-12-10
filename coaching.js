@@ -516,7 +516,7 @@ function renderWorkout(weekStart, dayIndex) {
   if (!day) { location.hash = 'training'; return; }
   const existing = logFor(weekStart, dayIndex);
   const log = existing ? clone(existing) : { client_id: S.client.user_id, week_start: weekStart, day_index: dayIndex, entries: {}, note: '', difficulty: null, completed_at: null };
-  const columns = week.content.columns || DEFAULT_COLUMNS;
+  const columns = dayColumns(week.content.columns || DEFAULT_COLUMNS, day);
   const extraCols = columns.filter((c) => !['name', 'weight', 'sets', 'reps', 'rest', 'rpe', 'notes'].includes(c.key) && !isIntervalCol(c));
   const state = el('span', { class: 'save-state' }, '');
 
@@ -831,7 +831,7 @@ function downloadMenu(week, day) {
 }
 
 function dayLines(week, day) {
-  const cols = (week.content.columns || DEFAULT_COLUMNS).filter((c) => c.key !== 'name');
+  const cols = dayColumns(week.content.columns || DEFAULT_COLUMNS, day).filter((c) => c.key !== 'name');
   return { cols, rows: (day.rows || []).filter((r) => String(r.c.name || '').trim()) };
 }
 

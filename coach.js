@@ -377,17 +377,30 @@ function renderPlan(body) {
     title.addEventListener('input', () => { day.title = title.value; changed(); });
     subtitle.addEventListener('input', () => { day.subtitle = subtitle.value; changed(); });
     desc.addEventListener('input', () => { day.description = desc.value; changed(); });
-    let lastColumns = JSON.stringify(content.columns);
+    // Each day shows the week's columns under its own names: a rename stays in this day (day.labels);
+    // adding, moving, resizing or deleting a column changes every day
+    const view = dayColumns(content.columns, day).map((c) => ({ ...c }));
+    const structure = () => JSON.stringify(content.columns.map((c) => [c.key, c.width]));
     const sheet = createSheet({
-      columns: content.columns, rows: day.rows,
+      columns: view, rows: day.rows,
       onChange: () => {
-        const cols = JSON.stringify(content.columns);
-        if (cols !== lastColumns) { lastColumns = cols; sheets.forEach((s) => s !== sheet && s.refresh()); }
+        const before = structure();
+        const labels = {};
+        const next = view.map((v) => {
+          const base = content.columns.find((c) => c.key === v.key);
+          if (!base) return { ...v };
+          if (String(v.label).trim() && v.label !== base.label) labels[v.key] = v.label;
+          return { ...base, width: v.width };
+        });
+        content.columns.splice(0, content.columns.length, ...next);
+        if (Object.keys(labels).length) day.labels = labels; else delete day.labels;
+        if (structure() !== before) sheets.forEach((s) => s !== sheet && s.reload());
         changed();
       },
       extraColumn: (row) => resultFor(i, row),
       extraLabel: C.resultsFrom === 'same' ? 'Athlete did (this week)' : 'Athlete did (last week)'
     });
+    sheet.reload = () => { view.splice(0, view.length, ...dayColumns(content.columns, day).map((c) => ({ ...c }))); sheet.refresh(); };
     sheets.push(sheet);
     const log = logsFor(i);
     const fbRow = C.d.feedback.find((f) => f.week_start === resultsWeek && f.day_index === i);

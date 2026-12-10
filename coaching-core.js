@@ -435,6 +435,12 @@ function intervalSeconds(text) {
 /* The Interval column ("60", "60 s", "1 min"; also a column Bruno named "Interval" himself). Older plans with
    "int 60" in the Rest column still work. Rest and Interval can both be set: the interval runs the EMOM, the rest comes after it. */
 function isIntervalCol(col) { return col.key === 'interval' || /^int(erval)?\.?$/i.test(String(col.label || '').trim()); }
+// A workout's own column names (day.labels) on top of the week's columns: renaming Sets to Rounds in one day leaves the other days alone
+function dayColumns(columns, day) {
+  const labels = day?.labels || {};
+  return (columns || []).map((c) => (labels[c.key] ? { ...c, label: labels[c.key] } : c));
+}
+
 function intervalCell(row, columns) {
   const col = (columns || []).find(isIntervalCol);
   const v = col ? String(row.c[col.key] ?? '').trim() : '';

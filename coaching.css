@@ -737,6 +737,13 @@ a.chip { text-decoration: none; }
 .lang-btn:hover { border-color: var(--accent-soft); }
 .lang-btn.active { border-color: var(--accent); background: rgba(0,128,128,0.14); }
 .lang-btn .flag { width: 36px; height: 18px; border-radius: 3px; display: block; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
+.video-list { display: grid; gap: 8px; }
+.video-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 14px; font-size: 15px; justify-content: flex-start; }
+.video-item .video-name { flex: 1; }
+.video-item > span:last-child { color: #4db8b8; }
+.video-no { width: 26px; height: 26px; border-radius: 50%; background: #008080; color: #fff; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.video-frame { aspect-ratio: 9 / 16; height: min(72vh, 640px); max-width: 100%; margin: 0 auto; border-radius: 14px; overflow: hidden; background: #000; }
+.video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 .lang-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .lang-row .lang-btn { padding: 12px 14px; font-size: 15px; gap: 10px; }
 .lang-row .lang-btn .flag { width: 28px; height: 14px; }

@@ -140,10 +140,26 @@ async function saveLang(code) {
   try { await Data.upsert('coaching_profiles', { user_id: S.client.user_id, lang: code }); S.profile = { ...S.profile, lang: code }; }
   catch (e) { console.warn('Language not saved in the profile', e); }
 }
-// The "?" button: the app tour and the language
+// Bruno's video tutorials on YouTube (vertical, one per part); played inside the app only when tapped
+const TUTORIALS = [
+  ['App overview', '1rC3xwFzDfw'], ['Training tab', '5ICwk3sUvjQ'], ['Progress tab', 'w0cb3z-ertY'],
+  ['Nutrition tab', 'wVGYHwUgAC4'], ['Shopping tab', '1I-Rr13Y5AU'], ['Lifestyle tab', 'j4YQ3pGdMC4'],
+];
+function playTutorial(title, id) {
+  modal(title, el('div', { class: 'video-frame' },
+    el('iframe', { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`, title,
+      allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: '', referrerpolicy: 'strict-origin-when-cross-origin' })));
+}
+// The "?" button: the video tutorials, the app tour and the language
 function helpMenu() {
   const m = modal('Help and settings',
-    el('button', { class: 'btn primary block', type: 'button', onclick: () => { m.close(); startTour(); } }, 'Show the app tour'),
+    el('div', { class: 'stack', style: 'gap:8px' },
+      el('div', { class: 'mlabel', style: 'color:var(--text-muted)' }, 'Video tutorials'),
+      el('div', { class: 'video-list' }, ...TUTORIALS.map(([title, id], i) =>
+        el('button', { class: 'btn video-item', type: 'button', onclick: () => { m.close(); playTutorial(tr(title) ?? title, id); } },
+          el('span', { class: 'video-no' }, String(i + 1)), el('span', { class: 'video-name' }, title), icon('play', 18)))),
+      LANG === 'hr' ? el('p', { class: 'small muted' }, 'The videos are in English.') : null),
+    el('button', { class: 'btn block', type: 'button', style: 'margin-top:6px', onclick: () => { m.close(); startTour(); } }, 'Show the app tour'),
     el('div', { class: 'stack', style: 'gap:8px;margin-top:6px' },
       el('div', { class: 'mlabel', style: 'color:var(--text-muted)' }, 'Language'),
       el('div', { class: 'lang-row' }, ...['en', 'hr'].map((c) => langButton(c, (code) => { if (code === LANG) return m.close(); switchLang(code, S.readOnly ? null : saveLang); }, c === LANG))),

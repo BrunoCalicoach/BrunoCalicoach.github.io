@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>App tutorial · film mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="film.css?v=1">
+</head>
+<body>
+<!-- Film mode for the app tutorial videos: a 1080 × 1920 stage (camera slot top right, the app in a phone below)
+     and a cue panel on the right that stays out of the video. Right arrow / Space / clicker = next step. -->
+<div id="wrap">
+  <div id="stage">
+    <div class="top">
+      <div class="brand"><img src="icons/logo-mark.svg" alt="" width="54" height="54">BRUNO ZGELA <span>COACHING</span></div>
+      <div class="part"><small id="part-no">PART 1</small><b id="part-title">APP OVERVIEW</b><i id="part-sub">How to use the app</i></div>
+      <div class="face-slot"><span>camera</span></div>
+    </div>
+    <div class="phone"><iframe id="app" title="App" tabindex="-1"></iframe></div>
+    <div id="glow"></div>
+    <div id="finger"></div>
+  </div>
+  <aside id="cues">
+    <h1>Film mode</h1>
+    <div class="parts" id="parts"></div>
+    <div class="now"><small>Step <span id="step-no">0</span> of <span id="step-total">0</span></small><p id="cue-now">Press → to start.</p></div>
+    <div class="next"><small>Next ▶</small><p id="cue-next"></p></div>
+    <div class="keys">
+      <p><kbd>→</kbd> <kbd>Space</kbd> <kbd>Page Down</kbd> next step (clickers work)</p>
+      <p><kbd>←</kbd> <kbd>Page Up</kbd> one step back</p>
+      <p><kbd>R</kbd> restart this part · <kbd>1</kbd>–<kbd>6</kbd> choose a part</p>
+      <p>This panel is not part of the video: record only the left 1080 × 1920.</p>
+    </div>
+  </aside>
+</div>
+<script src="film.js?v=1"></script>
+</body>
+</html>

@@ -216,11 +216,12 @@ const SupabaseBackend = {
 };
 
 /* Demo: the same tables kept in localStorage, shared by coach.html?demo and coaching.html?demo */
-const DEMO_KEY = 'coaching-demo-db-v10';
+const FILM = DEMO && new URLSearchParams(location.search).has('film');
+const DEMO_KEY = FILM ? 'coaching-film-db-v1' : 'coaching-demo-db-v10';
 const DemoBackend = {
   load() {
     try { const saved = JSON.parse(localStorage.getItem(DEMO_KEY)); if (saved) return saved; } catch (e) { /* fall through */ }
-    const seeded = demoSeed();
+    const seeded = FILM ? filmSeed() : demoSeed();
     this.save(seeded);
     return seeded;
   },
@@ -1295,6 +1296,44 @@ function demoBar(text) {
 }
 
 /* ---------- Demo data (sample athletes, no real client data) ---------- */
+
+/* Film mode (coaching.html?demo&film): the demo athletes start fresh with a testing week, for the app tutorial videos.
+   Kept under its own key, so recording never changes the normal demo. */
+function filmSeed() {
+  const db = demoSeed();
+  const t = db.tables, week = mondayOf(), A = 'demo-athlete', R = 'demo-regular';
+  const row = (name, sets, reps, rest, rpe, notes = '', interval = '') => ({ id: uid(), kind: 'ex', c: { name, weight: '/', sets, reps, interval, rest, rpe, notes } });
+  const testing = () => ({
+    columns: clone(DEFAULT_COLUMNS), note: '',
+    days: [
+      { id: 'f1', title: 'TESTING 1', subtitle: 'UPPER BODY MAX REPS', description: '', labels: { sets: 'Rounds' }, rows: [
+        row('Dips', '1', 'Max', '5 min', '10', 'One max-effort set. Full depth and full lockout on every rep: stop the set as soon as your technique breaks down.'),
+        row('Pull Ups EMOM Ladder', '10', '1, 2, 3, 4, 5, 6, 7, 8, 9, 10', '5 min', '', 'Start with 1 rep in the first minute and add 1 rep every minute. Stop when you can no longer finish a round within the minute.', '60 s'),
+        row('Push Ups', '1', 'Max', '3 min', '10', 'Chest to the floor and full lockout on every rep.'),
+        row('Hollow Body Hold', '1', 'Max time', '', '10', 'Write down your time in seconds.')] },
+      { id: 'f2', title: 'TESTING 2', subtitle: 'LEGS + CORE', description: '', rows: [
+        row('Bodyweight Squats', '1', 'Max', '3 min', '10'),
+        row('L-Sit Hold', '3', 'Max time', '2 min', '9 - 10', 'Write down your time in seconds.'),
+        row('Plank', '1', 'Max time', '', '10')] },
+      { id: 'f3', title: 'TESTING 3', subtitle: 'SKILLS', description: '', rows: [
+        row('Dead Hang', '1', 'Max time', '3 min', '10'),
+        row('Wall Handstand Hold', '3', 'Max time', '2 min', '9', 'Chest facing the wall.'),
+        row('Muscle Up Attempts', '3', '1 - 3', '3 min', '9', 'Film one attempt for me if you can.')] }]
+  });
+  const mine = (r) => r.client_id !== A && r.client_id !== R;
+  for (const k of ['coaching_drafts', 'coaching_weeks', 'coaching_logs', 'coaching_feedback']) t[k] = (t[k] || []).filter(mine);
+  // the REGULAR athlete has sent the initial form too, so the app opens on the tabs
+  const intake = (t.coaching_intake || []).find((r) => r.client_id === A);
+  if (intake && !t.coaching_intake.some((r) => r.client_id === R)) t.coaching_intake.push({ ...clone(intake), client_id: R });
+  const profile = (t.coaching_profiles || []).find((r) => r.user_id === A);
+  if (profile && !t.coaching_profiles.some((r) => r.user_id === R)) t.coaching_profiles.push({ ...clone(profile), user_id: R });
+  for (const id of [A, R]) {
+    const content = testing();
+    t.coaching_drafts.push({ client_id: id, week_start: week, label: 'TESTING PHASE', content: clone(content) });
+    t.coaching_weeks.push({ client_id: id, week_start: week, label: 'TESTING PHASE', content, published_at: new Date().toISOString() });
+  }
+  return db;
+}
 
 function demoSeed() {
   const thisWeek = mondayOf();

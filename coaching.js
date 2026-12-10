@@ -27,9 +27,9 @@ signOutButton.addEventListener('click', signOut);
 
 if (DEMO) {
   const as = params.get('as') || 'demo-athlete';
-  demoBar('Demo mode: sample data, saved only in this browser. ');
-  const bar = document.querySelector('.demo-bar');
-  bar.append(' View as: ',
+  // Film mode (tutorial videos): no demo bar, the app looks exactly like an athlete's
+  if (!FILM) demoBar('Demo mode: sample data, saved only in this browser. ');
+  document.querySelector('.demo-bar')?.append(' View as: ',
     el('a', { href: '?demo&as=demo-athlete', style: 'margin:0 4px' }, 'PRO athlete'),
     el('a', { href: '?demo&as=demo-regular', style: 'margin:0 4px' }, 'REGULAR athlete'),
     el('a', { href: 'coach.html?demo', style: 'margin:0 4px' }, 'Coach'));

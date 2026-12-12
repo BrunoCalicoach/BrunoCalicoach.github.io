@@ -187,6 +187,7 @@
         { ex: [
           { n: 'Dips', k: 'submax', sets: 3, rest: '3–4 min' },
           { n: 'Pull-ups', k: 'emom', mins: 10, pct: [30, 35] },
+          { n: 'Push-ups', k: 'climb', every: '30 s' },
           ...ABS3] },
         { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s', pct: 'L2' }, ex: CIRCUIT2 }
       ],

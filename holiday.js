@@ -119,7 +119,7 @@
   const NAMES = {
     'Pull-ups': 'Zgibovi', 'Band-assisted pull-ups': 'Zgibovi s elastičnom trakom', 'Weighted pull-ups': 'Zgibovi s opterećenjem',
     'Neutral-grip pull-ups': 'Zgibovi neutralnim hvatom', 'Chin-ups': 'Zgibovi pothvatom', 'Push-ups': 'Sklekovi',
-    'Bodyweight rows': 'Veslanje vlastitom težinom', 'Australian pull-ups': 'Australski zgibovi', 'Australian chin-ups': 'Australski zgibovi pothvatom',
+    'Australian pull-ups': 'Australski zgibovi', 'Australian chin-ups': 'Australski zgibovi pothvatom',
     'Dips': 'Propadanja', 'Band-assisted dips': 'Propadanja s elastičnom trakom', 'Weighted dips': 'Propadanja s opterećenjem',
     'Muscle-ups': 'Muscle-upovi', 'Weighted muscle-ups': 'Muscle-upovi s opterećenjem', 'Squats': 'Čučnjevi',
     'Pistol squats': 'Pistol čučnjevi', 'Alternating split squats': 'Naizmjenični split čučnjevi', 'Jump squats': 'Čučnjevi sa skokom',
@@ -134,7 +134,7 @@
       { n: 'Pull-ups', k: 'maxout', sets: 3, rest: '3 min' },
       { n: 'Band-assisted pull-ups', k: 'band', sets: 3, reps: '5–8', rest: '3 min' },
       { n: 'Push-ups', k: 'submax', sets: 4, rest: '90–120 s' },
-      { n: 'Bodyweight rows', k: 'submax', sets: 4, rest: '90–120 s' },
+      { n: 'Australian pull-ups', k: 'submax', sets: 4, rest: '90–120 s' },
       { n: 'Squats', k: 'interval' }] },
     { ex: [
       { n: 'Dips', k: 'maxout', sets: 3, rest: '3 min' },
@@ -154,11 +154,11 @@
         { ex: [
           { n: 'Pull-ups', k: 'submax', sets: 4, rest: '5–6 min' },
           { n: 'Dips', k: 'emom', mins: 10, pct: [40, 50] },
-          { n: ['Push-ups', 'Bodyweight rows'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
+          { n: ['Push-ups', 'Australian pull-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
           { n: 'Pistol squats', k: 'reps', sets: 4, reps: '8–12 / leg', rest: '90 s', vest: true }] },
         { ex: [
-          { n: 'Dips', k: 'submax', sets: 4 },
-          { n: 'Pull-ups', k: 'emom', mins: 6, pct: [40, 50] },
+          { n: 'Dips', k: 'submax', sets: 4, rest: '3–4 min' },
+          { n: 'Pull-ups', k: 'emom', mins: 10, pct: [35, 40] },
           ...ABS] },
         { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s' }, ex: CIRCUIT }
       ],
@@ -166,11 +166,11 @@
         { ex: [
           { n: 'Pull-ups', k: 'submax', sets: 3, rest: '3–4 min' },
           { n: 'Push-ups', k: 'emom', mins: 10, pct: [40, 50] },
-          { n: ['Dips', 'Neutral-grip pull-ups'], k: 'superset', sets: 4, pct: [90, 80] },
-          { n: ['Alternating split squats', 'Squats'], k: 'superset' }] },
+          { n: ['Dips', 'Neutral-grip pull-ups'], k: 'superset', sets: 4, pct: [50, 50], rest: '2–3 min' },
+          { n: ['Alternating split squats', 'Squats'], k: 'superset', sets: 4, reps: ['10 / leg', '20'], addWeight: true }] },
         { ex: [
           { n: 'Push-ups', k: 'submax', sets: 4, rest: '3–4 min' },
-          { n: 'Pull-ups', k: 'emom', mins: 6, pct: [40, 50] },
+          { n: 'Pull-ups', k: 'emom', mins: 10, pct: [35, 40] },
           ...ABS] },
         { circuit: { rounds: 4, rest: '45–60 s', roundRest: '90–120 s' }, ex: CIRCUIT }
       ]
@@ -180,25 +180,25 @@
         { ex: [
           { n: 'Pull-ups', k: 'submax', sets: 3, rest: '5–6 min' },
           { n: 'Weighted dips', k: 'rm', sets: 4, reps: '3–5', rest: '3 min' },
-          { n: ['Push-ups', 'Bodyweight rows'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
+          { n: ['Push-ups', 'Australian pull-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
           { n: 'Pistol squats', k: 'reps', sets: 4, reps: '8–12 / leg', rest: '90 s', vest: true }] },
         { ex: [
-          { n: 'Muscle-ups', k: 'submax', sets: 4 },
+          { n: 'Muscle-ups', k: 'submax', sets: 4, rest: '3–4 min' },
           { n: ['Pull-ups', 'Dips'], k: 'superset', sets: 6, pct: [60, 50], rest: '3–4 min' },
           ...ABS] },
         { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s' }, ex: CIRCUIT }
       ],
       [
         { ex: [
-          { n: 'Weighted pull-ups', k: 'rm', sets: 3, reps: '1–3' },
+          { n: 'Weighted pull-ups', k: 'rm', sets: 3, reps: '1–3', rest: '3 min' },
           { n: 'Pull-ups', k: 'emom', mins: 10, reps: '6–8', weightOk: true },
-          { n: 'Dips', k: 'submax', sets: 4 },
-          { n: ['Bodyweight rows', 'Push-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
-          { n: ['Alternating split squats', 'Squats'], k: 'superset' }] },
+          { n: 'Dips', k: 'submax', sets: 4, rest: '3–4 min' },
+          { n: ['Australian pull-ups', 'Push-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
+          { n: ['Alternating split squats', 'Squats'], k: 'superset', sets: 4, reps: ['10 / leg', '20'], addWeight: true }] },
         { ex: [
           { n: 'Weighted muscle-ups', k: 'rm', sets: 3, reps: '1–3', rest: '3 min' },
           { n: 'Muscle-ups', k: 'emom', mins: 10, reps: '4–6' },
-          { n: 'Push-ups', k: 'submax', sets: 4 },
+          { n: 'Push-ups', k: 'submax', sets: 4, rest: '3–4 min' },
           ...ABS] },
         { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s' }, ex: CIRCUIT }
       ]
@@ -214,7 +214,7 @@
     emom: 'Na početku svake minute; odmaraš do kraja minute', bandEmom: 'S trakom iz 1. treninga',
     weightOk: 'Vlastitom težinom ili s teretom koji ti dopušta 6–8 ponavljanja svake minute',
     superset: 'Superset: druga vježba odmah nakon prve', interval: 'Rad 20 s, odmor 20 s, 10 krugova; pronađi svoj tempo',
-    abs: 'Max u 30 s', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano',
+    abs: 'Max u 30 s', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano', addWeight: 'Možeš dodati teret da bude izazovnije',
     circuit: 'Kružni trening', circuitNote: (a, b) => `Jedna serija svake vježbe po krugu, ${a} odmora između vježbi i ${b} između krugova`,
     missing: 'Serije i ponavljanja uskoro', pctTip: 'Brojke dolaze iz tvog testa. Kod vježbi koje nisu u testu, postotak se odnosi na najviše ponavljanja koje možeš u toj vježbi.'
   } : {
@@ -225,7 +225,7 @@
     emom: "Start every minute on the minute; rest for what's left of the minute", bandEmom: 'With the band from workout 1',
     weightOk: 'Bodyweight, or with added weight that still lets you do 6–8 reps every minute',
     superset: 'Superset: the second exercise right after the first', interval: '20 s work, 20 s rest, 10 rounds; find your tempo',
-    abs: 'Max in 30 s', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy",
+    abs: 'Max in 30 s', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy", addWeight: 'You can add weight to make it more challenging',
     circuit: 'Circuit', circuitNote: (a, b) => `One set of each exercise per round, ${a} rest between exercises and ${b} between rounds`,
     missing: 'Sets and reps coming soon', pctTip: "The numbers come from your test. For exercises that aren't in the test, the percentage means: of the most reps you can do in that exercise."
   };
@@ -262,6 +262,7 @@
           notes.push(`${nm(x)}: ${m ? (a === b ? `${pc(m, a)} ${W.each}` : ladder(m, e.sets, a, b)) : a === b ? W.pctOf(a, b) : W.pctDown(a, b).replace(/,.*$/, '')}`);
         });
         notes.push(W.superset);
+        if (e.addWeight) notes.push(W.addWeight);
       }
     }
     else if (e.k === 'reps') { dose = `${e.sets} × ${leg(e.reps)}`; if (e.vest) notes.push(W.vest); }

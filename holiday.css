@@ -119,3 +119,8 @@ body { font-family: 'Inter', sans-serif; background: #0b0b0b; color: #eaeaea; }
 .hc-soft { margin-top: 26px; padding: 18px 20px; border-radius: 16px; border: 1px dashed rgba(255,255,255,.18); color: #a8a8a8; line-height: 1.6; }
 .hc-soft a { color: #4db8b8; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .hc-draft { margin-top: 12px; padding: 8px 12px; border-radius: 10px; background: #e8c46a; color: #111; font-weight: 700; font-size: .85rem; }
+/* Phones: reps on their own line under the exercise name, so long ones ("EMOM 10 min · 3–5 reps") never overlap */
+@media (max-width: 599px) {
+  .hc-ex { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .hc-ex-dose { text-align: left; white-space: normal; }
+}

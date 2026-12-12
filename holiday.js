@@ -28,7 +28,7 @@
     testTitle: '1. korak: Test',
     testHow: 'Zagrij se 10 minuta. Odradi svaku vježbu do otkaza, strogom tehnikom i punim opsegom pokreta, s 5 minuta odmora između vježbi.',
     pull: 'Zgibovi', pullHint: 'Iz punog visa, brada iznad šipke',
-    dip: 'Propadanja', dipHint: 'Na razboju; početnici na stolicama',
+    dip: 'Propadanja', dipHint: 'Na razboju, punim opsegom pokreta',
     push: 'Sklekovi', pushHint: 'Prsa do poda, tijelo ravno',
     saveTest: 'Spremi rezultate',
     yourResults: 'Tvoji rezultati',
@@ -68,7 +68,7 @@
     testTitle: 'Step 1: The test',
     testHow: 'Warm up for 10 minutes. Do each exercise to failure with strict form and full range of motion, resting 5 minutes between exercises.',
     pull: 'Pull-ups', pullHint: 'From a dead hang, chin over the bar',
-    dip: 'Dips', dipHint: 'On dip bars; beginners on chairs',
+    dip: 'Dips', dipHint: 'On dip bars, full range of motion',
     push: 'Push-ups', pushHint: 'Chest to the floor, body straight',
     saveTest: 'Save my results',
     yourResults: 'Your results',
@@ -110,97 +110,183 @@
   };
   const levelFor = (pull) => (pull <= 5 ? 'beginner' : pull <= 15 ? 'intermediate' : 'advanced');
 
-  /* ---------- The workouts (DRAFT by Claude, to be replaced with Bruno's own routines) ----------
-     Each workout: [title EN, title HR, exercises]. Each exercise: [name, sets × reps, rest, note EN, note HR].
-     Exercise names are translated through NAMES below. */
+  /* ---------- The workouts: Bruno's plans (sent 2026-12-12) ----------
+     Percentages are of the athlete's max in that exercise. Pull-ups, dips and push-ups come from the test,
+     so the page shows the actual reps; other exercises show the percentage.
+     Kinds: maxout, band, submax (90% → 80%, lower each set), emom (pct or fixed reps), superset (pct per round,
+     or fixed reps with emom), reps (fixed sets × reps), rm (heavy sets with added weight), interval, abs (max in 30 s).
+     A workout with "circuit" is one set of each exercise per round at 35–45% of max. */
   const NAMES = {
-    'Australian rows': 'Australski zgibovi', 'Negative pull-ups': 'Negativni zgibovi', 'Scapula pull-ups': 'Skapularni zgibovi',
-    'Incline push-ups': 'Sklekovi na povišenju', 'Push-ups': 'Sklekovi', 'Diamond push-ups': 'Dijamantni sklekovi',
-    'Archer push-ups': 'Archer sklekovi', 'Pike push-ups': 'Pike sklekovi', 'Chair dips': 'Propadanja na stolicama',
-    'Dips': 'Propadanja', 'Pull-ups': 'Zgibovi', 'Bodyweight squats': 'Čučnjevi', 'Lunges': 'Iskoraci',
-    'Bulgarian split squats': 'Bugarski čučnjevi', 'Jump squats': 'Čučnjevi sa skokom', 'Box pistol squats': 'Pistol čučnjevi na klupu',
-    'Pistol squats': 'Pistol čučnjevi', 'Shrimp squats': 'Shrimp čučnjevi', 'Glute bridges': 'Podizanje zdjelice',
-    'Plank': 'Plank', 'Hollow body hold': 'Hollow body izdržaj', 'Dead hang': 'Vis na šipki',
-    'Hanging knee raises': 'Podizanje koljena u visu', 'Toes to bar': 'Toes to bar', 'Tuck L-sit': 'Tuck L-sit',
-    'Tuck front lever': 'Tuck front lever', 'Muscle-up practice': 'Vježba muscle-upa', 'Pull-up EMOM': 'Zgibovi EMOM',
-    'Dips EMOM': 'Propadanja EMOM', 'Pull-up ladder': 'Zgibovi u ljestvama', 'Pull-up pyramid': 'Zgibovi u piramidi',
-    'Dips pyramid': 'Propadanja u piramidi', 'Circuit': 'Kružni trening'
+    'Pull-ups': 'Zgibovi', 'Band-assisted pull-ups': 'Zgibovi s elastičnom trakom', 'Weighted pull-ups': 'Zgibovi s opterećenjem',
+    'Neutral-grip pull-ups': 'Zgibovi neutralnim hvatom', 'Chin-ups': 'Zgibovi pothvatom', 'Push-ups': 'Sklekovi',
+    'Bodyweight rows': 'Veslanje vlastitom težinom', 'Australian pull-ups': 'Australski zgibovi', 'Australian chin-ups': 'Australski zgibovi pothvatom',
+    'Dips': 'Propadanja', 'Band-assisted dips': 'Propadanja s elastičnom trakom', 'Weighted dips': 'Propadanja s opterećenjem',
+    'Muscle-ups': 'Muscle-upovi', 'Weighted muscle-ups': 'Muscle-upovi s opterećenjem', 'Squats': 'Čučnjevi',
+    'Pistol squats': 'Pistol čučnjevi', 'Alternating split squats': 'Naizmjenični split čučnjevi', 'Jump squats': 'Čučnjevi sa skokom',
+    'Toes to bar': 'Toes to bar', 'Leg raises': 'Podizanje nogu', 'Oblique knee raises': 'Kosi podizaji koljena', 'Knee raises': 'Podizanje koljena'
   };
+  const MAXKEY = { 'Pull-ups': 'pull', 'Dips': 'dip', 'Push-ups': 'push' };
+  const ABS = [{ n: 'Toes to bar', k: 'abs', rest: '60 s' }, { n: 'Leg raises', k: 'abs', rest: '60 s' }, { n: 'Oblique knee raises', k: 'abs', rest: '60 s' }, { n: 'Knee raises', k: 'abs' }];
+  const CIRCUIT = ['Pull-ups', 'Push-ups', 'Chin-ups', 'Dips', 'Squats'];
+
+  const beginnerWeek = [
+    { ex: [
+      { n: 'Pull-ups', k: 'maxout', sets: 3, rest: '3 min' },
+      { n: 'Band-assisted pull-ups', k: 'band', sets: 3, reps: '5–8', rest: '3 min' },
+      { n: 'Push-ups', k: 'submax', sets: 4, rest: '90–120 s' },
+      { n: 'Bodyweight rows', k: 'submax', sets: 4, rest: '90–120 s' },
+      { n: 'Squats', k: 'interval' }] },
+    { ex: [
+      { n: 'Dips', k: 'maxout', sets: 3, rest: '3 min' },
+      { n: 'Band-assisted dips', k: 'band', sets: 3, reps: '5–8', rest: '3 min' },
+      { n: 'Australian chin-ups', k: 'submax', sets: 4, rest: '90–120 s' },
+      { n: 'Oblique knee raises', k: 'abs', rest: '60 s' }, { n: 'Knee raises', k: 'abs' }] },
+    { ex: [
+      { n: 'Band-assisted pull-ups', k: 'emom', mins: 10, reps: '3–5', band: true },
+      { n: 'Band-assisted dips', k: 'emom', mins: 10, reps: '3–5', band: true },
+      { n: ['Australian pull-ups', 'Push-ups'], k: 'superset', sets: 6, pct: [50, 50], rest: '3 min' },
+      { n: ['Alternating split squats', 'Jump squats'], k: 'superset', sets: 6, emom: true, reps: ['10 / leg', '10'] }] }
+  ];
   const PLAN = {
-    beginner: [
-      [
-        ['Pull and push', 'Povlačenje i potisak', [
-          ['Australian rows', '3 × 8–10', '90 s'], ['Negative pull-ups', '3 × 3', '2 min', '5 seconds down', '5 sekundi spuštanja'],
-          ['Incline push-ups', '3 × 10–12', '90 s'], ['Bodyweight squats', '3 × 15', '60 s'], ['Plank', '3 × 30 s', '60 s']]],
-        ['Dips and legs', 'Propadanja i noge', [
-          ['Chair dips', '3 × 8–10', '90 s'], ['Scapula pull-ups', '3 × 8', '60 s'], ['Lunges', '3 × 10 / leg', '60 s'],
-          ['Dead hang', '3 × 20–30 s', '60 s'], ['Glute bridges', '3 × 15', '60 s']]],
-        ['Full-body circuit', 'Kružni trening za cijelo tijelo', [
-          ['Circuit', '3 rounds', '2 min', '5 Australian rows, 8 incline push-ups, 6 chair dips, 12 squats, 20 s hollow body hold. Rest only between rounds.',
-            '5 australskih zgibova, 8 sklekova na povišenju, 6 propadanja na stolicama, 12 čučnjeva, 20 s hollow body izdržaja. Odmor samo između krugova.']]]
-      ],
-      [
-        ['Pull and push', 'Povlačenje i potisak', [
-          ['Australian rows', '4 × 8–10', '90 s'], ['Negative pull-ups', '4 × 3', '2 min', '5 seconds down', '5 sekundi spuštanja'],
-          ['Incline push-ups', '3 × 12–15', '90 s'], ['Bodyweight squats', '3 × 20', '60 s'], ['Plank', '3 × 40 s', '60 s']]],
-        ['Dips and legs', 'Propadanja i noge', [
-          ['Chair dips', '4 × 8–10', '90 s'], ['Scapula pull-ups', '3 × 10', '60 s'], ['Lunges', '3 × 12 / leg', '60 s'],
-          ['Dead hang', '3 × 30–40 s', '60 s'], ['Glute bridges', '3 × 20', '60 s']]],
-        ['Full-body circuit', 'Kružni trening za cijelo tijelo', [
-          ['Circuit', '4 rounds', '2 min', '5 Australian rows, 8 incline push-ups, 6 chair dips, 12 squats, 20 s hollow body hold. Rest only between rounds.',
-            '5 australskih zgibova, 8 sklekova na povišenju, 6 propadanja na stolicama, 12 čučnjeva, 20 s hollow body izdržaja. Odmor samo između krugova.']]]
-      ]
-    ],
+    beginner: [beginnerWeek, beginnerWeek],
     intermediate: [
       [
-        ['Strength', 'Snaga', [
-          ['Pull-ups', '4 × 6–8', '2 min'], ['Dips', '4 × 10–12', '2 min'], ['Push-ups', '3 × 15–20', '90 s'],
-          ['Bulgarian split squats', '3 × 8 / leg', '90 s'], ['Hanging knee raises', '3 × 10', '60 s']]],
-        ['Endurance', 'Izdržljivost', [
-          ['Pull-up EMOM', '8 min × 4', '', 'Every minute on the minute: 4 pull-ups, rest for the rest of the minute', 'Svake minute 4 zgiba, odmor do kraja minute'],
-          ['Dips EMOM', '8 min × 6', ''], ['Pike push-ups', '3 × 8', '90 s'], ['Box pistol squats', '3 × 6 / leg', '90 s'], ['Tuck L-sit', '3 × 15 s', '60 s']]],
-        ['Volume', 'Volumen', [
-          ['Pull-up ladder', '1-2-3-4-5 × 2', '2 min', 'Rest as long as the last rung took between rungs', 'Između stepenica odmori koliko ti je trajala zadnja'],
-          ['Dips', '3 × 12–15', '90 s'], ['Diamond push-ups', '3 × 12', '90 s'], ['Jump squats', '3 × 10', '60 s'], ['Hollow body hold', '3 × 30 s', '60 s']]]
+        { ex: [
+          { n: 'Pull-ups', k: 'submax', sets: 4, rest: '5–6 min' },
+          { n: 'Dips', k: 'emom', mins: 10, pct: [40, 50] },
+          { n: ['Push-ups', 'Bodyweight rows'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
+          { n: 'Pistol squats', k: 'reps', sets: 4, reps: '8–12 / leg', rest: '90 s', vest: true }] },
+        { ex: [
+          { n: 'Dips', k: 'submax', sets: 4 },
+          { n: 'Pull-ups', k: 'emom', mins: 6, pct: [40, 50] },
+          ...ABS] },
+        { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s' }, ex: CIRCUIT }
       ],
       [
-        ['Strength', 'Snaga', [
-          ['Pull-ups', '5 × 6–8', '2 min'], ['Dips', '5 × 10–12', '2 min'], ['Push-ups', '4 × 15–20', '90 s'],
-          ['Bulgarian split squats', '3 × 10 / leg', '90 s'], ['Hanging knee raises', '3 × 12', '60 s']]],
-        ['Endurance', 'Izdržljivost', [
-          ['Pull-up EMOM', '10 min × 4', '', 'Every minute on the minute: 4 pull-ups, rest for the rest of the minute', 'Svake minute 4 zgiba, odmor do kraja minute'],
-          ['Dips EMOM', '10 min × 6', ''], ['Pike push-ups', '3 × 10', '90 s'], ['Box pistol squats', '3 × 8 / leg', '90 s'], ['Tuck L-sit', '3 × 20 s', '60 s']]],
-        ['Volume', 'Volumen', [
-          ['Pull-up ladder', '1-2-3-4-5 × 3', '2 min', 'Rest as long as the last rung took between rungs', 'Između stepenica odmori koliko ti je trajala zadnja'],
-          ['Dips', '4 × 12–15', '90 s'], ['Diamond push-ups', '4 × 12', '90 s'], ['Jump squats', '3 × 12', '60 s'], ['Hollow body hold', '3 × 40 s', '60 s']]]
+        { ex: [
+          { n: 'Pull-ups', k: 'submax', sets: 3, rest: '3–4 min' },
+          { n: 'Push-ups', k: 'emom', mins: 10, pct: [40, 50] },
+          { n: ['Dips', 'Neutral-grip pull-ups'], k: 'superset', sets: 4, pct: [90, 80] },
+          { n: ['Alternating split squats', 'Squats'], k: 'superset' }] },
+        { ex: [
+          { n: 'Push-ups', k: 'submax', sets: 4, rest: '3–4 min' },
+          { n: 'Pull-ups', k: 'emom', mins: 6, pct: [40, 50] },
+          ...ABS] },
+        { circuit: { rounds: 4, rest: '45–60 s', roundRest: '90–120 s' }, ex: CIRCUIT }
       ]
     ],
     advanced: [
       [
-        ['Strength', 'Snaga', [
-          ['Pull-ups', '5 × 10', '2 min'], ['Dips', '5 × 15', '2 min'], ['Archer push-ups', '3 × 8 / side', '90 s'],
-          ['Pistol squats', '3 × 6 / leg', '90 s'], ['Toes to bar', '3 × 10', '90 s']]],
-        ['Skills and endurance', 'Vještine i izdržljivost', [
-          ['Muscle-up practice', '6 × 2–3', '2–3 min', 'Clean reps only; stop before your form breaks', 'Samo čista ponavljanja; stani prije nego se tehnika raspadne'],
-          ['Pull-up EMOM', '10 min × 6', ''], ['Dips EMOM', '10 min × 10', ''], ['Tuck front lever', '4 × 10 s', '90 s']]],
-        ['Pyramids', 'Piramide', [
-          ['Pull-up pyramid', '2-4-6-8-6-4-2', '60–90 s'], ['Dips pyramid', '4-8-12-16-12-8-4', '60–90 s'],
-          ['Push-ups', '100 for time', '', 'Break the sets up however you need', 'Podijeli serije kako ti odgovara'], ['Shrimp squats', '3 × 5 / leg', '90 s']]]
+        { ex: [
+          { n: 'Pull-ups', k: 'submax', sets: 3, rest: '5–6 min' },
+          { n: 'Weighted dips', k: 'rm', sets: 4, reps: '3–5', rest: '3 min' },
+          { n: ['Push-ups', 'Bodyweight rows'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
+          { n: 'Pistol squats', k: 'reps', sets: 4, reps: '8–12 / leg', rest: '90 s', vest: true }] },
+        { ex: [
+          { n: 'Muscle-ups', k: 'submax', sets: 4 },
+          { n: ['Pull-ups', 'Dips'], k: 'superset', sets: 6, pct: [60, 50], rest: '3–4 min' },
+          ...ABS] },
+        { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s' }, ex: CIRCUIT }
       ],
       [
-        ['Strength', 'Snaga', [
-          ['Pull-ups', '6 × 10', '2 min'], ['Dips', '6 × 15', '2 min'], ['Archer push-ups', '4 × 8 / side', '90 s'],
-          ['Pistol squats', '4 × 6 / leg', '90 s'], ['Toes to bar', '3 × 12', '90 s']]],
-        ['Skills and endurance', 'Vještine i izdržljivost', [
-          ['Muscle-up practice', '8 × 2–3', '2–3 min', 'Clean reps only; stop before your form breaks', 'Samo čista ponavljanja; stani prije nego se tehnika raspadne'],
-          ['Pull-up EMOM', '12 min × 6', ''], ['Dips EMOM', '12 min × 10', ''], ['Tuck front lever', '5 × 10 s', '90 s']]],
-        ['Pyramids', 'Piramide', [
-          ['Pull-up pyramid', '2-4-6-8-10-8-6-4-2', '60–90 s'], ['Dips pyramid', '4-8-12-16-20-16-12-8-4', '60–90 s'],
-          ['Push-ups', '150 for time', '', 'Break the sets up however you need', 'Podijeli serije kako ti odgovara'], ['Shrimp squats', '4 × 5 / leg', '90 s']]]
+        { ex: [
+          { n: 'Weighted pull-ups', k: 'rm', sets: 3, reps: '1–3' },
+          { n: 'Pull-ups', k: 'emom', mins: 10, reps: '6–8', weightOk: true },
+          { n: 'Dips', k: 'submax', sets: 4 },
+          { n: ['Bodyweight rows', 'Push-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
+          { n: ['Alternating split squats', 'Squats'], k: 'superset' }] },
+        { ex: [
+          { n: 'Weighted muscle-ups', k: 'rm', sets: 3, reps: '1–3', rest: '3 min' },
+          { n: 'Muscle-ups', k: 'emom', mins: 10, reps: '4–6' },
+          { n: 'Push-ups', k: 'submax', sets: 4 },
+          ...ABS] },
+        { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s' }, ex: CIRCUIT }
       ]
     ]
   };
-  const dose = (d) => (HR ? d.replace(' rounds', ' kruga').replace(' / leg', ' / nozi').replace(' / side', ' / strani').replace(' for time', ' na vrijeme') : d);
+
+  /* ---------- Turning an exercise into what the athlete sees ---------- */
+  const W = HR ? {
+    reps: 'pon.', leg: '/ nozi', each: 'svaku rundu', rounds: (n) => `${n} ${n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'runde' : 'rundi'}`,
+    pctOf: (a, b) => (a === b ? `${a}% tvog maksimuma` : `${a}–${b}% tvog maksimuma`),
+    pctDown: (a, b) => `${a}% → ${b}% tvog maksimuma, svaka serija malo niže`,
+    max: 'Što više strogih ponavljanja', band: (r) => `Odaberi traku s kojom je ${r} ponavljanja izazovno`,
+    emom: 'Na početku svake minute; odmaraš do kraja minute', bandEmom: 'S trakom iz 1. treninga',
+    weightOk: 'Vlastitom težinom ili s teretom koji ti dopušta 6–8 ponavljanja svake minute',
+    superset: 'Superset: druga vježba odmah nakon prve', interval: 'Rad 20 s, odmor 20 s, 10 krugova; pronađi svoj tempo',
+    abs: 'Max u 30 s', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano',
+    circuit: 'Kružni trening', circuitNote: (a, b) => `Jedna serija svake vježbe po krugu, ${a} odmora između vježbi i ${b} između krugova`,
+    missing: 'Serije i ponavljanja uskoro', pctTip: 'Brojke dolaze iz tvog testa. Kod vježbi koje nisu u testu, postotak se odnosi na najviše ponavljanja koje možeš u toj vježbi.'
+  } : {
+    reps: 'reps', leg: '/ leg', each: 'each round', rounds: (n) => `${n} rounds`,
+    pctOf: (a, b) => (a === b ? `${a}% of your max` : `${a}–${b}% of your max`),
+    pctDown: (a, b) => `${a}% → ${b}% of your max, a little lower each set`,
+    max: 'As many strict reps as you can', band: (r) => `Pick a band that makes ${r} reps challenging`,
+    emom: "Start every minute on the minute; rest for what's left of the minute", bandEmom: 'With the band from workout 1',
+    weightOk: 'Bodyweight, or with added weight that still lets you do 6–8 reps every minute',
+    superset: 'Superset: the second exercise right after the first', interval: '20 s work, 20 s rest, 10 rounds; find your tempo',
+    abs: 'Max in 30 s', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy",
+    circuit: 'Circuit', circuitNote: (a, b) => `One set of each exercise per round, ${a} rest between exercises and ${b} between rounds`,
+    missing: 'Sets and reps coming soon', pctTip: "The numbers come from your test. For exercises that aren't in the test, the percentage means: of the most reps you can do in that exercise."
+  };
+  const nm = (n) => (HR ? NAMES[n] || n : n);
+  const leg = (s) => s.replace('/ leg', W.leg);
+  const maxOf = (n) => (S.test && MAXKEY[n] && S.test[MAXKEY[n]] > 0 ? S.test[MAXKEY[n]] : null);
+  const pc = (max, p) => Math.max(1, Math.round((max * p) / 100));
+  const range = (lo, hi) => (lo === hi ? String(lo) : `${lo}–${hi}`);
+  // One number per set, going from a% down to b%
+  const ladder = (max, sets, a, b) => Array.from({ length: sets }, (_, i) => pc(max, sets > 1 ? a - ((a - b) * i) / (sets - 1) : a)).join(' · ');
+
+  function view(e) {
+    const name = Array.isArray(e.n) ? e.n.map(nm).join(' + ') : nm(e.n);
+    const max = Array.isArray(e.n) ? null : maxOf(e.n);
+    const notes = [];
+    let dose = '';
+    if (e.k === 'maxout') { dose = `${e.sets} × max`; notes.push(W.max); }
+    else if (e.k === 'band') { dose = `${e.sets} × ${e.reps}`; notes.push(W.band(e.reps)); }
+    else if (e.k === 'submax') { dose = max ? ladder(max, e.sets, 90, 80) : `${e.sets} × 90→80%`; notes.push(W.pctDown(90, 80)); }
+    else if (e.k === 'emom') {
+      const reps = e.reps || (max ? range(pc(max, e.pct[0]), pc(max, e.pct[1])) : null);
+      dose = `EMOM ${e.mins} min · ${reps ? `${reps} ${W.reps}` : W.pctOf(e.pct[0], e.pct[1])}`;
+      if (!e.reps && max) notes.push(W.pctOf(e.pct[0], e.pct[1]));
+      notes.push(W.emom); if (e.band) notes.push(W.bandEmom); if (e.weightOk) notes.push(W.weightOk);
+    }
+    else if (e.k === 'superset') {
+      if (!e.sets) { dose = '–'; notes.push(W.missing); }
+      else {
+        dose = e.emom ? `EMOM · ${W.rounds(e.sets)}` : W.rounds(e.sets);
+        e.n.forEach((x, i) => {
+          if (e.reps) { notes.push(`${nm(x)}: ${leg(e.reps[i])}`); return; }
+          const m = maxOf(x);
+          const [a, b] = e.pct;
+          notes.push(`${nm(x)}: ${m ? (a === b ? `${pc(m, a)} ${W.each}` : ladder(m, e.sets, a, b)) : a === b ? W.pctOf(a, b) : W.pctDown(a, b).replace(/,.*$/, '')}`);
+        });
+        notes.push(W.superset);
+      }
+    }
+    else if (e.k === 'reps') { dose = `${e.sets} × ${leg(e.reps)}`; if (e.vest) notes.push(W.vest); }
+    else if (e.k === 'rm') { dose = `${e.sets} × ${e.reps}`; notes.push(W.rm(e.reps)); }
+    else if (e.k === 'interval') { dose = '10 × 20 s'; notes.push(W.interval); }
+    else if (e.k === 'abs') { dose = W.abs; }
+    return { name, dose, rest: e.rest || '', notes };
+  }
+  function circuitView(c, n) {
+    const max = maxOf(n);
+    return { name: nm(n), dose: `${c.rounds} × ${max ? range(pc(max, 35), pc(max, 45)) : '35–45%'}`, rest: '', notes: [] };
+  }
+  function exHtml(v) {
+    const meta = [v.rest ? `${T.rest}: ${v.rest}` : '', ...v.notes].filter(Boolean).map(esc).join(' · ');
+    return `<div class="hc-ex"><span class="hc-ex-name">${esc(v.name)}</span><span class="hc-ex-dose">${esc(v.dose)}</span>${meta ? `<span class="hc-ex-meta">${meta}</span>` : ''}</div>`;
+  }
+  function workoutBody(w) {
+    if (w.circuit) return `<p class="hc-ex-meta" style="margin:0 0 6px">${esc(W.circuit)}: ${esc(W.circuitNote(w.circuit.rest, w.circuit.roundRest))}</p>` + w.ex.map((n) => exHtml(circuitView(w.circuit, n))).join('');
+    return w.ex.map((e) => exHtml(view(e))).join('');
+  }
+  function workoutTitle(w) {
+    if (w.circuit) return W.circuit;
+    const names = w.ex.slice(0, 2).map((e) => (Array.isArray(e.n) ? e.n.map(nm).join(' + ') : nm(e.n)));
+    return names.join(' · ') + (w.ex.length > 2 ? ' …' : '');
+  }
 
   /* ---------- Opening the plan ---------- */
   const params = new URLSearchParams(location.search);
@@ -281,22 +367,20 @@
       <div class="hc-tabs">${Object.keys(LEVELS).map((k) => `<button type="button" class="hc-tab${k === level ? ' active' : ''}" data-level="${k}">${esc(LEVELS[k])}</button>`).join('')}</div>`;
     if (level) {
       let n = 0;
+      html += `<p class="hc-ex-meta" style="margin-top:14px">${esc(W.pctTip)}</p>`;
       PLAN[level].forEach((week, wi) => {
         html += `<div class="hc-week-title">${esc(T.week(wi + 1))}</div>`;
-        week.forEach(([titleEn, titleHr, exercises], di) => {
+        week.forEach((w, di) => {
           n++;
           const id = `${level}:${wi}:${di}`;
           const isDone = Boolean(S.done[id]);
           const next = !isDone && !html.includes('data-next');
           html += `<details class="hc-workout${isDone ? ' done' : ''}"${next ? ' open data-next' : ''}>
             <summary><span class="hc-workout-no">${isDone ? '✓' : n}</span>
-              <span class="hc-workout-name">${esc(T.workout(n))}<small>${esc(HR ? titleHr : titleEn)}</small></span>
+              <span class="hc-workout-name">${esc(T.workout(n))}<small>${esc(workoutTitle(w))}</small></span>
               <svg class="hc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
             <div class="hc-workout-body">
-              ${exercises.map(([ex, d, rest, noteEn, noteHr]) => `
-                <div class="hc-ex"><span class="hc-ex-name">${esc(HR ? NAMES[ex] || ex : ex)}</span><span class="hc-ex-dose">${esc(dose(d))}</span>
-                  ${rest || noteEn ? `<span class="hc-ex-meta">${rest ? `${esc(T.rest)}: ${esc(rest)}` : ''}${rest && noteEn ? ' · ' : ''}${noteEn ? esc(HR ? noteHr : noteEn) : ''}</span>` : ''}
-                </div>`).join('')}
+              ${workoutBody(w)}
               <button type="button" class="hc-btn ${isDone ? 'ghost' : 'btn-primary'} hc-done-btn" data-done="${id}">${esc(isDone ? T.doneLabel : T.markDone)}</button>
             </div></details>`;
         });

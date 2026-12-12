@@ -60,6 +60,11 @@
     openPlan: 'Otvori moj plan',
     already: 'Već si prijavljen. Tvoj plan te čeka ispod.',
     getPlanOpen: 'Otvori moj plan',
+    closedTitle: 'Blagdanski izazov je završio',
+    closedText: 'Prijave su zatvorene 6. siječnja. Ako želiš nastaviti, u 1-na-1 coachingu dobivaš plan napravljen oko tvojih rezultata i ciljeva, uz moje povratne informacije svaki tjedan.',
+    closedBtn: 'Prijavi se za coaching',
+    closedMore: 'Pogledaj programe',
+    closedHero: 'Pogledaj programe',
     fill: 'Upiši broj ponavljanja za sve tri vježbe.'
   } : {
     hi: (n) => (n ? `Hi ${n}, here's your plan` : 'Your plan'),
@@ -100,6 +105,11 @@
     openPlan: 'Open my plan',
     already: "You're already signed up. Your plan is waiting below.",
     getPlanOpen: 'Open my plan',
+    closedTitle: 'The Holiday Challenge has ended',
+    closedText: 'Sign-ups closed on 6 January. If you want to keep going, 1-on-1 coaching gives you a plan built around your results and goals, with my feedback every week.',
+    closedBtn: 'Apply for coaching',
+    closedMore: 'See the programs',
+    closedHero: 'See the programs',
     fill: 'Enter your reps for all three exercises.'
   };
 
@@ -319,6 +329,24 @@
       setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 900);
     });
     if (S.unlocked) showUnlocked(form, false);
+  }
+
+  // Sign-ups close on 6 January (same day the home page band goes away). People who already signed up
+  // (saved in this browser, or arriving from an email link with ?plan) keep their plan.
+  // Preview: ?holiday=closed shows the closed page early, ?holiday=on keeps sign-ups open after the date.
+  const SIGNUP_END = '2027-01-06T00:00:00+01:00';
+  const closed = !/[?&]holiday=on/.test(location.search) &&
+    (Date.now() >= Date.parse(SIGNUP_END) || /[?&]holiday=closed/.test(location.search));
+  if (closed && !S.unlocked && form) {
+    form.innerHTML = `
+      <div class="hc-unlocked">
+        <h3>${esc(T.closedTitle)}</h3>
+        <p>${esc(T.closedText)}</p>
+        <a href="apply.html" class="btn-primary px-7 py-4 rounded-xl font-semibold text-center" data-goatcounter-click="holiday-closed-apply">${esc(T.closedBtn)}</a>
+        <a href="index.html#plans" class="hc-btn ghost" style="text-decoration:none" data-goatcounter-click="holiday-closed-programs">${esc(T.closedMore)}</a>
+      </div>`;
+    form.closest('.hc-signup')?.classList.add('hc-closed');
+    document.querySelectorAll('[data-hc-get]').forEach((a) => { a.textContent = T.closedHero; a.setAttribute('href', 'index.html#plans'); });
   }
 
   /* ---------- Drawing the plan ---------- */

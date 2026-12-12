@@ -124,3 +124,6 @@ body { font-family: 'Inter', sans-serif; background: #0b0b0b; color: #eaeaea; }
   .hc-ex { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .hc-ex-dose { text-align: left; white-space: normal; }
 }
+/* After 6 January: only the "challenge has ended" box, centred (holiday.js adds .hc-closed) */
+.hc-signup.hc-closed { grid-template-columns: minmax(0, 640px); justify-content: center; }
+.hc-signup.hc-closed > div:first-child { display: none; }

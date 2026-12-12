@@ -307,6 +307,10 @@
     render();
   }
 
+  // Brevo lists: English sign-ups go to #8 "Holiday challenge", Croatian ones to #9 "Holiday challenge HR" (Croatian emails)
+  const list = document.querySelector("[data-hc-list]");
+  if (list) list.value = HR ? "9" : "8";
+
   if (form) {
     form.addEventListener('submit', () => { const n = form.querySelector('[name="FIRSTNAME"]'); if (n) S.name = n.value.trim(); });
     form.addEventListener('signup:done', () => {

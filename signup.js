@@ -1,6 +1,6 @@
 // Newsletter / waitlist sign-up. Any <form data-signup> on a page sends its details to Bruno's
 // Brevo form "Website sign-up" (double opt-in: Brevo emails a confirmation link first).
-// Lists in Brevo: 3 = 1-on-1 coaching waitlist, 4 = Challenge launch, 5 = News and updates, 8 = Holiday challenge (holiday.html).
+// Lists in Brevo: 3 = 1-on-1 coaching waitlist, 4 = Challenge launch, 5 = News and updates, 8 = Holiday challenge (holiday.html), 9 = Holiday challenge HR (hr/holiday.html).
 // When Brevo accepts a sign-up, the form fires "signup:done" (holiday.js uses it to open the free plan).
 // A link like index.html?topic=challenge#updates ticks a topic in advance (coaching, challenge, news).
 (function () {

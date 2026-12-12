@@ -244,7 +244,8 @@
     weightOk: 'Vlastitom težinom ili s teretom koji ti dopušta 6–8 ponavljanja svake minute',
     superset: 'Superset: druga vježba odmah nakon prve', interval: 'Rad 20 s, odmor 20 s, 10 krugova; pronađi svoj tempo',
     abs: 'Max u 30 s', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano', addWeight: 'Možeš dodati teret da bude izazovnije',
-    circuit: 'Kružni trening', circuitNote: (a, b) => `Jedna serija svake vježbe po krugu, ${a} odmora između vježbi i ${b} između krugova`,
+    circuit: 'Kružni trening', circuitTitle: (r) => `Kružni trening · ${r} kruga`, circuitSub: 'Jedan krug = sve vježbe redom, jedna za drugom',
+    circuitFoot: (r, a, b) => `Između vježbi odmori ${a}. Nakon zadnje vježbe odmori ${b} i kreni opet od prve. Ponovi ${r} kruga.`,
     missing: 'Serije i ponavljanja uskoro', pctTip: 'Brojke dolaze iz tvog testa. Kod vježbi koje nisu u testu, postotak se odnosi na najviše ponavljanja koje možeš u toj vježbi.'
   } : {
     reps: 'reps', leg: '/ leg', each: 'each round', rounds: (n) => `${n} rounds`,
@@ -257,7 +258,8 @@
     weightOk: 'Bodyweight, or with added weight that still lets you do 6–8 reps every minute',
     superset: 'Superset: the second exercise right after the first', interval: '20 s work, 20 s rest, 10 rounds; find your tempo',
     abs: 'Max in 30 s', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy", addWeight: 'You can add weight to make it more challenging',
-    circuit: 'Circuit', circuitNote: (a, b) => `One set of each exercise per round, ${a} rest between exercises and ${b} between rounds`,
+    circuit: 'Circuit', circuitTitle: (r) => `Circuit · ${r} rounds`, circuitSub: 'One round = every exercise below, one after another',
+    circuitFoot: (r, a, b) => `Rest ${a} between exercises. After the last one, rest ${b} and start again from the top. ${r} rounds in total.`,
     missing: 'Sets and reps coming soon', pctTip: "The numbers come from your test. For exercises that aren't in the test, the percentage means: of the most reps you can do in that exercise."
   };
   const nm = (n) => (HR ? NAMES[n] || n : n);
@@ -272,27 +274,33 @@
     const name = Array.isArray(e.n) ? e.n.map(nm).join(' + ') : nm(e.n);
     const max = Array.isArray(e.n) ? null : maxOf(e.n);
     const notes = [];
-    let dose = '';
+    let dose = '', line = '';
     if (e.k === 'maxout') { dose = `${e.sets} × max`; notes.push(W.max); }
     else if (e.k === 'band') { dose = `${e.sets} × ${e.reps}`; notes.push(W.band(e.reps)); }
-    else if (e.k === 'submax') { const [a, b] = e.pct || [90, 80]; dose = max ? ladder(max, e.sets, a, b) : `${e.sets} × ${a}→${b}%`; notes.push(W.pctDown(a, b)); }
+    else if (e.k === 'submax') { const [a, b] = e.pct || [90, 80]; dose = max ? ladder(max, e.sets, a, b) : `${e.sets} × ${a}→${b}%`; if (!max) notes.push(W.pctDown(a, b)); }
     else if (e.k === 'climb') { dose = W.climb; notes.push(W.climbNote(e.every)); }
     else if (e.k === 'emom') {
       const reps = e.reps || (max ? range(pc(max, e.pct[0]), pc(max, e.pct[1])) : null);
       dose = `EMOM ${e.mins} min · ${reps ? `${reps} ${W.reps}` : W.pctOf(e.pct[0], e.pct[1])}`;
-      if (!e.reps && max) notes.push(W.pctOf(e.pct[0], e.pct[1]));
       notes.push(W.emom); if (e.band) notes.push(W.bandEmom); if (e.muBand) notes.push(W.muBand); if (e.weightOk) notes.push(W.weightOk);
     }
     else if (e.k === 'superset') {
       if (!e.sets) { dose = '–'; notes.push(W.missing); }
       else {
         dose = e.emom ? `EMOM · ${W.rounds(e.sets)}` : W.rounds(e.sets);
-        e.n.forEach((x, i) => {
-          if (e.reps) { notes.push(`${nm(x)}: ${leg(e.reps[i])}`); return; }
-          const m = maxOf(x);
-          const [a, b] = e.pct;
-          notes.push(`${nm(x)}: ${m ? (a === b ? `${pc(m, a)} ${W.each}` : ladder(m, e.sets, a, b)) : a === b ? W.pctOf(a, b) : W.pctDown(a, b).replace(/,.*$/, '')}`);
+        // Reps per round for each exercise: fixed, or from the test (null if that exercise has no test result yet)
+        const per = e.n.map((x, i) => {
+          if (e.reps) return Array(e.sets).fill(leg(e.reps[i]));
+          const m = maxOf(x); const [a, b] = e.pct;
+          return m ? ladder(m, e.sets, a, b).split(' · ') : null;
         });
+        if (per.every(Boolean)) {
+          // Both exercises together: "20 + 18 · 20 + 17 · …", or "15 + 15 each round" when every round is the same
+          const rounds = per[0].map((_, r) => per.map((p) => p[r]).join(' + '));
+          line = rounds.every((x) => x === rounds[0]) ? `${rounds[0]} ${W.each}` : rounds.join(' · ');
+        } else {
+          e.n.forEach((x) => { const [a, b] = e.pct; notes.push(`${nm(x)}: ${a === b ? W.pctOf(a, b) : W.pctDown(a, b).replace(/,.*$/, '')}`); });
+        }
         notes.push(W.superset);
         if (e.addWeight) notes.push(W.addWeight);
       }
@@ -301,20 +309,29 @@
     else if (e.k === 'rm') { dose = `${e.sets} × ${e.reps}`; notes.push(W.rm(e.reps)); }
     else if (e.k === 'interval') { dose = '10 × 20 s'; notes.push(W.interval); }
     else if (e.k === 'abs') { dose = W.abs; }
-    return { name, dose, rest: e.rest || '', notes };
+    return { name, dose, line, rest: e.rest || '', notes };
   }
   const CPCT = { 'Pull-ups': 30, 'Chin-ups': 30, 'Push-ups': 40, 'Dips': 40 };
-  function circuitView(c, n) {
-    if (n === 'Squats') return { name: nm(n), dose: `${c.rounds} × 30`, rest: '', notes: [] };
+  // Reps for one round of the circuit
+  function circuitReps(n) {
+    if (n === 'Squats') return `30 ${W.reps}`;
     const max = maxOf(n === 'Chin-ups' ? 'Pull-ups' : n);
-    return { name: nm(n), dose: `${c.rounds} × ${max ? pc(max, CPCT[n]) : CPCT[n] + '%'}`, rest: '', notes: [] };
+    return max ? `${pc(max, CPCT[n])} ${W.reps}` : W.pctOf(CPCT[n], CPCT[n]);
   }
   function exHtml(v) {
     const meta = [v.rest ? `${T.rest}: ${v.rest}` : '', ...v.notes].filter(Boolean).map(esc).join(' · ');
-    return `<div class="hc-ex"><span class="hc-ex-name">${esc(v.name)}</span><span class="hc-ex-dose">${esc(v.dose)}</span>${meta ? `<span class="hc-ex-meta">${meta}</span>` : ''}</div>`;
+    return `<div class="hc-ex"><span class="hc-ex-name">${esc(v.name)}</span><span class="hc-ex-dose">${esc(v.dose)}</span>${v.line ? `<span class="hc-ex-line">${esc(v.line)}</span>` : ''}${meta ? `<span class="hc-ex-meta">${meta}</span>` : ''}</div>`;
   }
   function workoutBody(w) {
-    if (w.circuit) return `<p class="hc-ex-meta" style="margin:0 0 6px">${esc(W.circuit)}: ${esc(W.circuitNote(w.circuit.rest, w.circuit.roundRest))}</p>` + w.ex.map((n) => exHtml(circuitView(w.circuit, n))).join('');
+    if (w.circuit) {
+      const c = w.circuit;
+      return `<div class="hc-circuit">
+        <div class="hc-circuit-head"><span class="hc-circuit-badge" aria-hidden="true">↻</span>
+          <div><b>${esc(W.circuitTitle(c.rounds))}</b><small>${esc(W.circuitSub)}</small></div></div>
+        <ol class="hc-circuit-list">${w.ex.map((n, i) => `<li><span class="hc-circuit-no">${i + 1}</span><span class="hc-circuit-name">${esc(nm(n))}</span><span class="hc-circuit-reps">${esc(circuitReps(n))}</span></li>`).join('')}</ol>
+        <div class="hc-circuit-foot">↻ ${esc(W.circuitFoot(c.rounds, c.rest, c.roundRest))}</div>
+      </div>`;
+    }
     return w.ex.map((e) => exHtml(view(e))).join('');
   }
   function workoutTitle(w) {

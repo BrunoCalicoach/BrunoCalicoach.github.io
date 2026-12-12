@@ -29,6 +29,7 @@
     testHow: 'Zagrij se 10 minuta. Odradi svaku vježbu do otkaza, strogom tehnikom i punim opsegom pokreta, s 5 minuta odmora između vježbi.',
     pull: 'Zgibovi', pullHint: 'Iz punog visa, brada iznad šipke',
     aus: 'Australski zgibovi', ausHint: 'Prsa do šipke, tijelo ravno. Koristi istu šipku kroz cijeli plan.',
+    mu: 'Muscle-upovi', muHint: 'Za naprednu razinu. Upiši 0 ako ga još ne možeš napraviti.',
     dip: 'Propadanja', dipHint: 'Na razboju, punim opsegom pokreta',
     push: 'Sklekovi', pushHint: 'Prsa do poda, tijelo ravno',
     saveTest: 'Spremi rezultate',
@@ -75,6 +76,7 @@
     testHow: 'Warm up for 10 minutes. Do each exercise to failure with strict form and full range of motion, resting 5 minutes between exercises.',
     pull: 'Pull-ups', pullHint: 'From a dead hang, chin over the bar',
     aus: 'Australian pull-ups', ausHint: 'Chest to the bar, body straight. Use the same bar for the whole plan.',
+    mu: 'Muscle-ups', muHint: "For the Advanced level. Enter 0 if you can't do one yet.",
     dip: 'Dips', dipHint: 'On dip bars, full range of motion',
     push: 'Push-ups', pushHint: 'Chest to the floor, body straight',
     saveTest: 'Save my results',
@@ -137,9 +139,19 @@
     'Pistol squats': 'Pistol čučnjevi', 'Alternating split squats': 'Naizmjenični split čučnjevi', 'Jump squats': 'Čučnjevi sa skokom',
     'Toes to bar': 'Toes to bar', 'Leg raises': 'Podizanje nogu', 'Oblique knee raises': 'Kosi podizaji koljena', 'Knee raises': 'Podizanje koljena'
   };
-  const MAXKEY = { 'Pull-ups': 'pull', 'Australian pull-ups': 'aus', 'Australian chin-ups': 'aus', 'Dips': 'dip', 'Push-ups': 'push' };
+  const MAXKEY = { 'Pull-ups': 'pull', 'Australian pull-ups': 'aus', 'Australian chin-ups': 'aus', 'Muscle-ups': 'mu', 'Dips': 'dip', 'Push-ups': 'push' };
   const ABS = [{ n: 'Toes to bar', k: 'abs', rest: '60 s' }, { n: 'Leg raises', k: 'abs', rest: '60 s' }, { n: 'Oblique knee raises', k: 'abs', rest: '60 s' }, { n: 'Knee raises', k: 'abs' }];
   const CIRCUIT = ['Pull-ups', 'Push-ups', 'Chin-ups', 'Dips', 'Squats'];
+  // Advanced workouts with muscle-ups: shown only if the test has enough muscle-ups (mu: minimum), otherwise these replace them
+  const NOMU1 = [
+    { n: 'Dips', k: 'submax', sets: 4, rest: '3–4 min' },
+    { n: 'Pull-ups', k: 'emom', mins: 10, reps: '6–8', weightOk: true },
+    ...ABS];
+  const NOMU2 = [
+    { n: 'Weighted dips', k: 'rm', sets: 3, reps: '1–3', rest: '3 min' },
+    { n: ['Pull-ups', 'Dips'], k: 'superset', sets: 6, pct: [60, 50], rest: '3–4 min' },
+    { n: 'Push-ups', k: 'submax', sets: 4, rest: '3–4 min' },
+    ...ABS];
 
   const beginnerWeek = [
     { ex: [
@@ -194,7 +206,7 @@
           { n: 'Weighted dips', k: 'rm', sets: 4, reps: '3–5', rest: '3 min' },
           { n: ['Push-ups', 'Australian pull-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
           { n: 'Pistol squats', k: 'reps', sets: 4, reps: '8–12 / leg', rest: '90 s', vest: true }] },
-        { ex: [
+        { mu: 1, noMu: NOMU1, ex: [
           { n: 'Muscle-ups', k: 'submax', sets: 4, rest: '3–4 min' },
           { n: ['Pull-ups', 'Dips'], k: 'superset', sets: 6, pct: [60, 50], rest: '3–4 min' },
           ...ABS] },
@@ -207,7 +219,7 @@
           { n: 'Dips', k: 'submax', sets: 4, rest: '3–4 min' },
           { n: ['Australian pull-ups', 'Push-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
           { n: ['Alternating split squats', 'Squats'], k: 'superset', sets: 4, reps: ['10 / leg', '20'], addWeight: true }] },
-        { ex: [
+        { mu: 5, noMu: NOMU2, ex: [
           { n: 'Weighted muscle-ups', k: 'rm', sets: 3, reps: '1–3', rest: '3 min' },
           { n: 'Muscle-ups', k: 'emom', mins: 10, reps: '4–6' },
           { n: 'Push-ups', k: 'submax', sets: 4, rest: '3–4 min' },
@@ -357,22 +369,27 @@
   function workoutsDone() { return Object.keys(S.done).filter((k) => S.done[k] && k.startsWith((S.level || '') + ':')).length; }
 
   function testInputs(prefix, values) {
-    const one = (key, label, hint) => `
-      <div class="hc-test">
+    const one = (key, label, hint, opt) => `
+      <div class="hc-test"${opt ? ` data-mu-field${muShown(values) ? '' : ' hidden'}` : ''}>
         <label for="${prefix}-${key}">${esc(label)}<small>${esc(hint)}</small></label>
-        <input id="${prefix}-${key}" type="number" inputmode="numeric" min="0" max="300" value="${values && values[key] != null ? values[key] : ''}" data-key="${key}">
+        <input id="${prefix}-${key}" type="number" inputmode="numeric" min="0" max="300" value="${values && values[key] != null ? values[key] : ''}" data-key="${key}"${opt ? ' data-opt' : ''}>
       </div>`;
-    return `<div class="hc-tests">${one('pull', T.pull, T.pullHint)}${one('aus', T.aus, T.ausHint)}${one('dip', T.dip, T.dipHint)}${one('push', T.push, T.pushHint)}</div>`;
+    return `<div class="hc-tests">${one('pull', T.pull, T.pullHint)}${one('aus', T.aus, T.ausHint)}${one('dip', T.dip, T.dipHint)}${one('push', T.push, T.pushHint)}${one('mu', T.mu, T.muHint, true)}</div>`;
   }
   function readInputs(card) {
     const out = {}; let ok = true;
     card.querySelectorAll('input[data-key]').forEach((inp) => {
+      if (inp.hasAttribute('data-opt') && (inp.closest('[data-mu-field]').hidden || inp.value.trim() === '')) return;   // muscle-ups: optional
       const v = parseInt(inp.value, 10);
       if (!Number.isFinite(v) || v < 0) { ok = false; inp.classList.add('invalid'); } else { inp.classList.remove('invalid'); out[inp.dataset.key] = v; }
     });
     return ok ? out : null;
   }
-  const resultsLine = (r) => `${T.pull} ${r.pull}${r.aus != null ? ` · ${T.aus} ${r.aus}` : ''} · ${T.dip} ${r.dip} · ${T.push} ${r.push}`;
+  const resultsLine = (r) => `${T.pull} ${r.pull}${r.aus != null ? ` · ${T.aus} ${r.aus}` : ''} · ${T.dip} ${r.dip} · ${T.push} ${r.push}${r.mu != null ? ` · ${T.mu} ${r.mu}` : ''}`;
+  // Muscle-up field: only for Advanced (16+ pull-ups, Advanced picked, or already filled in)
+  const muShown = (values) => (values && values.mu != null) || S.level === 'advanced' || (S.test && S.test.pull >= 16);
+  // A workout with muscle-ups becomes its replacement when the test has fewer than its minimum
+  const pick = (w) => (w.mu && !(S.test && S.test.mu >= w.mu) ? { ex: w.noMu } : w);
 
   function render() {
     const name = S.name ? esc(S.name) : '';
@@ -412,10 +429,10 @@
           const next = !isDone && !html.includes('data-next');
           html += `<details class="hc-workout${isDone ? ' done' : ''}"${next ? ' open data-next' : ''}>
             <summary><span class="hc-workout-no">${isDone ? '✓' : n}</span>
-              <span class="hc-workout-name">${esc(T.workout(n))}<small>${esc(workoutTitle(w))}</small></span>
+              <span class="hc-workout-name">${esc(T.workout(n))}<small>${esc(workoutTitle(pick(w)))}</small></span>
               <svg class="hc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
             <div class="hc-workout-body">
-              ${workoutBody(w)}
+              ${workoutBody(pick(w))}
               <button type="button" class="hc-btn ${isDone ? 'ghost' : 'btn-primary'} hc-done-btn" data-done="${id}">${esc(isDone ? T.doneLabel : T.markDone)}</button>
             </div></details>`;
         });
@@ -429,7 +446,7 @@
     html += `<div class="hc-card" data-card="retest"><h3>${esc(T.retestTitle)}</h3>`;
     if (S.retest && S.test && !S.editRetest) {
       let gain = 0;
-      html += `<div class="hc-results">${['pull', 'aus', 'dip', 'push'].filter((k) => S.test[k] != null && S.retest[k] != null).map((k) => {
+      html += `<div class="hc-results">${['pull', 'aus', 'dip', 'push', 'mu'].filter((k) => S.test[k] != null && S.retest[k] != null).map((k) => {
         const d = S.retest[k] - S.test[k]; gain += Math.max(0, d);
         return `<div class="hc-result"><b>${esc(T[k])}</b><div class="from-to">${S.test[k]} → ${S.retest[k]}</div>
           <div class="gain${d > 0 ? '' : ' none'}">${d > 0 ? '+' : ''}${d} ${esc(T.reps)}</div></div>`;
@@ -461,6 +478,14 @@
         <a href="index.html#new-year" class="hc-btn ghost" style="text-decoration:none" data-goatcounter-click="holiday-programs">${esc(T.offerMore)}</a>
       </div></div>`;
   }
+
+  /* ---------- Typing ---------- */
+  // Show the muscle-up field as soon as the pull-ups typed reach the Advanced level
+  root.addEventListener('input', (e) => {
+    if (e.target.dataset.key !== 'pull') return;
+    const f = e.target.closest('[data-card]').querySelector('[data-mu-field]');
+    if (f) f.hidden = !(parseInt(e.target.value, 10) >= 16 || S.level === 'advanced' || f.querySelector('input').value !== '');
+  });
 
   /* ---------- Taps ---------- */
   root.addEventListener('click', (e) => {

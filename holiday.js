@@ -267,8 +267,8 @@
   const maxOf = (n) => (S.test && MAXKEY[n] && S.test[MAXKEY[n]] > 0 ? S.test[MAXKEY[n]] : null);
   const pc = (max, p) => Math.max(1, Math.round((max * p) / 100));
   const range = (lo, hi) => (lo === hi ? String(lo) : `${lo}–${hi}`);
-  // One number per set, going from a% down to b%
-  const ladder = (max, sets, a, b) => Array.from({ length: sets }, (_, i) => pc(max, sets > 1 ? a - ((a - b) * i) / (sets - 1) : a)).join(' · ');
+  // One number per set, going from a% down to b%. curve: the drop gets steeper in the later sets (submax sets)
+  const ladder = (max, sets, a, b, curve) => Array.from({ length: sets }, (_, i) => { const t = sets > 1 ? i / (sets - 1) : 0; return pc(max, a - (a - b) * (curve ? t * t : t)); }).join(' · ');
 
   function view(e) {
     const name = Array.isArray(e.n) ? e.n.map(nm).join(' + ') : nm(e.n);
@@ -277,7 +277,7 @@
     let dose = '', line = '';
     if (e.k === 'maxout') { dose = `${e.sets} × max`; notes.push(W.max); }
     else if (e.k === 'band') { dose = `${e.sets} × ${e.reps}`; notes.push(W.band(e.reps)); }
-    else if (e.k === 'submax') { const [a, b] = e.pct || [90, 80]; dose = max ? ladder(max, e.sets, a, b) : `${e.sets} × ${a}→${b}%`; if (!max) notes.push(W.pctDown(a, b)); }
+    else if (e.k === 'submax') { const [a, b] = e.pct || [90, 65]; dose = max ? ladder(max, e.sets, a, b, true) : `${e.sets} × ${a}→${b}%`; if (!max) notes.push(W.pctDown(a, b)); }
     else if (e.k === 'climb') { dose = W.climb; notes.push(W.climbNote(e.every)); }
     else if (e.k === 'emom') {
       const reps = e.reps || (max ? range(pc(max, e.pct[0]), pc(max, e.pct[1])) : null);

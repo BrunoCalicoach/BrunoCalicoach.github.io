@@ -268,7 +268,12 @@
   const pc = (max, p) => Math.max(1, Math.round((max * p) / 100));
   const range = (lo, hi) => (lo === hi ? String(lo) : `${lo}–${hi}`);
   // One number per set, going from a% down to b%. curve: biggest drop after the first sets, smaller in the later ones (submax sets)
-  const ladder = (max, sets, a, b, curve) => Array.from({ length: sets }, (_, i) => { const t = sets > 1 ? i / (sets - 1) : 0; return pc(max, a - (a - b) * (curve ? 1 - (1 - t) * (1 - t) : t)); }).join(' · ');
+  // With curve, every set is also at least 1 rep lower than the one before (while above 1), so small maxes still show a drop
+  const ladder = (max, sets, a, b, curve) => {
+    const reps = Array.from({ length: sets }, (_, i) => { const t = sets > 1 ? i / (sets - 1) : 0; return pc(max, a - (a - b) * (curve ? 1 - (1 - t) * (1 - t) : t)); });
+    if (curve) for (let i = 1; i < sets; i++) reps[i] = Math.max(1, Math.min(reps[i], reps[i - 1] - 1));
+    return reps.join(' · ');
+  };
 
   function view(e) {
     const name = Array.isArray(e.n) ? e.n.map(nm).join(' + ') : nm(e.n);

@@ -267,8 +267,8 @@
   const maxOf = (n) => (S.test && MAXKEY[n] && S.test[MAXKEY[n]] > 0 ? S.test[MAXKEY[n]] : null);
   const pc = (max, p) => Math.max(1, Math.round((max * p) / 100));
   const range = (lo, hi) => (lo === hi ? String(lo) : `${lo}–${hi}`);
-  // One number per set, going from a% down to b%. curve: the drop gets steeper in the later sets (submax sets)
-  const ladder = (max, sets, a, b, curve) => Array.from({ length: sets }, (_, i) => { const t = sets > 1 ? i / (sets - 1) : 0; return pc(max, a - (a - b) * (curve ? t * t : t)); }).join(' · ');
+  // One number per set, going from a% down to b%. curve: biggest drop after the first sets, smaller in the later ones (submax sets)
+  const ladder = (max, sets, a, b, curve) => Array.from({ length: sets }, (_, i) => { const t = sets > 1 ? i / (sets - 1) : 0; return pc(max, a - (a - b) * (curve ? 1 - (1 - t) * (1 - t) : t)); }).join(' · ');
 
   function view(e) {
     const name = Array.isArray(e.n) ? e.n.map(nm).join(' + ') : nm(e.n);

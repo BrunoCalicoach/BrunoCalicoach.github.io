@@ -28,6 +28,7 @@
     testTitle: '1. korak: Test',
     testHow: 'Zagrij se 10 minuta. Odradi svaku vježbu do otkaza, strogom tehnikom i punim opsegom pokreta, s 5 minuta odmora između vježbi.',
     pull: 'Zgibovi', pullHint: 'Iz punog visa, brada iznad šipke',
+    aus: 'Australski zgibovi', ausHint: 'Prsa do šipke, tijelo ravno. Koristi istu šipku kroz cijeli plan.',
     dip: 'Propadanja', dipHint: 'Na razboju, punim opsegom pokreta',
     push: 'Sklekovi', pushHint: 'Prsa do poda, tijelo ravno',
     saveTest: 'Spremi rezultate',
@@ -65,7 +66,7 @@
     closedBtn: 'Prijavi se za coaching',
     closedMore: 'Pogledaj programe',
     closedHero: 'Pogledaj programe',
-    fill: 'Upiši broj ponavljanja za sve tri vježbe.'
+    fill: 'Upiši broj ponavljanja za sve četiri vježbe.'
   } : {
     hi: (n) => (n ? `Hi ${n}, here's your plan` : 'Your plan'),
     intro: 'Do the test, complete 6 workouts over 2 weeks, then retest. Your progress is saved in this browser, so come back to this page on the same device.',
@@ -73,6 +74,7 @@
     testTitle: 'Step 1: The test',
     testHow: 'Warm up for 10 minutes. Do each exercise to failure with strict form and full range of motion, resting 5 minutes between exercises.',
     pull: 'Pull-ups', pullHint: 'From a dead hang, chin over the bar',
+    aus: 'Australian pull-ups', ausHint: 'Chest to the bar, body straight. Use the same bar for the whole plan.',
     dip: 'Dips', dipHint: 'On dip bars, full range of motion',
     push: 'Push-ups', pushHint: 'Chest to the floor, body straight',
     saveTest: 'Save my results',
@@ -110,7 +112,7 @@
     closedBtn: 'Apply for coaching',
     closedMore: 'See the programs',
     closedHero: 'See the programs',
-    fill: 'Enter your reps for all three exercises.'
+    fill: 'Enter your reps for all four exercises.'
   };
 
   const LEVELS = {
@@ -135,7 +137,7 @@
     'Pistol squats': 'Pistol čučnjevi', 'Alternating split squats': 'Naizmjenični split čučnjevi', 'Jump squats': 'Čučnjevi sa skokom',
     'Toes to bar': 'Toes to bar', 'Leg raises': 'Podizanje nogu', 'Oblique knee raises': 'Kosi podizaji koljena', 'Knee raises': 'Podizanje koljena'
   };
-  const MAXKEY = { 'Pull-ups': 'pull', 'Dips': 'dip', 'Push-ups': 'push' };
+  const MAXKEY = { 'Pull-ups': 'pull', 'Australian pull-ups': 'aus', 'Australian chin-ups': 'aus', 'Dips': 'dip', 'Push-ups': 'push' };
   const ABS = [{ n: 'Toes to bar', k: 'abs', rest: '60 s' }, { n: 'Leg raises', k: 'abs', rest: '60 s' }, { n: 'Oblique knee raises', k: 'abs', rest: '60 s' }, { n: 'Knee raises', k: 'abs' }];
   const CIRCUIT = ['Pull-ups', 'Push-ups', 'Chin-ups', 'Dips', 'Squats'];
 
@@ -360,7 +362,7 @@
         <label for="${prefix}-${key}">${esc(label)}<small>${esc(hint)}</small></label>
         <input id="${prefix}-${key}" type="number" inputmode="numeric" min="0" max="300" value="${values && values[key] != null ? values[key] : ''}" data-key="${key}">
       </div>`;
-    return `<div class="hc-tests">${one('pull', T.pull, T.pullHint)}${one('dip', T.dip, T.dipHint)}${one('push', T.push, T.pushHint)}</div>`;
+    return `<div class="hc-tests">${one('pull', T.pull, T.pullHint)}${one('aus', T.aus, T.ausHint)}${one('dip', T.dip, T.dipHint)}${one('push', T.push, T.pushHint)}</div>`;
   }
   function readInputs(card) {
     const out = {}; let ok = true;
@@ -370,7 +372,7 @@
     });
     return ok ? out : null;
   }
-  const resultsLine = (r) => `${T.pull} ${r.pull} · ${T.dip} ${r.dip} · ${T.push} ${r.push}`;
+  const resultsLine = (r) => `${T.pull} ${r.pull}${r.aus != null ? ` · ${T.aus} ${r.aus}` : ''} · ${T.dip} ${r.dip} · ${T.push} ${r.push}`;
 
   function render() {
     const name = S.name ? esc(S.name) : '';
@@ -427,7 +429,7 @@
     html += `<div class="hc-card" data-card="retest"><h3>${esc(T.retestTitle)}</h3>`;
     if (S.retest && S.test && !S.editRetest) {
       let gain = 0;
-      html += `<div class="hc-results">${['pull', 'dip', 'push'].map((k) => {
+      html += `<div class="hc-results">${['pull', 'aus', 'dip', 'push'].filter((k) => S.test[k] != null && S.retest[k] != null).map((k) => {
         const d = S.retest[k] - S.test[k]; gain += Math.max(0, d);
         return `<div class="hc-result"><b>${esc(T[k])}</b><div class="from-to">${S.test[k]} → ${S.retest[k]}</div>
           <div class="gain${d > 0 ? '' : ' none'}">${d > 0 ? '+' : ''}${d} ${esc(T.reps)}</div></div>`;

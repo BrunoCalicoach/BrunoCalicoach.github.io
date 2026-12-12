@@ -47,3 +47,14 @@
 /* the plan cards' 3-month button during the offer */
 .billing-ny { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #e8c46a; margin-top: 2px; }
 @media (max-width: 560px) { .billing-ny { display: none; } }   /* no room for it on phones: "Save 60€" says it */
+/* Free Holiday Challenge strip on the home page (links to holiday.html, removed from 6 January) */
+.hcb-band { position: relative; overflow: hidden; padding: 44px 0; color: #f2f2f2;
+  background: radial-gradient(50% 90% at 90% 50%, rgba(232,196,106,.16), transparent 70%), #121212;
+  border-top: 1px solid rgba(232,196,106,.3); }
+.hcb-inner { display: grid; gap: 22px; align-items: center; }
+@media (min-width: 820px) { .hcb-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 40px; } }
+.hcb-pill { display: inline-flex; padding: 5px 11px; border-radius: 999px; font-size: .74rem; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; color: #111; background: #e8c46a; }
+.hcb-title { margin-top: 12px; font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 800; line-height: 1.1; }
+.hcb-text { margin-top: 8px; max-width: 36rem; line-height: 1.65; color: #b4b4b4; }
+.hcb-btn { justify-self: start; box-shadow: 0 10px 30px rgba(0,128,128,.4); }

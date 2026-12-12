@@ -489,7 +489,7 @@
   <link rel="stylesheet" href="theme-dark.css?v=11">
   <link rel="stylesheet" href="signup.css?v=1">
   <link rel="stylesheet" href="intro.css?v=17">
-  <link rel="stylesheet" href="new-year.css?v=3">
+  <link rel="stylesheet" href="new-year.css?v=4">
   <!-- Intro: plays on the first home page visit of a session (see intro.js). Decided before the page shows. -->
   <script>
     (function () {
@@ -766,6 +766,19 @@
     </div>
 
   </section>
+
+  <!-- FREE HOLIDAY CHALLENGE: links to holiday.html; removed by the script below from 6 January -->
+  <section id="holiday-band" class="hcb-band">
+    <div class="max-w-5xl mx-auto px-5 hcb-inner">
+      <div>
+        <span class="hcb-pill">Free · for the holidays</span>
+        <h2 class="hcb-title">Holiday Calisthenics Challenge</h2>
+        <p class="hcb-text">Don't lose your progress over the holidays. Test yourself, follow 2 weeks of my workouts at your level, then retest.</p>
+      </div>
+      <a href="holiday.html" class="btn-primary px-7 py-4 rounded-xl font-semibold text-center hcb-btn" data-goatcounter-click="home-holiday">Get the free plan</a>
+    </div>
+  </section>
+  <script>if (Date.now() >= Date.parse('2027-01-06T00:00:00+01:00') && !/[?&]holiday=on/.test(location.search)) document.getElementById('holiday-band').remove();</script>
 
   <!-- NEW YEAR OFFER: shown until the end date in coaching-status.js (CAMPAIGN_END), then removed by that script -->
   <section id="new-year" class="ny-band" data-campaign>
@@ -1446,7 +1459,7 @@
     });
   </script>
 
-<script src="signup.js?v=2"></script>
+<script src="signup.js?v=3"></script>
 <script src="coaching-status.js?v=5"></script>
 <script src="site-motion.js?v=3"></script>
 <script src="intro.js?v=14"></script>

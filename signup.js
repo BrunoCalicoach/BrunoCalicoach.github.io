@@ -1,6 +1,7 @@
 // Newsletter / waitlist sign-up. Any <form data-signup> on a page sends its details to Bruno's
 // Brevo form "Website sign-up" (double opt-in: Brevo emails a confirmation link first).
 // Lists in Brevo: 3 = 1-on-1 coaching waitlist, 4 = Challenge launch, 5 = News and updates.
+// When Brevo accepts a sign-up, the form fires "signup:done" (holiday.js uses it to open the free plan).
 // A link like index.html?topic=challenge#updates ticks a topic in advance (coaching, challenge, news).
 (function () {
   const BREVO_FORM = 'https://8d60ce78.sibforms.com/serve/MUIFACr6i8u_vfUGm50C5aG85mnlijZRo15LnPv-s3K6-nTCkI12qW9IkdSxpt8DyEZaFJrawgXiLOUnOaxzX9Ag8cLcs99Ww-gLue9kqvmfu6izcZz6YnR3lRsdVWMZveVSi9smnfnMreIwTb9tbxk2lfMVOPN9yO0H9WdbbQCWDDF_dFjTrDzS5zLJsqz-1ecT6X0frt4Ybx21xQ==';
@@ -91,6 +92,7 @@
             <p>${TEXT.doneText}</p>
           </div>`;
         form.setAttribute('role', 'status');
+        form.dispatchEvent(new CustomEvent('signup:done'));
       } catch (error) {
         show(email.classList.contains('invalid') ? TEXT.email : TEXT.failed);
         button.disabled = false;

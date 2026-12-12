@@ -1,0 +1,121 @@
+/* Free Holiday Calisthenics Challenge (holiday.html). Dark page, teal brand, a little gold for the holidays. */
+body { font-family: 'Inter', sans-serif; background: #0b0b0b; color: #eaeaea; }
+.btn-secondary { border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05); transition: .25s ease; }
+.btn-secondary:hover { background: rgba(255,255,255,0.12); }
+.btn-primary { background: #008080; color: #fff; transition: .25s ease; display: inline-block; }
+.btn-primary:hover { background: #009999; }
+
+/* ---------- Hero ---------- */
+.hc-hero { position: relative; overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 85% 10%, rgba(0,128,128,.4), transparent 70%),
+    radial-gradient(45% 60% at 5% 100%, rgba(232,196,106,.13), transparent 70%),
+    #0b0b0b; }
+/* soft falling snow */
+.hc-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image:
+    radial-gradient(2px 2px at 8% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 22% 64%, #cfeeee, transparent),
+    radial-gradient(2px 2px at 38% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 54% 48%, #e8c46a, transparent),
+    radial-gradient(2px 2px at 68% 78%, #fff, transparent), radial-gradient(1.5px 1.5px at 82% 34%, #cfeeee, transparent),
+    radial-gradient(2px 2px at 94% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 30% 90%, #e8c46a, transparent);
+  animation: hc-snow 7s ease-in-out infinite alternate; }
+@keyframes hc-snow { from { transform: translateY(-8px); opacity: .35; } to { transform: translateY(8px); opacity: .7; } }
+@media (prefers-reduced-motion: reduce) { .hc-hero::before { animation: none; } }
+.hc-hero-inner { position: relative; }
+.hc-pill { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800;
+  letter-spacing: .06em; text-transform: uppercase; color: #111; background: #e8c46a; }
+.hc-title { margin-top: 18px; font-size: clamp(2.3rem, 6.5vw, 4rem); font-weight: 800; line-height: 1.03; letter-spacing: -.02em; color: #fff; }
+.hc-title span { color: #4db8b8; }
+.hc-lead { margin-top: 18px; max-width: 36rem; font-size: 1.15rem; line-height: 1.65; color: #c4c4c4; }
+.hc-facts { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+.hc-fact { padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); font-size: .92rem; font-weight: 600; color: #e6e6e6; }
+.hc-cta { margin-top: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+.hc-cta .btn-primary { box-shadow: 0 10px 30px rgba(0,128,128,.45); }
+.hc-small { font-size: .88rem; color: #8c8c8c; }
+
+/* ---------- Sections ---------- */
+.hc-section { padding: 64px 0; }
+.hc-section.alt { background: #121212; border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.06); }
+.hc-h2 { font-size: clamp(1.7rem, 4vw, 2.3rem); font-weight: 800; color: #fff; line-height: 1.15; }
+.hc-sub { margin-top: 10px; color: #a8a8a8; line-height: 1.65; max-width: 40rem; }
+.hc-steps { margin-top: 30px; display: grid; gap: 14px; }
+@media (min-width: 760px) { .hc-steps { grid-template-columns: repeat(3, 1fr); } }
+.hc-step { padding: 22px; border-radius: 18px; background: #161616; border: 1px solid rgba(255,255,255,.09); }
+.hc-step-no { width: 34px; height: 34px; border-radius: 50%; background: #008080; color: #fff; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+.hc-step h3 { margin-top: 14px; font-size: 1.1rem; font-weight: 800; color: #fff; }
+.hc-step p { margin-top: 6px; color: #a8a8a8; line-height: 1.6; font-size: .95rem; }
+.hc-levels { margin-top: 30px; display: grid; gap: 14px; }
+@media (min-width: 760px) { .hc-levels { grid-template-columns: repeat(3, 1fr); } }
+.hc-level { padding: 22px; border-radius: 18px; background: #161616; border: 1px solid rgba(255,255,255,.09); }
+.hc-level-tag { font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #4db8b8; }
+.hc-level h3 { margin-top: 6px; font-size: 1.25rem; font-weight: 800; color: #fff; }
+.hc-level p { margin-top: 6px; color: #a8a8a8; line-height: 1.6; font-size: .95rem; }
+.hc-gear { margin-top: 18px; color: #a8a8a8; font-size: .95rem; line-height: 1.6; }
+.hc-gear b { color: #e6e6e6; }
+
+/* ---------- Sign-up ---------- */
+.hc-signup { display: grid; gap: 28px; align-items: center; }
+@media (min-width: 900px) { .hc-signup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; } }
+.hc-signup .signup-form { background: #161616; border: 1px solid rgba(0,128,128,.45); }
+.hc-signup .signup-topics { display: none; }
+.hc-list { margin-top: 18px; display: grid; gap: 10px; color: #c4c4c4; }
+.hc-list li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.5; }
+.hc-list li::before { content: '✓'; color: #4db8b8; font-weight: 800; }
+.hc-unlocked { display: grid; gap: 12px; text-align: center; padding: 10px 4px; }
+.hc-unlocked h3 { font-size: 1.35rem; font-weight: 800; color: #fff; }
+.hc-unlocked p { color: #a8a8a8; line-height: 1.6; }
+
+/* ---------- The plan ---------- */
+.hc-plan[hidden] { display: none; }
+.hc-card { padding: 22px; border-radius: 18px; background: #161616; border: 1px solid rgba(255,255,255,.09); }
+.hc-card + .hc-card { margin-top: 16px; }
+.hc-card h3 { font-size: 1.2rem; font-weight: 800; color: #fff; }
+.hc-card p { color: #a8a8a8; line-height: 1.6; }
+.hc-progress { margin-top: 22px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.hc-progress span { display: block; height: 100%; background: linear-gradient(90deg, #008080, #4db8b8); border-radius: 99px; transition: width .4s ease; }
+.hc-progress-text { margin-top: 8px; font-size: .9rem; color: #8c8c8c; }
+.hc-tests { margin-top: 16px; display: grid; gap: 12px; }
+@media (min-width: 600px) { .hc-tests { grid-template-columns: repeat(3, 1fr); } }
+.hc-test label { display: block; font-size: .85rem; font-weight: 700; color: #c4c4c4; }
+.hc-test small { display: block; font-size: .78rem; color: #7c7c7c; margin-top: 2px; }
+.hc-test input { margin-top: 8px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #0e0e0e; border: 1px solid rgba(255,255,255,.16); color: #fff; font-size: 1.2rem; font-weight: 700; }
+.hc-test input:focus { outline: none; border-color: #4db8b8; }
+.hc-test input.invalid { border-color: #e07070; }
+.hc-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.hc-btn { padding: 12px 20px; border-radius: 12px; font-weight: 700; cursor: pointer; border: 0; }
+.hc-btn.ghost { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #e6e6e6; }
+.hc-btn.ghost:hover { background: rgba(255,255,255,.12); }
+.hc-tabs { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.hc-tab { padding: 8px 14px; border-radius: 99px; font-size: .9rem; font-weight: 700; cursor: pointer; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); color: #c4c4c4; }
+.hc-tab.active { background: #008080; border-color: #008080; color: #fff; }
+.hc-week-title { margin-top: 26px; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8c8c8c; }
+.hc-workout { margin-top: 12px; border-radius: 16px; background: #121212; border: 1px solid rgba(255,255,255,.09); overflow: hidden; }
+.hc-workout.done { border-color: rgba(77,184,184,.5); }
+.hc-workout summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+.hc-workout summary::-webkit-details-marker { display: none; }
+.hc-workout-no { width: 34px; height: 34px; border-radius: 10px; background: rgba(0,128,128,.2); color: #4db8b8; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.hc-workout.done .hc-workout-no { background: #008080; color: #fff; }
+.hc-workout-name { flex: 1; font-weight: 800; color: #fff; }
+.hc-workout-name small { display: block; font-weight: 500; font-size: .85rem; color: #8c8c8c; margin-top: 2px; }
+.hc-chev { color: #8c8c8c; transition: transform .2s ease; }
+.hc-workout[open] .hc-chev { transform: rotate(180deg); }
+.hc-workout-body { padding: 0 18px 18px; }
+.hc-ex { padding: 12px 0; border-top: 1px solid rgba(255,255,255,.07); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; }
+.hc-ex-name { font-weight: 700; color: #f2f2f2; }
+.hc-ex-dose { font-weight: 800; color: #4db8b8; text-align: right; white-space: nowrap; }
+.hc-ex-meta { grid-column: 1 / -1; font-size: .85rem; color: #8c8c8c; line-height: 1.5; }
+.hc-done-btn { margin-top: 14px; width: 100%; }
+.hc-results { margin-top: 16px; display: grid; gap: 10px; }
+@media (min-width: 600px) { .hc-results { grid-template-columns: repeat(3, 1fr); } }
+.hc-result { padding: 16px; border-radius: 14px; background: #0e0e0e; border: 1px solid rgba(255,255,255,.1); text-align: center; }
+.hc-result b { display: block; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: #8c8c8c; }
+.hc-result .from-to { margin-top: 6px; font-size: 1.5rem; font-weight: 800; color: #fff; }
+.hc-result .gain { margin-top: 2px; font-weight: 800; color: #86e0b5; }
+.hc-result .gain.none { color: #8c8c8c; }
+.hc-offer { margin-top: 22px; padding: 24px; border-radius: 18px; background: linear-gradient(135deg, rgba(0,128,128,.28), rgba(0,128,128,.06)); border: 1px solid rgba(77,184,184,.45); }
+.hc-offer h3 { font-size: 1.4rem; font-weight: 800; color: #fff; }
+.hc-offer p { margin-top: 8px; color: #c4c4c4; line-height: 1.65; }
+.hc-offer .hc-ny { margin-top: 12px; color: #e8c46a; font-weight: 700; }
+.hc-soft { margin-top: 26px; padding: 18px 20px; border-radius: 16px; border: 1px dashed rgba(255,255,255,.18); color: #a8a8a8; line-height: 1.6; }
+.hc-soft a { color: #4db8b8; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.hc-draft { margin-top: 12px; padding: 8px 12px; border-radius: 10px; background: #e8c46a; color: #111; font-weight: 700; font-size: .85rem; }

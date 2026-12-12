@@ -8,7 +8,7 @@ use warnings;
 use utf8;
 use open qw(:std :encoding(UTF-8));
 
-my @PAGES = qw(index.html about.html regular.html pro.html apply.html app.html privacy.html);
+my @PAGES = qw(index.html about.html regular.html pro.html apply.html app.html privacy.html holiday.html);
 my %IS_PAGE = map { $_ => 1 } @PAGES;
 my $SITE = 'https://brunozgela.com/';
 
@@ -30,6 +30,9 @@ my %ATTR = (
   'Your name' => 'Tvoje ime',
   'Back to home page' => 'Natrag na početnu stranicu',
   'Subscription length' => 'Trajanje pretplate',
+  'A free 2-week calisthenics plan for the holidays: test yourself, train 3 times a week at your level, and retest to see your progress.'
+    => 'Besplatni 2-tjedni calisthenics plan za blagdane: testiraj se, treniraj 3 puta tjedno na svojoj razini i ponovi test da vidiš napredak.',
+  'Free Holiday Calisthenics Challenge | Bruno Zgela Coaching' => 'Besplatni blagdanski calisthenics izazov | Bruno Zgela Coaching',
 
   # Page descriptions and share-preview titles (<meta content="...">)
   '1-on-1 online calisthenics coaching with Bruno Zgela: a personal training plan, weekly feedback and nutrition guidance, wherever you train.'

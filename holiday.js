@@ -142,6 +142,8 @@
   const MAXKEY = { 'Pull-ups': 'pull', 'Australian pull-ups': 'aus', 'Australian chin-ups': 'aus', 'Muscle-ups': 'mu', 'Dips': 'dip', 'Push-ups': 'push' };
   const ABS = [{ n: 'Toes to bar', k: 'abs', rest: '60 s' }, { n: 'Leg raises', k: 'abs', rest: '60 s' }, { n: 'Oblique knee raises', k: 'abs', rest: '60 s' }, { n: 'Knee raises', k: 'abs' }];
   const CIRCUIT = ['Pull-ups', 'Push-ups', 'Chin-ups', 'Dips', 'Squats'];
+  const CIRCUIT2 = ['Pull-ups', 'Dips', 'Australian chin-ups', 'Push-ups', 'Squats'];   // Level 2
+  const CPCT2 = { 'Pull-ups': 40, 'Dips': 40, 'Australian chin-ups': 50, 'Push-ups': 50 };
   const ABS3 = ABS.slice(1);   // Level 2: no toes to bar
   // Level 3 workouts with muscle-ups: shown only with at least 3 muscle-ups in the test, otherwise these replace them
   const NOMU1 = [
@@ -186,7 +188,7 @@
           { n: 'Dips', k: 'submax', sets: 3, rest: '3–4 min' },
           { n: 'Pull-ups', k: 'emom', mins: 10, pct: [30, 35] },
           ...ABS3] },
-        { circuit: { rounds: 4, rest: '45–60 s', roundRest: '90 s' }, ex: CIRCUIT }
+        { circuit: { rounds: 4, rest: '45–60 s', roundRest: '90 s', pct: 'L2' }, ex: CIRCUIT2 }
       ],
       [
         { ex: [
@@ -198,7 +200,7 @@
           { n: 'Push-ups', k: 'submax', sets: 4, rest: '3–4 min' },
           { n: 'Pull-ups', k: 'emom', mins: 10, pct: [35, 40] },
           ...ABS3] },
-        { circuit: { rounds: 4, rest: '45–60 s', roundRest: '90 s' }, ex: CIRCUIT }
+        { circuit: { rounds: 4, rest: '45–60 s', roundRest: '90 s', pct: 'L2' }, ex: CIRCUIT2 }
       ]
     ],
     advanced: [
@@ -318,10 +320,11 @@
   }
   const CPCT = { 'Pull-ups': 30, 'Chin-ups': 30, 'Push-ups': 40, 'Dips': 40 };
   // Reps for one round of the circuit
-  function circuitReps(n) {
+  function circuitReps(n, c) {
+    const P = c && c.pct === 'L2' ? CPCT2 : CPCT;
     if (n === 'Squats') return `30 ${W.reps}`;
     const max = maxOf(n === 'Chin-ups' ? 'Pull-ups' : n);
-    return max ? `${pc(max, CPCT[n])} ${W.reps}` : W.pctOf(CPCT[n], CPCT[n]);
+    return max ? `${pc(max, P[n])} ${W.reps}` : W.pctOf(P[n], P[n]);
   }
   function exHtml(v) {
     const meta = [v.rest ? `${T.rest}: ${v.rest}` : '', ...v.notes].filter(Boolean).map(esc).join(' · ');
@@ -333,7 +336,7 @@
       return `<div class="hc-circuit">
         <div class="hc-circuit-head"><span class="hc-circuit-badge" aria-hidden="true">↻</span>
           <div><b>${esc(W.circuitTitle(c.rounds))}</b><small>${esc(W.circuitSub)}</small></div></div>
-        <ol class="hc-circuit-list">${w.ex.map((n, i) => `<li><span class="hc-circuit-no">${i + 1}</span><span class="hc-circuit-name">${esc(nm(n))}</span><span class="hc-circuit-reps">${esc(circuitReps(n))}</span></li>`).join('')}</ol>
+        <ol class="hc-circuit-list">${w.ex.map((n, i) => `<li><span class="hc-circuit-no">${i + 1}</span><span class="hc-circuit-name">${esc(nm(n))}</span><span class="hc-circuit-reps">${esc(circuitReps(n, c))}</span></li>`).join('')}</ol>
         <div class="hc-circuit-foot">↻ ${esc(W.circuitFoot(c.rounds, c.rest, c.roundRest))}</div>
       </div>`;
     }

@@ -476,9 +476,10 @@
       const msg = card.querySelector('[data-msg]');
       if (!r) { msg.textContent = T.fill; return; }
       if (act === 'save-test') {
-        const first = !S.test;
+        // New level whenever the test result points to a different level (a level picked by hand stays if it doesn't)
+        const old = S.test;
         S.test = r; S.editTest = false;
-        if (first || !S.level) S.level = levelFor(r.pull);
+        if (!old || !S.level || levelFor(r.pull) !== levelFor(old.pull)) S.level = levelFor(r.pull);
         track('holiday-test');
       } else { S.retest = r; S.editRetest = false; track('holiday-retest'); }
       save(); render();

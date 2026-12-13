@@ -122,7 +122,7 @@
     intermediate: HR ? 'Razina 2' : 'Level 2',
     advanced: HR ? 'Razina 3' : 'Level 3'
   };
-  const levelFor = (pull) => (pull <= 10 ? 'beginner' : pull <= 20 ? 'intermediate' : 'advanced');
+  const levelFor = (pull) => (pull <= 6 ? 'beginner' : pull <= 15 ? 'intermediate' : 'advanced');
 
   /* ---------- The workouts: Bruno's plans (sent 2026-12-12) ----------
      Percentages are of the athlete's max in that exercise. Pull-ups, dips and push-ups come from the test,
@@ -429,8 +429,8 @@
     return ok ? out : null;
   }
   const resultsLine = (r) => `${T.pull} ${r.pull}${r.aus != null ? ` · ${T.aus} ${r.aus}` : ''} · ${T.dip} ${r.dip} · ${T.push} ${r.push}${r.mu != null ? ` · ${T.mu} ${r.mu}` : ''}`;
-  // Muscle-up field: only for Level 3 (21+ pull-ups, Advanced picked, or already filled in)
-  const muShown = (values) => (values && values.mu != null) || S.level === 'advanced' || (S.test && S.test.pull >= 21);
+  // Muscle-up field: only for Level 3 (16+ pull-ups, Advanced picked, or already filled in)
+  const muShown = (values) => (values && values.mu != null) || S.level === 'advanced' || (S.test && S.test.pull >= 16);
   // A workout with muscle-ups becomes its replacement when the test has fewer than its minimum
   const pick = (w) => (w.mu && !(S.test && S.test.mu >= w.mu) ? { ex: w.noMu } : w);
 
@@ -527,7 +527,7 @@
   root.addEventListener('input', (e) => {
     if (e.target.dataset.key !== 'pull') return;
     const f = e.target.closest('[data-card]').querySelector('[data-mu-field]');
-    if (f) f.hidden = !(parseInt(e.target.value, 10) >= 21 || S.level === 'advanced' || f.querySelector('input').value !== '');
+    if (f) f.hidden = !(parseInt(e.target.value, 10) >= 16 || S.level === 'advanced' || f.querySelector('input').value !== '');
   });
 
   /* ---------- Taps ---------- */

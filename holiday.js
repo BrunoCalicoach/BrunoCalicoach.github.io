@@ -135,7 +135,7 @@
     'Neutral-grip pull-ups': 'Zgibovi neutralnim hvatom', 'Chin-ups': 'Zgibovi pothvatom', 'Push-ups': 'Sklekovi',
     'Australian pull-ups': 'Australski zgibovi', 'Australian chin-ups': 'Australski zgibovi pothvatom',
     'Dips': 'Propadanja', 'Band-assisted dips': 'Propadanja s elastičnom trakom', 'Weighted dips': 'Propadanja s opterećenjem',
-    'Muscle-ups': 'Muscle-upovi', 'Weighted muscle-ups': 'Muscle-upovi s opterećenjem', 'Squats': 'Čučnjevi',
+    'Muscle-ups': 'Muscle-upovi', 'Band-assisted muscle-ups': 'Muscle-upovi s elastičnom trakom', 'Weighted muscle-ups': 'Muscle-upovi s opterećenjem', 'Squats': 'Čučnjevi',
     'Pistol squats': 'Pistol čučnjevi', 'Supported pistol squats': 'Pistol čučnjevi uz oslonac', 'Wall sit': 'Čučanj uza zid', 'Alternating split squats': 'Naizmjenični split čučnjevi', 'Jump squats': 'Čučnjevi sa skokom',
     'Toes to bar': 'Toes to bar', 'Leg raises': 'Podizanje nogu', 'Oblique knee raises': 'Kosi podizaji koljena', 'Knee raises': 'Podizanje koljena'
   };
@@ -145,17 +145,13 @@
   const CIRCUIT2 = ['Pull-ups', 'Dips', 'Australian chin-ups', 'Push-ups', 'Squats'];   // Level 2
   const CPCT2 = { 'Pull-ups': 50, 'Dips': 50, 'Australian chin-ups': 50, 'Push-ups': 50 };
   const ABS3 = ABS.slice(1);   // Level 2: no toes to bar
-  // Level 3 workouts with muscle-ups: shown only with at least 3 muscle-ups in the test, otherwise these replace them
-  const NOMU1 = [
-    { n: 'Dips', k: 'submax', sets: 3, rest: '3–4 min' },
-    { n: 'Pull-ups', k: 'emom', mins: 10, reps: '6–8', weightOk: true },
-    { n: 'Push-ups', k: 'emom', mins: 10, pct: [35, 35] },
-    ...ABS];
-  const NOMU2 = [
-    { n: 'Weighted dips', k: 'rm', sets: 3, reps: '1–3', rest: '3 min' },
-    { n: 'Push-ups', k: 'submax', sets: 4, rest: '3–4 min' },
-    { n: 'Dips', k: 'climb', every: '45 s' },
-    ...ABS];
+  // Level 3 workouts 2 and 5 start differently by the muscle-up test: 3 or more, 1–2, or 0 (or empty)
+  const MU_FIRST = {
+    many: { n: 'Muscle-ups', k: 'submax', sets: 3, rest: '3–4 min' },
+    few: { n: 'Muscle-ups', k: 'maxout', sets: 3, rest: '3–4 min' },
+    none: { n: 'Band-assisted muscle-ups', k: 'attempts', reps: '1–3' }
+  };
+  const byMu = (rest) => ({ many: [MU_FIRST.many, ...rest], few: [MU_FIRST.few, ...rest], none: [MU_FIRST.none, ...rest] });
 
   const beginnerWeek = [
     { ex: [
@@ -209,16 +205,16 @@
     advanced: [
       [
         { ex: [
-          { n: 'Pull-ups', k: 'submax', sets: 3, rest: '4–5 min' },
           { n: 'Weighted dips', k: 'rm', sets: 3, reps: '3–5', rest: '3 min' },
+          { n: 'Pull-ups', k: 'submax', sets: 3, rest: '4–5 min' },
           { n: ['Push-ups', 'Australian pull-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
           { n: 'Pistol squats', k: 'reps', sets: 4, reps: '8–12 / leg', rest: '90 s', vest: true }] },
-        { mu: 3, noMu: NOMU1, ex: [
-          { n: 'Muscle-ups', k: 'submax', sets: 3, rest: '3–4 min' },
-          { n: ['Pull-ups', 'Dips'], k: 'superset', sets: 6, pct: [50, 50], rest: '3–4 min' },
+        { byMu: byMu([
+          { n: 'Weighted pull-ups', k: 'rm', sets: 3, reps: '3–5', rest: '3 min' },
+          { n: 'Dips', k: 'submax', sets: 3, rest: '3–4 min' },
           { n: 'Push-ups', k: 'emom', mins: 10, pct: [35, 35] },
-          ...ABS] },
-        { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s' }, ex: CIRCUIT }
+          ...ABS]) },
+        { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s', pct: { 'Pull-ups': 35, 'Push-ups': 45, 'Chin-ups': 30, 'Dips': 40 } }, ex: CIRCUIT }
       ],
       [
         { ex: [
@@ -227,11 +223,11 @@
           { n: 'Pull-ups', k: 'climb', every: '60 s' },
           { n: ['Australian pull-ups', 'Push-ups'], k: 'superset', sets: 6, pct: [60, 50], rest: '3 min' },
           { n: ['Alternating split squats', 'Squats'], k: 'superset', sets: 4, reps: ['10 / leg', '20'], addWeight: true }] },
-        { mu: 3, noMu: NOMU2, ex: [
-          { n: 'Muscle-ups', k: 'emom', mins: 6, reps: '3–5', muBand: true },
+        { byMu: byMu([
+          { n: 'Weighted dips', k: 'rm', sets: 3, reps: '1–3', rest: '3 min' },
           { n: 'Push-ups', k: 'submax', sets: 4, rest: '3–4 min' },
           { n: 'Dips', k: 'climb', every: '45 s' },
-          ...ABS] },
+          ...ABS]) },
         { circuit: { rounds: 4, rest: '30–45 s', roundRest: '90 s' }, ex: CIRCUIT }
       ]
     ]
@@ -248,6 +244,7 @@
     bandIfNeeded: 'Koristi elastičnu traku ako ti treba', hold: 'Zadrži položaj',
     climb: 'Ljestve 1 → max', climbNote: (s) => `1 ponavljanje, pa 2, 3… svaki krug jedno više. Novi krug kreće svakih ${s}; staneš kad ga ne možeš završiti`,
     muBand: 'Dodaj laganu elastičnu traku ako ti treba da ostaneš u rasponu od 3–5 ponavljanja',
+    attempts: 'Pokušaji', attemptsNote: (r) => `Koristi traku s kojom možeš napraviti ${r} muscle-upa`,
     weightOk: 'Vlastitom težinom ili s teretom koji ti dopušta 6–8 ponavljanja svake minute',
     superset: 'Superset: druga vježba odmah nakon prve', interval: 'Rad 20 s, odmor 20 s, 10 krugova; pronađi svoj tempo',
     abs: 'Max u 30 s', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano', addWeight: 'Možeš dodati teret da bude izazovnije',
@@ -264,6 +261,7 @@
     bandIfNeeded: 'Use a resistance band if needed', hold: 'Hold the position',
     climb: 'Ladder 1 → max', climbNote: (s) => `1 rep, then 2, 3… one more each round. Start a new round every ${s}; stop when you can't finish one`,
     muBand: 'Add a light resistance band if you need it to stay in the 3–5 rep range',
+    attempts: 'Attempts', attemptsNote: (r) => `Use a band that lets you do ${r} muscle-ups`,
     weightOk: 'Bodyweight, or with added weight that still lets you do 6–8 reps every minute',
     superset: 'Superset: the second exercise right after the first', interval: '20 s work, 20 s rest, 10 rounds; find your tempo',
     abs: 'Max in 30 s', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy", addWeight: 'You can add weight to make it more challenging',
@@ -321,6 +319,7 @@
       }
     }
     else if (e.k === 'reps') { dose = `${e.sets} × ${leg(e.reps)}`; if (e.hold) notes.push(W.hold); if (e.vest) notes.push(W.vest); }
+    else if (e.k === 'attempts') { dose = `${W.attempts} · ${e.reps} ${W.reps}`; notes.push(W.attemptsNote(e.reps)); }
     else if (e.k === 'rm') { dose = `${e.sets} × ${e.reps}`; notes.push(W.rm(e.reps)); }
     else if (e.k === 'interval') { dose = '10 × 20 s'; notes.push(W.interval); }
     else if (e.k === 'abs') { dose = W.abs; }
@@ -329,7 +328,7 @@
   const CPCT = { 'Pull-ups': 30, 'Chin-ups': 30, 'Push-ups': 40, 'Dips': 40 };
   // Reps for one round of the circuit
   function circuitReps(n, c) {
-    const P = c && c.pct === 'L2' ? CPCT2 : CPCT;
+    const P = c && c.pct === 'L2' ? CPCT2 : c && c.pct ? c.pct : CPCT;
     if (n === 'Squats') return `30 ${W.reps}`;
     const max = maxOf(n === 'Chin-ups' ? 'Pull-ups' : n);
     return max ? `${pc(max, P[n])} ${W.reps}` : W.pctOf(P[n], P[n]);
@@ -432,7 +431,7 @@
   // Muscle-up field: only for Level 3 (16+ pull-ups, Advanced picked, or already filled in)
   const muShown = (values) => (values && values.mu != null) || S.level === 'advanced' || (S.test && S.test.pull >= 16);
   // A workout with muscle-ups becomes its replacement when the test has fewer than its minimum
-  const pick = (w) => (w.mu && !(S.test && S.test.mu >= w.mu) ? { ex: w.noMu } : w);
+  const pick = (w) => { if (!w.byMu) return w; const m = (S.test && S.test.mu) || 0; return { ex: w.byMu[m >= 3 ? 'many' : m > 0 ? 'few' : 'none'] }; };
 
   function render() {
     const name = S.name ? esc(S.name) : '';

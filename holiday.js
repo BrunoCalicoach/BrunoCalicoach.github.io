@@ -149,7 +149,7 @@
   const MU_FIRST = {
     many: { n: 'Muscle-ups', k: 'submax', sets: 3, rest: '3–4 min' },
     few: { n: 'Muscle-ups', k: 'maxout', sets: 3, rest: '3–4 min' },
-    none: { n: 'Band-assisted muscle-ups', k: 'attempts', reps: '1–3' }
+    none: { n: 'Band-assisted muscle-ups', k: 'attempts', sets: 3, reps: '1–3', rest: '3–4 min' }
   };
   const byMu = (rest) => ({ many: [MU_FIRST.many, ...rest], few: [MU_FIRST.few, ...rest], none: [MU_FIRST.none, ...rest] });
 
@@ -319,7 +319,7 @@
       }
     }
     else if (e.k === 'reps') { dose = `${e.sets} × ${leg(e.reps)}`; if (e.hold) notes.push(W.hold); if (e.vest) notes.push(W.vest); }
-    else if (e.k === 'attempts') { dose = `${W.attempts} · ${e.reps} ${W.reps}`; notes.push(W.attemptsNote(e.reps)); }
+    else if (e.k === 'attempts') { dose = `${e.sets} × ${e.reps}`; notes.push(W.attemptsNote(e.reps)); }
     else if (e.k === 'rm') { dose = `${e.sets} × ${e.reps}`; notes.push(W.rm(e.reps)); }
     else if (e.k === 'interval') { dose = '10 × 20 s'; notes.push(W.interval); }
     else if (e.k === 'abs') { dose = W.abs; }

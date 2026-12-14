@@ -145,14 +145,17 @@
     'Dips': 'Propadanja', 'Band-assisted dips': 'Propadanja s elastičnom trakom', 'Weighted dips': 'Propadanja s opterećenjem',
     'Muscle-ups': 'Muscle-upovi', 'Band-assisted muscle-ups': 'Muscle-upovi s elastičnom trakom', 'Weighted muscle-ups': 'Muscle-upovi s opterećenjem', 'Squats': 'Čučnjevi',
     'Pistol squats': 'Pistol čučnjevi', 'Supported pistol squats': 'Pistol čučnjevi uz oslonac', 'Wall sit': 'Čučanj uza zid', 'Alternating split squats': 'Naizmjenični split čučnjevi', 'Jump squats': 'Čučnjevi sa skokom',
-    'Toes to bar': 'Toes to bar', 'Leg raises': 'Podizanje nogu', 'Oblique knee raises': 'Kosi podizaji koljena', 'Knee raises': 'Podizanje koljena'
+    'Toes to bar': 'Toes to bar', 'L-sit to toes to bar': 'L-sit do toes to bar', 'L-sit hold': 'L-sit izdržaj', 'Tucked L-sit hold': 'Zgrčeni L-sit izdržaj', 'Leg raises': 'Podizanje nogu', 'Oblique knee raises': 'Kosi podizaji koljena', 'Knee raises': 'Podizanje koljena'
   };
   const MAXKEY = { 'Pull-ups': 'pull', 'Australian pull-ups': 'aus', 'Australian chin-ups': 'aus', 'Muscle-ups': 'mu', 'Dips': 'dip', 'Push-ups': 'push' };
-  const ABS = [{ n: 'Toes to bar', k: 'abs', rest: '60 s' }, { n: 'Leg raises', k: 'abs', rest: '60 s' }, { n: 'Oblique knee raises', k: 'abs', rest: '60 s' }, { n: 'Knee raises', k: 'abs' }];
+  // Abs (Bruno's list of 14 Dec): sets × work time, rest after each set, then a max hold. Shown under their own "Abs" divider.
+  const ab = (n, sets, work, rest) => ({ n, k: 'abs', sets, work, rest });
+  const ABS1 = [ab('Oblique knee raises', 3, 20, 40), ab('Knee raises', 2, 20, 40), { n: 'Tucked L-sit hold', k: 'hold' }];   // Level 1
+  const ABS3 = [ab('Leg raises', 2, 20, 40), ab('Oblique knee raises', 2, 30, 30), ab('Knee raises', 2, 30, 30), { n: 'L-sit hold', k: 'hold' }];   // Level 2
+  const ABS = [ab('Toes to bar', 1, 20, 40), ab('L-sit to toes to bar', 1, 20, 40), ab('Leg raises', 1, 30, 30), ab('Oblique knee raises', 1, 30, 30), ab('Knee raises', 1, 30, 30), { n: 'L-sit hold', k: 'hold' }];   // Level 3
   const CIRCUIT = ['Pull-ups', 'Push-ups', 'Chin-ups', 'Dips', 'Squats'];
   const CIRCUIT2 = ['Pull-ups', 'Dips', 'Australian chin-ups', 'Push-ups', 'Squats'];   // Level 2
   const CPCT2 = { 'Pull-ups': 50, 'Dips': 50, 'Australian chin-ups': 50, 'Push-ups': 50 };
-  const ABS3 = ABS.slice(1);   // Level 2: no toes to bar
   // Level 3 workouts 2 and 5 start differently by the muscle-up test: 3 or more, 1–2, or 0 (or empty)
   const MU_FIRST = {
     many: { n: 'Muscle-ups', k: 'submax', sets: 3, rest: '3–4 min' },
@@ -181,7 +184,7 @@
       { n: 'Dips', k: 'maxout', sets: 3, rest: '3 min' },
       { n: 'Band-assisted pull-ups', k: 'band', sets: 4, reps: '5–8', rest: '3 min' },
       { n: 'Australian chin-ups', k: 'submax', sets: 4, rest: '90–120 s' },
-      { n: 'Oblique knee raises', k: 'abs', rest: '60 s' }, { n: 'Knee raises', k: 'abs' }] },
+      ...ABS1] },
     { ex: [
       { n: 'Band-assisted pull-ups', k: 'emom', every: 2, mins: 20, reps: '3–5', bandIfNeeded: true },
       { n: 'Band-assisted dips', k: 'emom', every: 1.5, mins: 15, reps: '4–6', bandIfNeeded: true },
@@ -263,7 +266,7 @@
     attempts: 'Pokušaji', attemptsNote: (r) => `Koristi traku s kojom možeš napraviti ${r} muscle-upa`,
     weightOk: 'Vlastitom težinom ili s teretom koji ti dopušta 6–8 ponavljanja svake minute',
     superset: 'Superset: druga vježba odmah nakon prve', interval: 'Rad 20 s, odmor 20 s, 10 krugova; pronađi svoj tempo',
-    abs: 'Max u 30 s', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano', addWeight: 'Možeš dodati teret da bude izazovnije',
+    abs: (w, r) => `${w} s rada, ${r} s odmora`, absDose: (n, w) => `${n} × ${w} s`, holdDose: 'Max izdržaj', holdNote: 'Drži što dulje možeš uz dobru formu', absTitle: 'Trbušnjaci', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano', addWeight: 'Možeš dodati teret da bude izazovnije',
     circuit: 'Kružni trening', circuitTitle: (r) => `Kružni trening · ${r} kruga`, circuitSub: 'Jedan krug = sve vježbe redom, jedna za drugom',
     circuitFoot: (r, a, b) => `Između vježbi odmori ${a}. Nakon zadnje vježbe odmori ${b} i kreni opet od prve. Ponovi ${r} kruga.`,
     missing: 'Serije i ponavljanja uskoro', pctTip: 'Brojke dolaze iz tvog testa. Kod vježbi koje nisu u testu, postotak se odnosi na najviše ponavljanja koje možeš u toj vježbi.'
@@ -280,7 +283,7 @@
     attempts: 'Attempts', attemptsNote: (r) => `Use a band that lets you do ${r} muscle-ups`,
     weightOk: 'Bodyweight, or with added weight that still lets you do 6–8 reps every minute',
     superset: 'Superset: the second exercise right after the first', interval: '20 s work, 20 s rest, 10 rounds; find your tempo',
-    abs: 'Max in 30 s', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy", addWeight: 'You can add weight to make it more challenging',
+    abs: (w, r) => `${w} s work, ${r} s rest`, absDose: (n, w) => `${n} × ${w} s`, holdDose: 'Max hold', holdNote: 'Hold as long as you can with good form', absTitle: 'Abs', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy", addWeight: 'You can add weight to make it more challenging',
     circuit: 'Circuit', circuitTitle: (r) => `Circuit · ${r} rounds`, circuitSub: 'One round = every exercise below, one after another',
     circuitFoot: (r, a, b) => `Rest ${a} between exercises. After the last one, rest ${b} and start again from the top. ${r} rounds in total.`,
     missing: 'Sets and reps coming soon', pctTip: "The numbers come from your test. For exercises that aren't in the test, the percentage means: of the most reps you can do in that exercise."
@@ -338,8 +341,9 @@
     else if (e.k === 'attempts') { dose = `${e.sets} × ${e.reps}`; notes.push(W.attemptsNote(e.reps)); }
     else if (e.k === 'rm') { dose = `${e.sets} × ${e.reps}`; notes.push(W.rm(e.reps)); }
     else if (e.k === 'interval') { dose = '10 × 20 s'; notes.push(W.interval); }
-    else if (e.k === 'abs') { dose = W.abs; }
-    return { name, dose, line, rest: e.rest || '', notes };
+    else if (e.k === 'abs') { dose = W.absDose(e.sets, e.work); notes.push(W.abs(e.work, e.rest)); }
+    else if (e.k === 'hold') { dose = W.holdDose; notes.push(W.holdNote); }
+    return { name, dose, line, rest: e.k === 'abs' ? '' : e.rest || '', notes };
   }
   const CPCT = { 'Pull-ups': 30, 'Chin-ups': 30, 'Push-ups': 40, 'Dips': 40 };
   // Reps for one round of the circuit
@@ -363,7 +367,9 @@
         <div class="hc-circuit-foot">↻ ${esc(W.circuitFoot(c.rounds, c.rest, c.roundRest))}</div>
       </div>`;
     }
-    return w.ex.map((e) => exHtml(view(e))).join('');
+    // A small "Abs" divider before the first ab exercise
+    const firstAb = w.ex.findIndex((e) => e.k === 'abs' || e.k === 'hold');
+    return w.ex.map((e, i) => (i === firstAb ? `<div class="hc-ex-group">${esc(W.absTitle)}</div>` : '') + exHtml(view(e))).join('');
   }
   function workoutTitle(w) {
     if (w.circuit) return W.circuit;

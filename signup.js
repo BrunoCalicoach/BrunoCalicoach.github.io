@@ -1,7 +1,8 @@
 // Newsletter / waitlist sign-up. Any <form data-signup> on a page sends its details to Bruno's
 // Brevo form "Website sign-up" (double opt-in: Brevo emails a confirmation link first).
 // Lists in Brevo: 3 = 1-on-1 coaching waitlist, 4 = Challenge launch, 5 = News and updates, 8 = Holiday challenge (holiday.html), 9 = Holiday challenge HR (hr/holiday.html).
-// When Brevo accepts a sign-up, the form fires "signup:done" (holiday.js uses it to open the free plan).
+// A form can use another Brevo form with data-signup-form="..." (holiday.js sets its own).
+// When Brevo accepts a sign-up, the form fires "signup:done" (holiday.js then asks the visitor to confirm).
 // A link like index.html?topic=challenge#updates ticks a topic in advance (coaching, challenge, news).
 (function () {
   const BREVO_FORM = 'https://8d60ce78.sibforms.com/serve/MUIFACr6i8u_vfUGm50C5aG85mnlijZRo15LnPv-s3K6-nTCkI12qW9IkdSxpt8DyEZaFJrawgXiLOUnOaxzX9Ag8cLcs99Ww-gLue9kqvmfu6izcZz6YnR3lRsdVWMZveVSi9smnfnMreIwTb9tbxk2lfMVOPN9yO0H9WdbbQCWDDF_dFjTrDzS5zLJsqz-1ecT6X0frt4Ybx21xQ==';
@@ -79,7 +80,7 @@
       data.append('html_type', 'simple');
 
       try {
-        const response = await fetch(BREVO_FORM + '?isAjax=1', { method: 'POST', body: data });
+        const response = await fetch((form.dataset.signupForm || BREVO_FORM) + '?isAjax=1', { method: 'POST', body: data });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.success) {
           if (result.errors && result.errors.EMAIL) email.classList.add('invalid');

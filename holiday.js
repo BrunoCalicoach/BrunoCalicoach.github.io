@@ -58,7 +58,9 @@
     soft: 'Želiš plan napravljen oko svojih brojki, uz moje povratne informacije svaki tjedan?',
     softLink: 'Pogledaj 1-na-1 coaching',
     unlockedTitle: 'Tvoj plan je spreman!',
-    unlockedText: 'Potvrdi prijavu klikom na poveznicu u e-mailu s adrese coaching@brunozgela.com, da ti mogu slati podsjetnike i poveznicu za ponovni test.',
+    unlockedText: 'Hvala što si potvrdio prijavu! Tvoj plan te čeka ispod.',
+    pendingTitle: 'Provjeri svoj inbox',
+    pendingText: 'Klikni na poveznicu u e-mailu s adrese coaching@brunozgela.com da potvrdiš prijavu. Plan ti se otvara čim potvrdiš. Ne vidiš e-mail? Pogledaj u Spam ili Promocije.',
     openPlan: 'Otvori moj plan',
     already: 'Već si prijavljen. Tvoj plan te čeka ispod.',
     getPlanOpen: 'Otvori moj plan',
@@ -105,7 +107,9 @@
     soft: 'Want a plan built around your numbers, with my feedback every week?',
     softLink: 'See 1-on-1 coaching',
     unlockedTitle: 'Your plan is ready!',
-    unlockedText: 'Please confirm with the link in the email from coaching@brunozgela.com, so I can send you reminders and the retest link.',
+    unlockedText: 'Thanks for confirming! Your plan is waiting below.',
+    pendingTitle: 'Check your inbox',
+    pendingText: 'Click the link in the email from coaching@brunozgela.com to confirm your sign-up. Your plan opens as soon as you confirm. Can\'t find the email? Look in Spam or Promotions.',
     openPlan: 'Open my plan',
     already: "You're already signed up. Your plan is waiting below.",
     getPlanOpen: 'Open my plan',
@@ -365,6 +369,9 @@
 
   /* ---------- Opening the plan ---------- */
   const params = new URLSearchParams(location.search);
+  // The plan opens only after the email is confirmed: Brevo's confirmation link sends people to this page
+  // with ?plan (and so do all the challenge emails). A sign-up on its own only shows "check your inbox".
+  const freshUnlock = params.has('plan') && !S.unlocked;
   if (params.has('plan')) { S.unlocked = true; save(); }
 
   function showUnlocked(target, fresh) {
@@ -384,15 +391,23 @@
   // Brevo lists: English sign-ups go to #8 "Holiday challenge", Croatian ones to #9 "Holiday challenge HR" (Croatian emails)
   const list = document.querySelector("[data-hc-list]");
   if (list) list.value = HR ? "9" : "8";
+  // Holiday sign-ups use their own Brevo forms, whose confirmation link redirects to the plan
+  // (brunozgela.com/holiday.html?plan, or the hr/ page). Until these are filled in, the general
+  // "Website sign-up" form is used and the plan opens from the button in Email 1.
+  const HOLIDAY_FORM = { en: '', hr: '' };
+  if (form && HOLIDAY_FORM[HR ? 'hr' : 'en']) form.dataset.signupForm = HOLIDAY_FORM[HR ? 'hr' : 'en'];
 
   if (form) {
     form.addEventListener('submit', () => { const n = form.querySelector('[name="FIRSTNAME"]'); if (n) S.name = n.value.trim(); });
     form.addEventListener('signup:done', () => {
-      S.unlocked = true; save(); track('holiday-signup');
-      showUnlocked(form, true); unlock();
-      setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 900);
+      track('holiday-signup');
+      form.innerHTML = `
+        <div class="hc-unlocked">
+          <h3>${esc(T.pendingTitle)}</h3>
+          <p>${esc(T.pendingText)}</p>
+        </div>`;
     });
-    if (S.unlocked) showUnlocked(form, false);
+    if (S.unlocked) showUnlocked(form, freshUnlock);
   }
 
   // Sign-ups close on 6 January (same day the home page band goes away). People who already signed up
@@ -568,4 +583,5 @@
   });
   // Coming back after signing up (or from an email link): open the plan straight away
   if (S.unlocked) unlock();
+  if (freshUnlock) { track('holiday-confirmed'); setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600); }
 })();

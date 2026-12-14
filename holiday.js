@@ -36,8 +36,7 @@
     yourResults: 'Tvoji rezultati',
     redo: 'Ponovi test',
     levelIs: (l) => `Tvoj plan: ${l}`,
-    levelPick: 'Promijeni razinu:',
-    noTest: 'Napravi test da vidiš koja razina ti odgovara, ili odmah odaberi razinu.',
+    noTest: 'Napravi test iznad i ovdje se otvara plan za tvoju razinu.',
     week: (n) => `Tjedan ${n}`,
     workout: (n) => `Trening ${n}`,
     markDone: 'Označi kao odrađeno',
@@ -85,8 +84,7 @@
     yourResults: 'Your results',
     redo: 'Redo the test',
     levelIs: (l) => `Your plan: ${l}`,
-    levelPick: 'Change level:',
-    noTest: 'Do the test to see which level fits you, or pick a level right away.',
+    noTest: 'Do the test above and the plan for your level opens here.',
     week: (n) => `Week ${n}`,
     workout: (n) => `Workout ${n}`,
     markDone: 'Mark as done',
@@ -127,6 +125,8 @@
     advanced: HR ? 'Razina 3' : 'Level 3'
   };
   const levelFor = (pull) => (pull <= 6 ? 'beginner' : pull <= 15 ? 'intermediate' : 'advanced');
+  // Only the level the test points to: a level picked by hand earlier is replaced
+  S.level = S.test ? levelFor(S.test.pull) : null;
 
   /* ---------- The workouts: Bruno's plans (sent 2026-12-12) ----------
      Percentages are of the athlete's max in that exercise. Pull-ups, dips and push-ups come from the test,
@@ -482,9 +482,8 @@
     html += `</div>`;
 
     // Level and workouts
-    html += `<div class="hc-card"><h3>${level ? esc(T.levelIs(LEVELS[level])) : esc(T.noTest)}</h3>
-      <p style="margin-top:10px;font-size:.9rem">${esc(T.levelPick)}</p>
-      <div class="hc-tabs">${Object.keys(LEVELS).map((k) => `<button type="button" class="hc-tab${k === level ? ' active' : ''}" data-level="${k}">${esc(LEVELS[k])}</button>`).join('')}</div>`;
+    // Only the plan for the level the test points to (no switching between levels)
+    html += `<div class="hc-card"><h3>${level ? esc(T.levelIs(LEVELS[level])) : esc(T.noTest)}</h3>`;
     if (level) {
       let n = 0;
       html += `<p class="hc-ex-meta" style="margin-top:14px">${esc(W.pctTip)}</p>`;
@@ -559,7 +558,6 @@
   root.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const card = b.closest('[data-card]');
-    if (b.dataset.level) { S.level = b.dataset.level; save(); render(); return; }
     if (b.dataset.done) {
       S.done[b.dataset.done] = !S.done[b.dataset.done]; save();
       if (S.done[b.dataset.done]) track('holiday-workout-' + (workoutsDone()));
@@ -571,10 +569,9 @@
       const msg = card.querySelector('[data-msg]');
       if (!r) { msg.textContent = T.fill; return; }
       if (act === 'save-test') {
-        // New level whenever the test result points to a different level (a level picked by hand stays if it doesn't)
-        const old = S.test;
+        // The test result always sets the level
         S.test = r; S.editTest = false;
-        if (!old || !S.level || levelFor(r.pull) !== levelFor(old.pull)) S.level = levelFor(r.pull);
+        S.level = levelFor(r.pull);
         track('holiday-test');
       } else { S.retest = r; S.editRetest = false; track('holiday-retest'); }
       save(); render();

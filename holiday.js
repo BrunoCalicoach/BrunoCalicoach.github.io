@@ -396,7 +396,7 @@
   // "Website sign-up" form is used and the plan opens from the button in Email 1.
   const HOLIDAY_FORM = {
     en: 'https://8d60ce78.sibforms.com/serve/MUIFAKm4ekI9nGej3UzfZyV8Viol3D8jKh36fTCzTRscwd93woMX8I4UF0FQMgZqIfntSxSbhl5cbdWXYX7HQ3TDfO60bbCRUB8t0pUU52ZWbDmSsIkGlRKEtVHuYUIZEMwyFvj7gwPcHEE81Pyw1yHovKe8P3rYofivrz5HnUYf2s07zji2wwNmrfWIz1GdPojaSC0jwZtKLq4yQg==',   // "Holiday challenge EN" -> list #8
-    hr: '',   // "Holiday challenge HR" -> list #9
+    hr: 'https://8d60ce78.sibforms.com/serve/MUIFANmQZoLt8Wstg4r7eXd9EOigE01C5V3H7Ae6sUJ7mUutSEQFMItUh5bjjLzzECYcxdOZQRtltYWV2QPCDWmSYEBmjSBMe8hFG2EhG6P0A8NegPkLleMH9M5c_0HBTJ5z0ZzF-QiVPLWz-KLyfXwT4HWMNzZiTbdKXRNO7X4mnTfUqiW-5uV0lIs2TH35la2OFrasznWskmRlTg==',   // "Holiday challenge HR" -> list #9
   };
   if (form && HOLIDAY_FORM[HR ? 'hr' : 'en']) form.dataset.signupForm = HOLIDAY_FORM[HR ? 'hr' : 'en'];
 

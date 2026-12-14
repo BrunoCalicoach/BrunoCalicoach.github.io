@@ -77,9 +77,10 @@ body { font-family: 'Inter', sans-serif; background: #0b0b0b; color: #eaeaea; }
 .hc-tests { margin-top: 16px; display: grid; gap: 12px; }
 @media (min-width: 600px) { .hc-tests { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 900px) { .hc-tests { grid-template-columns: repeat(4, 1fr); } }
-.hc-test label { display: block; font-size: .85rem; font-weight: 700; color: #c4c4c4; }
+.hc-test { display: flex; flex-direction: column; }   /* inputs sit at the bottom, so they line up even when one label has a note */
+.hc-test label { display: block; margin-bottom: 8px; font-size: .85rem; font-weight: 700; color: #c4c4c4; }
 .hc-test small { display: block; font-size: .78rem; color: #7c7c7c; margin-top: 2px; }
-.hc-test input { margin-top: 8px; width: 100%; padding: 12px 14px; border-radius: 12px; background: #0e0e0e; border: 1px solid rgba(255,255,255,.16); color: #fff; font-size: 1.2rem; font-weight: 700; }
+.hc-test input { margin-top: auto; width: 100%; padding: 12px 14px; border-radius: 12px; background: #0e0e0e; border: 1px solid rgba(255,255,255,.16); color: #fff; font-size: 1.2rem; font-weight: 700; }
 .hc-test input:focus { outline: none; border-color: #4db8b8; }
 .hc-test input.invalid { border-color: #e07070; }
 .hc-row { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

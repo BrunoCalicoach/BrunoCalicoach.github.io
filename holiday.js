@@ -26,12 +26,12 @@
     intro: 'Napravi test, odradi 6 treninga u 2 tjedna i ponovi test. Napredak se sprema u ovom pregledniku, pa se na ovu stranicu vraćaj s istog uređaja.',
     progress: (d, t) => `${d} od ${t} koraka gotovo`,
     testTitle: '1. korak: Test',
-    testHow: 'Zagrij se 10 minuta. Odradi svaku vježbu do otkaza, strogom tehnikom i punim opsegom pokreta, s 5 minuta odmora između vježbi.',
-    pull: 'Zgibovi', pullHint: 'Iz punog visa, brada iznad šipke',
-    aus: 'Australski zgibovi', ausHint: 'Prsa do šipke, tijelo ravno. Koristi istu šipku kroz cijeli plan.',
-    mu: 'Muscle-upovi', muHint: 'Za razinu 3. Upiši 0 ako ga još ne možeš napraviti.',
-    dip: 'Propadanja', dipHint: 'Na razboju, punim opsegom pokreta',
-    push: 'Sklekovi', pushHint: 'Prsa do poda, tijelo ravno',
+    testHow: 'Upiši svoj maksimalan broj ponavljanja za svaku vježbu, odrađenih pravilnom tehnikom.',
+    pull: 'Zgibovi', pullHint: '',
+    aus: 'Australski zgibovi', ausHint: 'Koristi istu visinu šipke kroz cijeli plan.',
+    mu: 'Muscle-upovi', muHint: '',
+    dip: 'Propadanja', dipHint: '',
+    push: 'Sklekovi', pushHint: '',
     saveTest: 'Spremi rezultate',
     yourResults: 'Tvoji rezultati',
     redo: 'Ponovi test',
@@ -73,12 +73,12 @@
     intro: 'Do the test, complete 6 workouts over 2 weeks, then retest. Your progress is saved in this browser, so come back to this page on the same device.',
     progress: (d, t) => `${d} of ${t} steps done`,
     testTitle: 'Step 1: The test',
-    testHow: 'Warm up for 10 minutes. Do each exercise to failure with strict form and full range of motion, resting 5 minutes between exercises.',
-    pull: 'Pull-ups', pullHint: 'From a dead hang, chin over the bar',
-    aus: 'Australian pull-ups', ausHint: 'Chest to the bar, body straight. Use the same bar for the whole plan.',
-    mu: 'Muscle-ups', muHint: "For Level 3. Enter 0 if you can't do one yet.",
-    dip: 'Dips', dipHint: 'On dip bars, full range of motion',
-    push: 'Push-ups', pushHint: 'Chest to the floor, body straight',
+    testHow: 'Enter your maximum number of reps for each exercise, performed with proper technique.',
+    pull: 'Pull-ups', pullHint: '',
+    aus: 'Australian pull-ups', ausHint: 'Use the same bar height for the whole plan.',
+    mu: 'Muscle-ups', muHint: '',
+    dip: 'Dips', dipHint: '',
+    push: 'Push-ups', pushHint: '',
     saveTest: 'Save my results',
     yourResults: 'Your results',
     redo: 'Redo the test',
@@ -421,7 +421,7 @@
   function testInputs(prefix, values) {
     const one = (key, label, hint, opt) => `
       <div class="hc-test"${opt ? ` data-mu-field${muShown(values) ? '' : ' hidden'}` : ''}>
-        <label for="${prefix}-${key}">${esc(label)}<small>${esc(hint)}</small></label>
+        <label for="${prefix}-${key}">${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ''}</label>
         <input id="${prefix}-${key}" type="number" inputmode="numeric" min="0" max="300" value="${values && values[key] != null ? values[key] : ''}" data-key="${key}"${opt ? ' data-opt' : ''}>
       </div>`;
     return `<div class="hc-tests">${one('pull', T.pull, T.pullHint)}${one('aus', T.aus, T.ausHint)}${one('dip', T.dip, T.dipHint)}${one('push', T.push, T.pushHint)}${one('mu', T.mu, T.muHint, true)}</div>`;

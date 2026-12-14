@@ -54,8 +54,10 @@
     offerNY: 'Novogodišnja ponuda: kreni s 3 mjeseca i uštedi 60€, do 15. siječnja.',
     offerBtn: 'Prijavi se za coaching',
     offerMore: 'Pogledaj programe',
-    soft: 'Želiš plan napravljen oko svojih brojki, uz moje povratne informacije svaki tjedan?',
-    softLink: 'Pogledaj 1-na-1 coaching',
+    soft: (l) => (l === 'beginner' ? 'Želiš brže doći do Razine 2? U 1-na-1 coachingu plan je napravljen oko tvojih brojki, a ja te pratim svaki tjedan.'
+      : l === 'intermediate' ? 'Želiš brže doći do Razine 3? U 1-na-1 coachingu plan je napravljen oko tvojih brojki, a ja te pratim svaki tjedan.'
+      : 'Spreman za svoj sljedeći veliki korak? U 1-na-1 coachingu plan je napravljen oko tvojih ciljeva, a ja te pratim svaki tjedan.'),
+    softLink: 'Pogledaj 1-na-1 coaching →',
     unlockedTitle: 'Tvoj plan je spreman!',
     unlockedText: 'Hvala što si potvrdio prijavu! Tvoj plan te čeka ispod.',
     pendingTitle: 'Provjeri svoj inbox',
@@ -102,8 +104,10 @@
     offerNY: 'New Year offer: start with 3 months and save 60€, until 15 January.',
     offerBtn: 'Apply for coaching',
     offerMore: 'See the programs',
-    soft: 'Want a plan built around your numbers, with my feedback every week?',
-    softLink: 'See 1-on-1 coaching',
+    soft: (l) => (l === 'beginner' ? 'Want to get to Level 2 faster? With 1-on-1 coaching, your plan is built around your numbers and I check in with you every week.'
+      : l === 'intermediate' ? 'Want to get to Level 3 faster? With 1-on-1 coaching, your plan is built around your numbers and I check in with you every week.'
+      : 'Ready for your next leap? With 1-on-1 coaching, your plan is built around your goals and I check in with you every week.'),
+    softLink: 'See 1-on-1 coaching →',
     unlockedTitle: 'Your plan is ready!',
     unlockedText: 'Thanks for confirming! Your plan is waiting below.',
     pendingTitle: 'Check your inbox',
@@ -504,7 +508,7 @@
             </div></details>`;
         });
       });
-      html += `<div class="hc-soft">${esc(T.soft)} <a href="index.html#new-year" data-goatcounter-click="holiday-soft-coaching">${esc(T.softLink)}</a></div>`;
+      html += `<div class="hc-soft">${esc(T.soft(level))} <a href="index.html#new-year" data-goatcounter-click="holiday-soft-coaching">${esc(T.softLink)}</a></div>`;
     }
     html += `</div>`;
 

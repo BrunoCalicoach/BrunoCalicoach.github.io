@@ -394,7 +394,10 @@
   // Holiday sign-ups use their own Brevo forms, whose confirmation link redirects to the plan
   // (brunozgela.com/holiday.html?plan, or the hr/ page). Until these are filled in, the general
   // "Website sign-up" form is used and the plan opens from the button in Email 1.
-  const HOLIDAY_FORM = { en: '', hr: '' };
+  const HOLIDAY_FORM = {
+    en: 'https://8d60ce78.sibforms.com/serve/MUIFAKm4ekI9nGej3UzfZyV8Viol3D8jKh36fTCzTRscwd93woMX8I4UF0FQMgZqIfntSxSbhl5cbdWXYX7HQ3TDfO60bbCRUB8t0pUU52ZWbDmSsIkGlRKEtVHuYUIZEMwyFvj7gwPcHEE81Pyw1yHovKe8P3rYofivrz5HnUYf2s07zji2wwNmrfWIz1GdPojaSC0jwZtKLq4yQg==',   // "Holiday challenge EN" -> list #8
+    hr: '',   // "Holiday challenge HR" -> list #9
+  };
   if (form && HOLIDAY_FORM[HR ? 'hr' : 'en']) form.dataset.signupForm = HOLIDAY_FORM[HR ? 'hr' : 'en'];
 
   if (form) {

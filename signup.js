@@ -78,6 +78,7 @@
       const data = new FormData(form);
       data.append('locale', croatian ? 'hr' : 'en');
       data.append('html_type', 'simple');
+      if (form.dataset.signupForm) data.delete('lists_26[]');
 
       try {
         const response = await fetch((form.dataset.signupForm || BREVO_FORM) + '?isAjax=1', { method: 'POST', body: data });

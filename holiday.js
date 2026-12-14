@@ -131,7 +131,7 @@
      or fixed reps with emom), reps (fixed sets × reps), rm (heavy sets with added weight), interval, abs (max in 30 s).
      A workout with "circuit" is one set of each exercise per round at 35–45% of max. */
   const NAMES = {
-    'Pull-ups': 'Zgibovi', 'Band-assisted pull-ups': 'Zgibovi s elastičnom trakom', 'Weighted pull-ups': 'Zgibovi s opterećenjem',
+    'Pull-ups': 'Zgibovi', 'Band-assisted pull-ups': 'Zgibovi s elastičnom trakom', 'Light band pull-ups': 'Zgibovi s laganom elastičnom trakom', 'Weighted pull-ups': 'Zgibovi s opterećenjem',
     'Neutral-grip pull-ups': 'Zgibovi neutralnim hvatom', 'Chin-ups': 'Zgibovi pothvatom', 'Push-ups': 'Sklekovi',
     'Australian pull-ups': 'Australski zgibovi', 'Australian chin-ups': 'Australski zgibovi pothvatom',
     'Dips': 'Propadanja', 'Band-assisted dips': 'Propadanja s elastičnom trakom', 'Weighted dips': 'Propadanja s opterećenjem',
@@ -153,14 +153,22 @@
   };
   const byMu = (rest) => ({ many: [MU_FIRST.many, ...rest], few: [MU_FIRST.few, ...rest], none: [MU_FIRST.none, ...rest] });
 
+  // Level 1 workouts 1 and 4: with fewer than 3 pull-ups in the test, they start with light band pull-ups and easier dips
+  const L1_REST = [
+    { n: 'Push-ups', k: 'submax', sets: 4, rest: '90–120 s' },
+    { n: 'Australian pull-ups', k: 'submax', sets: 4, rest: '90–120 s' },
+    { n: 'Squats', k: 'interval' },
+    { n: 'Wall sit', k: 'reps', sets: 3, reps: '20–30 s', rest: '60 s', hold: true }];
   const beginnerWeek = [
-    { ex: [
-      { n: 'Pull-ups', k: 'maxout', sets: 3, rest: '3 min' },
-      { n: 'Band-assisted dips', k: 'band', sets: 4, reps: '8–10', rest: '3 min' },
-      { n: 'Push-ups', k: 'submax', sets: 4, rest: '90–120 s' },
-      { n: 'Australian pull-ups', k: 'submax', sets: 4, rest: '90–120 s' },
-      { n: 'Squats', k: 'interval' },
-      { n: 'Wall sit', k: 'reps', sets: 3, reps: '20–30 s', rest: '60 s', hold: true }] },
+    { byPull: {
+      low: [
+        { n: 'Light band pull-ups', k: 'band', sets: 3, reps: '1–3', rest: '3 min', lightBand: true },
+        { n: 'Band-assisted dips', k: 'band', sets: 3, reps: '5–8', rest: '3 min' },
+        ...L1_REST],
+      normal: [
+        { n: 'Pull-ups', k: 'maxout', sets: 3, rest: '3 min' },
+        { n: 'Band-assisted dips', k: 'band', sets: 4, reps: '8–12', rest: '3 min' },
+        ...L1_REST] } },
     { ex: [
       { n: 'Dips', k: 'maxout', sets: 3, rest: '3 min' },
       { n: 'Band-assisted pull-ups', k: 'band', sets: 4, reps: '5–8', rest: '3 min' },
@@ -241,7 +249,7 @@
     max: 'Što više strogih ponavljanja', band: (r) => `Odaberi traku s kojom je ${r} ponavljanja izazovno`,
     emom: 'Na početku svake minute; odmaraš do kraja minute', bandEmom: 'S trakom iz 1. treninga',
     every: (m, t) => `Svake ${String(m).replace('.', ',')} min · ${t} min`, everyNote: (m) => `Nova serija kreće svake ${String(m).replace('.', ',')} min; odmaraš do kraja tog vremena`,
-    bandIfNeeded: 'Koristi elastičnu traku ako ti treba', hold: 'Zadrži položaj',
+    bandIfNeeded: 'Ako treba, koristi elastičnu traku da ostaneš u rasponu ponavljanja', lightBand: 'Koristi traku s kojom u prvoj seriji ne možeš napraviti više od 3 ponavljanja', hold: 'Zadrži položaj',
     climb: 'Ljestve 1 → max', climbNote: (s) => `1 ponavljanje, pa 2, 3… svaki krug jedno više. Novi krug kreće svakih ${s}; staneš kad ga ne možeš završiti`,
     muBand: 'Dodaj laganu elastičnu traku ako ti treba da ostaneš u rasponu od 3–5 ponavljanja',
     attempts: 'Pokušaji', attemptsNote: (r) => `Koristi traku s kojom možeš napraviti ${r} muscle-upa`,
@@ -258,7 +266,7 @@
     max: 'As many strict reps as you can', band: (r) => `Pick a band that makes ${r} reps challenging`,
     emom: "Start every minute on the minute; rest for what's left of the minute", bandEmom: 'With the band from workout 1',
     every: (m, t) => `Every ${m} min · ${t} min`, everyNote: (m) => `Start a new set every ${m} min; rest for what's left of that time`,
-    bandIfNeeded: 'Use a resistance band if needed', hold: 'Hold the position',
+    bandIfNeeded: 'If needed, use a resistance band to stay in the rep range', lightBand: 'Use a band that lets you do no more than 3 reps in the first set', hold: 'Hold the position',
     climb: 'Ladder 1 → max', climbNote: (s) => `1 rep, then 2, 3… one more each round. Start a new round every ${s}; stop when you can't finish one`,
     muBand: 'Add a light resistance band if you need it to stay in the 3–5 rep range',
     attempts: 'Attempts', attemptsNote: (r) => `Use a band that lets you do ${r} muscle-ups`,
@@ -288,7 +296,7 @@
     const notes = [];
     let dose = '', line = '';
     if (e.k === 'maxout') { dose = `${e.sets} × max`; notes.push(W.max); }
-    else if (e.k === 'band') { dose = `${e.sets} × ${e.reps}`; notes.push(W.band(e.reps)); }
+    else if (e.k === 'band') { dose = `${e.sets} × ${e.reps}`; notes.push(e.lightBand ? W.lightBand : W.band(e.reps)); }
     else if (e.k === 'submax') { const [a, b] = e.pct || [90, 65]; dose = max ? ladder(max, e.sets, a, b, true) : `${e.sets} × ${a}→${b}%`; if (!max) notes.push(W.pctDown(a, b)); }
     else if (e.k === 'climb') { dose = W.climb; notes.push(W.climbNote(e.every)); }
     else if (e.k === 'emom') {
@@ -431,7 +439,7 @@
   // Muscle-up field: only for Level 3 (16+ pull-ups, Advanced picked, or already filled in)
   const muShown = (values) => (values && values.mu != null) || S.level === 'advanced' || (S.test && S.test.pull >= 16);
   // A workout with muscle-ups becomes its replacement when the test has fewer than its minimum
-  const pick = (w) => { if (!w.byMu) return w; const m = (S.test && S.test.mu) || 0; return { ex: w.byMu[m >= 3 ? 'many' : m > 0 ? 'few' : 'none'] }; };
+  const pick = (w) => { if (w.byPull) return { ex: w.byPull[S.test && S.test.pull >= 3 ? 'normal' : 'low'] }; if (!w.byMu) return w; const m = (S.test && S.test.mu) || 0; return { ex: w.byMu[m >= 3 ? 'many' : m > 0 ? 'few' : 'none'] }; };
 
   function render() {
     const name = S.name ? esc(S.name) : '';

@@ -266,7 +266,7 @@
     attempts: 'Pokušaji', attemptsNote: (r) => `Koristi traku s kojom možeš napraviti ${r} muscle-upa`,
     weightOk: 'Vlastitom težinom ili s teretom koji ti dopušta 6–8 ponavljanja svake minute',
     superset: 'Superset: druga vježba odmah nakon prve', interval: 'Rad 20 s, odmor 20 s, 10 krugova; pronađi svoj tempo',
-    abs: (w, r) => `${w} s rada, ${r} s odmora`, absDose: (n, w) => `${n} × ${w} s`, holdDose: 'Max izdržaj', holdNote: 'Drži što dulje možeš uz dobru formu', absTitle: 'Trbušnjaci', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano', addWeight: 'Možeš dodati teret da bude izazovnije',
+    abs: (w, r) => `${w} s rada, ${r} s odmora`, absDose: (n, w) => `${n} × ${w} s`, holdDose: 'Max izdržaj', holdNote: 'Drži što dulje možeš uz dobru formu', absTitle: 'Trbušnjaci HIIT', absNote: 'Vježbe radiš jednu za drugom, bez pauze osim odmora koji piše.', rm: (r) => `Dodaj teret tako da ne možeš više od ${r} ponavljanja`, vest: 'Dodaj prsluk s utegom ako je prelagano', addWeight: 'Možeš dodati teret da bude izazovnije',
     circuit: 'Kružni trening', circuitTitle: (r) => `Kružni trening · ${r} kruga`, circuitSub: 'Jedan krug = sve vježbe redom, jedna za drugom',
     circuitFoot: (r, a, b) => `Između vježbi odmori ${a}. Nakon zadnje vježbe odmori ${b} i kreni opet od prve. Ponovi ${r} kruga.`,
     missing: 'Serije i ponavljanja uskoro', pctTip: 'Brojke dolaze iz tvog testa. Kod vježbi koje nisu u testu, postotak se odnosi na najviše ponavljanja koje možeš u toj vježbi.'
@@ -283,7 +283,7 @@
     attempts: 'Attempts', attemptsNote: (r) => `Use a band that lets you do ${r} muscle-ups`,
     weightOk: 'Bodyweight, or with added weight that still lets you do 6–8 reps every minute',
     superset: 'Superset: the second exercise right after the first', interval: '20 s work, 20 s rest, 10 rounds; find your tempo',
-    abs: (w, r) => `${w} s work, ${r} s rest`, absDose: (n, w) => `${n} × ${w} s`, holdDose: 'Max hold', holdNote: 'Hold as long as you can with good form', absTitle: 'Abs', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy", addWeight: 'You can add weight to make it more challenging',
+    abs: (w, r) => `${w} s work, ${r} s rest`, absDose: (n, w) => `${n} × ${w} s`, holdDose: 'Max hold', holdNote: 'Hold as long as you can with good form', absTitle: 'Abs HIIT', absNote: 'Do the exercises one after another, with no breaks except the rest shown.', rm: (r) => `Add weight so you can't do more than ${r} reps`, vest: "Add a weight vest if it's too easy", addWeight: 'You can add weight to make it more challenging',
     circuit: 'Circuit', circuitTitle: (r) => `Circuit · ${r} rounds`, circuitSub: 'One round = every exercise below, one after another',
     circuitFoot: (r, a, b) => `Rest ${a} between exercises. After the last one, rest ${b} and start again from the top. ${r} rounds in total.`,
     missing: 'Sets and reps coming soon', pctTip: "The numbers come from your test. For exercises that aren't in the test, the percentage means: of the most reps you can do in that exercise."
@@ -367,9 +367,9 @@
         <div class="hc-circuit-foot">↻ ${esc(W.circuitFoot(c.rounds, c.rest, c.roundRest))}</div>
       </div>`;
     }
-    // A small "Abs" divider before the first ab exercise
+    // A small "Abs HIIT" divider before the first ab exercise
     const firstAb = w.ex.findIndex((e) => e.k === 'abs' || e.k === 'hold');
-    return w.ex.map((e, i) => (i === firstAb ? `<div class="hc-ex-group">${esc(W.absTitle)}</div>` : '') + exHtml(view(e))).join('');
+    return w.ex.map((e, i) => (i === firstAb ? `<div class="hc-ex-group">${esc(W.absTitle)}<small>${esc(W.absNote)}</small></div>` : '') + exHtml(view(e))).join('');
   }
   function workoutTitle(w) {
     if (w.circuit) return W.circuit;

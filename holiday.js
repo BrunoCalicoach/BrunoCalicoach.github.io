@@ -62,6 +62,7 @@
     unlockedText: 'Hvala što si potvrdio prijavu! Tvoj plan te čeka ispod.',
     pendingTitle: 'Provjeri svoj inbox',
     pendingText: 'Klikni na poveznicu u e-mailu s adrese coaching@brunozgela.com da potvrdiš prijavu. Plan ti se otvara čim potvrdiš. Ne vidiš e-mail? Pogledaj u Spam ili Promocije.',
+    sentTo: 'Poslano na:', wrongEmail: 'Kriva adresa?', signUpAgain: 'Prijavi se ponovno',
     openPlan: 'Otvori moj plan',
     already: 'Već si prijavljen. Tvoj plan te čeka ispod.',
     getPlanOpen: 'Otvori moj plan',
@@ -112,6 +113,7 @@
     unlockedText: 'Thanks for confirming! Your plan is waiting below.',
     pendingTitle: 'Check your inbox',
     pendingText: 'Click the link in the email from coaching@brunozgela.com to confirm your sign-up. Your plan opens as soon as you confirm. Can\'t find the email? Look in Spam or Promotions.',
+    sentTo: 'Sent to:', wrongEmail: 'Wrong address?', signUpAgain: 'Sign up again',
     openPlan: 'Open my plan',
     already: "You're already signed up. Your plan is waiting below.",
     getPlanOpen: 'Open my plan',
@@ -411,15 +413,32 @@
   if (form && HOLIDAY_FORM[HR ? 'hr' : 'en']) form.dataset.signupForm = HOLIDAY_FORM[HR ? 'hr' : 'en'];
 
   if (form) {
-    form.addEventListener('submit', () => { const n = form.querySelector('[name="FIRSTNAME"]'); if (n) S.name = n.value.trim(); });
+    let typedEmail = '';
+    form.addEventListener('submit', () => {
+      const n = form.querySelector('[name="FIRSTNAME"]'); if (n) S.name = n.value.trim();
+      const e = form.querySelector('[name="EMAIL"]'); if (e) typedEmail = e.value.trim();
+    });
+    // "Check your inbox" shows the address that was typed, so a typo is easy to spot; "Sign up again" reloads the empty form
     form.addEventListener('signup:done', () => {
       track('holiday-signup');
       form.innerHTML = `
         <div class="hc-unlocked">
           <h3>${esc(T.pendingTitle)}</h3>
           <p>${esc(T.pendingText)}</p>
+          ${typedEmail ? `<p class="hc-sent-to">${esc(T.sentTo)} <b>${esc(typedEmail)}</b></p>
+          <p class="hc-sent-to">${esc(T.wrongEmail)} <button type="button" class="hc-link" data-hc-again>${esc(T.signUpAgain)}</button></p>` : ''}
         </div>`;
+      form.querySelector('[data-hc-again]')?.addEventListener('click', () => {
+        track('holiday-signup-again');
+        try { sessionStorage.setItem('hc-again', '1'); } catch (e) { /* private mode */ }
+        history.replaceState(null, '', location.pathname);
+        location.reload();
+      });
     });
+    // After "Sign up again": straight back to the empty form
+    let again = false;
+    try { again = sessionStorage.getItem('hc-again') === '1'; sessionStorage.removeItem('hc-again'); } catch (e) { /* private mode */ }
+    if (again && !S.unlocked) setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
     if (S.unlocked) showUnlocked(form, freshUnlock);
   }
 

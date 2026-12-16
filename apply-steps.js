@@ -1,6 +1,6 @@
 // The application form, one question per screen: a progress bar, Back and Next, tap answers that move on
 // by themselves, answers saved on the device (so a reload doesn't lose them), and a visitor-stats event
-// for every step reached (GoatCounter: apply-step-1 … apply-step-9), to see where people stop.
+// for every step reached (GoatCounter: apply-step-1, apply-step-2 …), to see where people stop.
 // Without JavaScript the form simply shows every question on one page.
 (function () {
   const form = document.getElementById('application-form');

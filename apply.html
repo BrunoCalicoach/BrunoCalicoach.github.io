@@ -289,7 +289,7 @@ legend.question-title + *{
     </h1>
 
     <p class="text-white mt-5 leading-relaxed">
-      Nine short steps, about 5 minutes, and most answers are just a tap. I'll read your answers and reply by email within 24–48 hours.
+      Seven short steps, about 3 minutes, and most answers are just a tap. I'll read your answers and reply by email within 24–48 hours.
       You can answer in English or Croatian.
     </p>
 
@@ -310,24 +310,6 @@ legend.question-title + *{
   <div id="steps-text" hidden><span data-k="next">Continue</span><span data-k="back">Back</span><span data-k="saved">Your answers are saved on this device, so you can finish later.</span></div>
 
   <form id="application-form" class="space-y-5">
-
-    <div class="question">
-      <h2 class="step-heading">First, a few details about you</h2>
-      <div class="name-row">
-        <div>
-          <label class="question-title required mt-5" for="q-first">First name</label>
-          <input id="q-first" class="field" type="text" name="First name" autocomplete="given-name" required>
-        </div>
-        <div>
-          <label class="question-title required mt-5" for="q-last">Last name</label>
-          <input id="q-last" class="field" type="text" name="Last name" autocomplete="family-name" required>
-        </div>
-      </div>
-      <label class="question-title required mt-5" for="q-age">Age</label>
-      <input id="q-age" class="field age-field" type="number" name="Age" inputmode="numeric" min="10" max="99" required>
-      <label class="question-title required mt-5" for="q-email">Email</label>
-      <input id="q-email" class="field" type="email" name="email" autocomplete="email" required>
-    </div>
 
     <fieldset class="question">
       <legend class="question-title required">How long have you been training?</legend>
@@ -412,19 +394,24 @@ legend.question-title + *{
       <textarea id="q-challenge" class="field" rows="3" name="What is the biggest challenge you're facing right now?" required></textarea>
     </div>
 
+    <!-- Two optional questions on one screen (a required write-in on every screen made people leave) -->
     <div class="question">
-      <label class="question-title required" for="q-outcome">What outcome are you hoping coaching will help you achieve?</label>
-      <textarea id="q-outcome" class="field" rows="3" name="What outcome are you hoping coaching will help you achieve?" required></textarea>
-    </div>
-
-    <div class="question">
-      <label class="question-title required" for="q-coach">What are you looking for in a coach?</label>
-      <textarea id="q-coach" class="field" rows="3" name="What are you looking for in a coach?" required></textarea>
-    </div>
-
-    <div class="question">
-      <label class="question-title" for="q-else">Is there anything else you'd like me to know before we speak?</label>
+      <p class="text-sm text-gray-500">Both questions are optional, so feel free to skip them.</p>
+      <label class="question-title mt-4" for="q-coach">What are you looking for in a coach?</label>
+      <textarea id="q-coach" class="field" rows="3" name="What are you looking for in a coach?"></textarea>
+      <label class="question-title mt-5" for="q-else">Is there anything else you'd like me to know before we speak?</label>
       <textarea id="q-else" class="field" rows="3" name="Is there anything else you'd like me to know before we speak?"></textarea>
+    </div>
+
+    <!-- Contact details last: asking for them first made people leave on the first screen -->
+    <div class="question">
+      <h2 class="step-heading">Last step: where can I reach you?</h2>
+      <label class="question-title required mt-5" for="q-first">First name</label>
+      <input id="q-first" class="field" type="text" name="First name" autocomplete="given-name" required>
+      <label class="question-title required mt-5" for="q-age">Age</label>
+      <input id="q-age" class="field age-field" type="number" name="Age" inputmode="numeric" min="10" max="99" required>
+      <label class="question-title required mt-5" for="q-email">Email</label>
+      <input id="q-email" class="field" type="email" name="email" autocomplete="email" required>
     </div>
 
     <!-- Hidden from visitors: catches spam bots -->
@@ -490,7 +477,7 @@ legend.question-title + *{
     const answers = new FormData(form);
     const data = {
       access_key: '76a0add4-b2a1-4744-8737-71e905655bff',
-      subject: 'New coaching application: ' + answers.get('First name') + ' ' + answers.get('Last name'),
+      subject: 'New coaching application: ' + answers.get('First name'),
       from_name: 'Bruno Zgela Coaching website'
     };
 

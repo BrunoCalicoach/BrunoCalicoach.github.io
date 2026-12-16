@@ -207,7 +207,7 @@ for my $page (@PAGES) {
   $en =~ s{</head>}{$links_at</head>} unless $en =~ /\Q$links_at\E/;
   $en =~ s{\Q$links_at\E}{head_links($page)}e;
   $en =~ s{<script src="lang\.js[^"]*"></script>\n}{}g;
-  $en =~ s{</body>}{<script src="lang.js?v=1"></script>\n</body>};
+  $en =~ s{</body>}{<script src="lang.js?v=2"></script>\n</body>};
   if ($en ne $html) {
     open(my $out, '>', $page) or die; print $out $en; close $out;
   }

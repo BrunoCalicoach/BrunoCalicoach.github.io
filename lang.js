@@ -45,9 +45,9 @@
     if (option) store.set(option.dataset.lang);
   });
 
-  // ---------- Suggestion for Croatian visitors ----------
+  // ---------- Suggestion for Croatian visitors (and Serbian, Bosnian, Montenegrin phones, who read Croatian easily) ----------
   const prefersCroatian = (navigator.languages || [navigator.language || ''])
-    .some((code) => /^hr\b/i.test(code));
+    .some((code) => /^(hr|sr|bs|cnr)\b/i.test(code));
   if (lang === 'en' && prefersCroatian && !store.get()) {
     const banner = document.createElement('div');
     banner.className = 'lang-suggest';

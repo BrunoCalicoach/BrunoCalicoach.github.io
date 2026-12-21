@@ -1,5 +1,7 @@
 const testApp = document.getElementById('test-app');
 const TEST_STORAGE_KEY = 'challengeTestLevel1';
+// Set by challenge-account.js on the member page. The test page has no account and saves only in this browser.
+const member = window.challengeMember || null;
 
 let testState = loadTestState();
 // The week being logged is saved too, so a reload in the middle of a week keeps finished workouts
@@ -9,6 +11,9 @@ let lastMessage = '';
 let trainAnyway = false;
 
 function loadTestState() {
+  if (member) {
+    return Object.assign({ results: null, logs: {}, planVersion: PLAN_VERSION }, member.state, { athlete: 'custom', tab: 'home', editing: false, manual: false });
+  }
   try {
     const saved = JSON.parse(localStorage.getItem(TEST_STORAGE_KEY));
     // Weeks logged on an older plan cannot be replayed on this one, and old results miss the new tests
@@ -22,6 +27,7 @@ function loadTestState() {
 
 // The coach's test tools show after opening the page once with #tools; this device then keeps showing them
 function coachDevice() {
+  if (member) return false;
   try {
     if (location.hash === '#tools') localStorage.setItem('challengeCoach', 'yes');
     return localStorage.getItem('challengeCoach') === 'yes' || location.hash === '#tools';
@@ -37,6 +43,10 @@ function needsResults() {
 function saveTestState() {
   testState.draft = draft;
   testState.player = player;
+  if (member) {
+    member.save(testState);
+    return;
+  }
   try {
     localStorage.setItem(TEST_STORAGE_KEY, JSON.stringify(testState));
   } catch (error) { /* See loadTestState */ }
@@ -46,7 +56,16 @@ function esc(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// A member keeps the plan they started with, so later changes to the rules never move a plan in progress
+function keepMemberPlan() {
+  if (member) testState.plan = buildPersonalPlan(testState.results);
+}
+
 function activePlan() {
+  if (member && testState.results) {
+    if (!testState.plan) keepMemberPlan();
+    return testState.plan;
+  }
   if (testState.athlete !== 'custom') return preparePlan(testState.athlete);
   return testState.results ? buildPersonalPlan(testState.results) : preparePlan('medium');
 }
@@ -92,6 +111,7 @@ function createPlanFromForm() {
     return;
   }
   testState.results = results;
+  keepMemberPlan();
   testState.editing = false;
   testState.planChanged = false;
   testState.logs = {};
@@ -392,7 +412,11 @@ function render() {
   const weeks = runPlan(plan, testState.logs);
   const baseline = runPlan(plan, {});
   const week = currentWeek();
-  if (!showForm && (!draft || draft.week !== week)) draft = makeDraft(plan, weeks);
+  if (!showForm && (!draft || draft.week !== week)) {
+    draft = makeDraft(plan, weeks);
+    // Saved together with the change that started this week, so just looking around never counts as training
+    if (member) saveTestState();
+  }
   // Screens: the start menu, then each option. Before testing, only the menu and the test form open.
   let tab = testState.tab || 'home';
   if (showForm && !testState.editing && tab !== 'test') tab = 'home';
@@ -523,12 +547,14 @@ testApp.addEventListener('click', (event) => {
     const set = Number(target.dataset.set);
     entry.actual[set] = Math.max(0, (Number(entry.actual[set]) || 0) + Number(target.dataset.step));
     document.getElementById(`${target.dataset.ex}-${set}`).value = entry.actual[set];
+    saveTestState();
   } else if (target.dataset.checkin) {
     draft.days[target.dataset.day][target.dataset.checkin] = Number(target.dataset.value);
     target.parentElement.querySelectorAll('button').forEach((button) => {
       button.classList.toggle('active', button === target);
       button.setAttribute('aria-pressed', button === target);
     });
+    saveTestState();
   } else if (target.dataset.athlete) {
     testState.athlete = target.dataset.athlete;
     testState.testing = null;
@@ -577,6 +603,7 @@ testApp.addEventListener('change', (event) => {
   } else if (field.classList.contains('easy-box')) {
     draft.ex[field.dataset.ex].tooEasy = field.checked;
   }
+  saveTestState();
 });
 
 const themeToggle = document.getElementById('theme-toggle');

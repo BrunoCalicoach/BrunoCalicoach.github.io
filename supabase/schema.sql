@@ -1,3 +1,4 @@
+-- NOT USED any more: the old 12-week example. The 9-week challenge uses challenge.sql.
 -- 12-week challenge database. Paste into Supabase: SQL Editor > New query > Run.
 -- Row level security means every member can only read and change their own rows.
 -- Payment access must go in a separate table members cannot write to, never in these.

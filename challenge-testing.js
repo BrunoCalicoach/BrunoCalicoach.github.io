@@ -318,6 +318,7 @@ function prepareTest() {
 
 function finishTesting() {
   testState.results = Object.assign({}, testingState().results);
+  keepMemberPlan();
   testState.editing = false;
   testState.planChanged = false;
   testState.logs = {};

@@ -80,7 +80,7 @@ function homePanel(plan, weeks) {
   const finished = week > PLAN_WEEKS;
   const status = finished ? null : todayStatus();
   const line = finished
-    ? `All ${PLAN_WEEKS} weeks are done. Time to retest after 2 to 3 days off.`
+    ? `All ${PLAN_WEEKS} weeks are done, amazing work! ${testState.retesting ? 'Finish your retest to see how much you improved.' : retestRestText() || 'Time to see how much you improved.'}`
     : status.rest ? `${status.title}. Next up: Day ${status.next}.` : `Today: Week ${week}, Day ${status.next}.`;
   const option = (tab, title, text) => `<button type="button" class="menu-option" data-tab="${tab}">
     <span class="menu-title">${esc(title)}</span>
@@ -88,11 +88,14 @@ function homePanel(plan, weeks) {
   </button>`;
   return `<div class="grid gap-4">
     <section class="card text-center">
-      <div class="menu-week">${finished ? 'Plan complete' : `Week ${week} of ${PLAN_WEEKS}`}</div>
+      <div class="menu-week">${finished ? 'Plan complete' : `${cycleNumber() > 1 ? `Cycle ${cycleNumber()} · ` : ''}Week ${week} of ${PLAN_WEEKS}`}</div>
       <p class="mt-1 text-gray-600">${esc(line)}</p>
     </section>
     <div class="menu-grid">
-      ${option('week', 'Let\'s Workout', finished ? 'See your last week' : 'Start today\'s workout')}
+      ${finished ? `<button type="button" class="menu-option" data-action="start-retest">
+        <span class="menu-title">${testState.retesting ? 'Continue your retest' : 'Start your retest'}</span>
+        <span class="menu-text">${testState.retesting ? `${TESTING_DAYS.filter((item) => testingDayDone(item.day)).length} of ${TESTING_DAYS.length} testing days done` : 'The same tests again, then your next plan'}</span>
+      </button>` : option('week', 'Let\'s Workout', 'Start today\'s workout')}
       ${option('plan', 'Workout Calendar', `Every week of your plan · training ${scheduleText()}`)}
       ${option('progress', 'Your Progress', 'Your reps, records and stats so far')}
     </div>
@@ -154,12 +157,15 @@ function statTile(value, label) {
 
 function progressPanel(plan) {
   const entries = doneEntries(plan);
+  const compare = (testState.cycles || []).length
+    ? '<button type="button" class="btn-outline player-button" data-tab="compare">See your retest results</button>'
+    : '';
   if (!entries.length) {
-    return `<section class="card text-center grid gap-3">
-      <h3 class="text-xl font-bold">Your progress starts with your first workout</h3>
+    return `<div class="grid gap-4">${compare}<section class="card text-center grid gap-3">
+      <h3 class="text-xl font-bold">Your progress starts with the first workout${cycleNumber() > 1 ? ' of this plan' : ''}</h3>
       <p class="text-gray-600">Finish a workout and your reps, records and stats show up here.</p>
       <button type="button" class="btn-primary player-button" data-tab="week">Let's Workout</button>
-    </section>`;
+    </section></div>`;
   }
   const days = workoutDays();
   const total = entries.reduce((sum, entry) => sum + repsTotal(entry.actual), 0);
@@ -203,15 +209,16 @@ function progressPanel(plan) {
   }).join('');
 
   return `<div class="grid gap-4">
+    ${compare}
     <div class="stat-grid">
       ${statTile(String(days.length), days.length === 1 ? 'workout done' : 'workouts done')}
-      ${statTile(total.toLocaleString(), 'total reps')}
+      ${statTile(total.toLocaleString('en'), 'total reps')}
       ${statTile(minutes ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : '–', 'training time')}
       ${statTile(`${Math.min(currentWeek(), PLAN_WEEKS)}/${PLAN_WEEKS}`, 'current week')}
     </div>
     <section class="card">
       <h3 class="font-bold">Reps by exercise</h3>
-      <ul class="record-list mt-2">${movements.map(([name, n]) => `<li class="record-row"><span>${esc(name)}</span><strong>${n.toLocaleString()}</strong></li>`).join('')}</ul>
+      <ul class="record-list mt-2">${movements.map(([name, n]) => `<li class="record-row"><span>${esc(name)}</span><strong>${n.toLocaleString('en')}</strong></li>`).join('')}</ul>
     </section>
     <section class="card">
       <h3 class="font-bold">Reps per week</h3>

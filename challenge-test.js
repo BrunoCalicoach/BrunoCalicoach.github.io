@@ -71,7 +71,8 @@ function activePlan() {
 }
 
 function resultsForm() {
-  const saved = testState.results || {};
+  const retest = testState.retesting;
+  const saved = (retest ? testingState().results : testState.results) || {};
   const fields = TEST_FIELDS.map((field) => {
     const id = 'result-' + field.key;
     const value = saved[field.key] === undefined ? '' : saved[field.key];
@@ -92,8 +93,8 @@ function resultsForm() {
     </div>
     <div class="result-grid">${fields}</div>
     <p id="results-error" class="target" role="alert" hidden></p>
-    <button type="button" class="btn-primary" data-action="create">${testState.results ? 'Update my plan' : 'Create my plan'}</button>
-    ${testState.results ? '<p class="text-sm text-gray-600">Updating your results starts the plan again from week 1.</p><button type="button" class="btn-outline" data-action="cancel-edit">Keep my current plan</button>' : ''}
+    <button type="button" class="btn-primary" data-action="create">${retest ? 'See how much I improved' : testState.results ? 'Update my plan' : 'Create my plan'}</button>
+    ${testState.results && !retest ? '<p class="text-sm text-gray-600">Updating your results starts the plan again from week 1.</p><button type="button" class="btn-outline" data-action="cancel-edit">Keep my current plan</button>' : ''}
   </section>`;
 }
 
@@ -110,18 +111,7 @@ function createPlanFromForm() {
     error.hidden = false;
     return;
   }
-  testState.results = results;
-  keepMemberPlan();
-  testState.editing = false;
-  testState.planChanged = false;
-  testState.logs = {};
-  testState.tab = 'home';
-  draft = null;
-  player = null;
-  lastMessage = 'Your plan is ready. Start with week 1, Day 1.';
-  saveTestState();
-  window.scrollTo({ top: 0 });
-  render();
+  startPlan(results, 'Your plan is ready. Start with week 1, Day 1.');
 }
 
 function resultsSummary() {
@@ -283,9 +273,10 @@ function manualPanel(plan, weeks) {
   const week = currentWeek();
   if (week > PLAN_WEEKS) {
     return `<div class="card text-center">
-      <h2 class="text-2xl font-bold">All ${PLAN_WEEKS} weeks are logged</h2>
-      <p class="text-gray-600 mt-2">After week ${PLAN_WEEKS}, athletes get a reminder to retest after 2 to 3 days off. Open Whole plan to see how the program changed.</p>
-      <button type="button" class="btn-outline mt-4" data-action="undo">Undo last week</button>
+      <h2 class="text-2xl font-bold">All ${PLAN_WEEKS} weeks are done</h2>
+      <p class="text-gray-600 mt-2">Rest for 2 to 3 days, then take the same tests again to see how much you improved.</p>
+      <button type="button" class="btn-primary player-button mt-4" data-action="start-retest">${testState.retesting ? 'Continue my retest' : 'Start my retest'}</button>
+      ${testState.retesting ? '' : '<div class="small-actions mt-2"><button type="button" class="link-button" data-action="undo">Undo last week</button></div>'}
     </div>`;
   }
   const targets = weeks[week - 1].targets;
@@ -415,18 +406,20 @@ function render() {
   if (!showForm && (!draft || draft.week !== week)) {
     draft = makeDraft(plan, weeks);
     // Saved together with the change that started this week, so just looking around never counts as training
-    if (member) saveTestState();
+    if (member && draft) saveTestState();
   }
   // Screens: the start menu, then each option. Before testing, only the menu and the test form open.
   let tab = testState.tab || 'home';
   if (showForm && !testState.editing && tab !== 'test') tab = 'home';
   if (testState.editing) tab = 'test';
-  const titles = { week: 'Let\'s Workout', plan: 'Workout Calendar', progress: 'Your Progress', why: 'What changed and why', test: testState.editing ? 'Your test results' : 'Testing' };
+  if (tab === 'compare' && !(testState.cycles || []).length) tab = 'home';
+  const titles = { week: 'Let\'s Workout', plan: 'Workout Calendar', progress: 'Your Progress', why: 'What changed and why', test: testState.editing ? 'Your test results' : testState.retesting ? 'Retest' : 'Testing', compare: 'Your retest results' };
   let panel;
   if (tab === 'home') panel = homePanel(plan, weeks);
   else if (tab === 'test') panel = testState.editing ? resultsForm() : testingPanel();
   else if (tab === 'plan') panel = `<button type="button" class="link-button text-left" data-tab="why">See what changed in your plan and why</button>${planPanel(plan, weeks, baseline)}`;
   else if (tab === 'progress') panel = progressPanel(plan);
+  else if (tab === 'compare') panel = comparePanel();
   else if (tab === 'why') panel = whyPanel(plan, weeks);
   else {
     const status = week > PLAN_WEEKS || testState.manual ? null : todayStatus();
@@ -521,6 +514,8 @@ testApp.addEventListener('click', (event) => {
     testState.editing = false;
     testState.tab = 'home';
     render();
+  } else if (target.dataset.action === 'start-retest') {
+    startRetest();
   } else if (target.dataset.action === 'train-anyway') {
     trainAnyway = true;
     render();
@@ -561,6 +556,8 @@ testApp.addEventListener('click', (event) => {
     testState.results = null;
     testState.editing = false;
     testState.logs = {};
+    testState.retesting = false;
+    testState.cycles = [];
     testState.tab = 'home';
     draft = null;
     player = null;
@@ -585,6 +582,8 @@ testApp.addEventListener('click', (event) => {
     render();
   } else if (target.dataset.action === 'reset') {
     testState.logs = {};
+    testState.retesting = false;
+    testState.cycles = [];
     testState.tab = 'home';
     lastMessage = '';
     draft = null;

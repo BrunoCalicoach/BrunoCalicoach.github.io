@@ -7,7 +7,7 @@
   const SUPABASE_KEY = 'sb_publishable_eDXtsUYHrXDELNfE_0LrTA_KPesC0dp';
   const SESSION_KEY = 'sb-nhohgqpvxuibtrtnqewn-auth-token';
   const LAST_USER_KEY = 'challengeLastUser';
-  const APP_SCRIPTS = ['challenge-menu.js?v=4', 'challenge-workout.js?v=43', 'challenge-testing.js?v=2', 'challenge-test.js?v=42'];
+  const APP_SCRIPTS = ['challenge-menu.js?v=5', 'challenge-workout.js?v=43', 'challenge-testing.js?v=3', 'challenge-test.js?v=43'];
   const SAVE_DELAY = 1500;
   const RETRY_DELAY = 20000;
   const PAGE_URL = location.origin + location.pathname;
@@ -223,7 +223,9 @@
     const workouts = logs.reduce((sum, log) => sum + (log.daysDone ? Object.keys(log.daysDone).length : 4), 0) + draftDays;
     const dates = logs.concat(state.draft || []).flatMap((log) => Object.values(log.days || {})).map((day) => day && day.date).filter(Boolean).sort();
     const last = dates.length ? `, last one on ${dates[dates.length - 1]}` : '';
-    return `Week ${logs.length + 1}, ${workouts} ${workouts === 1 ? 'workout' : 'workouts'} done${last}`;
+    const cycle = (state.cycles || []).length ? `Cycle ${state.cycles.length + 1}, ` : '';
+    const week = state.retesting ? 'retest started' : logs.length >= 9 ? 'all weeks done' : `week ${logs.length + 1}`;
+    return `${(cycle + week).replace(/^./, (c) => c.toUpperCase())}, ${workouts} ${workouts === 1 ? 'workout' : 'workouts'} done${last}`;
   }
 
   /* ---------- Saving ---------- */

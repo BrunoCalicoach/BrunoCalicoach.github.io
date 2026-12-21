@@ -1298,6 +1298,17 @@ html[data-theme="dark"] .status-border-hit{
 }
 
 
+/* ---------- Retest: before and after ---------- */
+
+.compare-numbers{ white-space:nowrap; font-variant-numeric:tabular-nums; }
+.compare-up,.compare-down,.compare-same{ display:inline-block; min-width:44px; text-align:right; font-weight:700; }
+.compare-up{ color:#047857; }
+.compare-down{ color:#92400e; }
+.compare-same{ color:#6b7280; font-weight:500; }
+html[data-theme="dark"] .compare-up{ color:#6ee7b7; }
+html[data-theme="dark"] .compare-down{ color:#fcd34d; }
+html[data-theme="dark"] .compare-same{ color:#9ca3af; }
+
 /* ---------- Member account ---------- */
 
 .account-card{

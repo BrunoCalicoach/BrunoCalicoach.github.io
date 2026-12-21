@@ -108,9 +108,118 @@ function testingComplete() {
   return TESTING_DAYS.every((item) => testingDayDone(item.day));
 }
 
+// In a retest, the number to beat replaces the minimum
+function previousResult(test) {
+  if (!testState.retesting) return '';
+  return `Last time: ${test.fields.map((key) => (test.type === 'beep' ? 'round ' : '') + testState.results[key]).join(' / ')}`;
+}
+
 function minimumNote(test) {
   const parts = test.fields.map((key) => (test.type === 'beep' ? `round ${minimumOf(key)}` : `${minimumOf(key)} reps${test.fields.length > 1 ? ` ${fieldInfo(key).label.includes('without') ? 'without stopping' : 'with stopping'}` : ''}`));
   return `Minimum for this plan: ${parts.join(' and ')}. If you can't reach it yet, use a resistance band that makes it possible.`;
+}
+
+/* ---------- Retest after the last week ---------- */
+
+const RETEST_REST_DAYS = 2;
+
+function cycleNumber() {
+  return (testState.cycles || []).length + 1;
+}
+
+function planFinished() {
+  return Boolean(testState.results) && currentWeek() > PLAN_WEEKS;
+}
+
+// When the rest days after the last workout are over, or an empty text when they already are
+function retestRestText() {
+  const dates = workoutDays().map((day) => day.date).filter(Boolean).sort();
+  if (!dates.length) return '';
+  const [year, month, day] = dates[dates.length - 1].split('-').map(Number);
+  const ready = new Date(year, month - 1, day + RETEST_REST_DAYS + 1);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const left = Math.round((ready - today) / 86400000);
+  if (left <= 0) return '';
+  return `Rest first, so your results show what you can really do. Best day to start: ${left === 1 ? 'tomorrow' : WEEKDAY_NAMES[ready.getDay()]}.`;
+}
+
+function startRetest() {
+  if (!testState.retesting) {
+    testState.retesting = true;
+    testState.testing = { results: {}, activeDay: 1 };
+  }
+  testState.tab = 'test';
+  testState.manual = false;
+  lastMessage = '';
+  saveTestState();
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+// Starts a plan from new results. After a retest, the finished weeks are kept as a cycle to compare with.
+function startPlan(results, message) {
+  const retested = testState.retesting && planFinished();
+  if (retested) {
+    const entries = doneEntries(activePlan());
+    testState.cycles = (testState.cycles || []).concat({
+      results: testState.results,
+      plan: activePlan(),
+      logs: testState.logs,
+      workouts: workoutDays().length,
+      reps: entries.reduce((sum, entry) => sum + repsTotal(entry.actual), 0),
+      finishedOn: todayText()
+    });
+  }
+  testState.results = results;
+  testState.retesting = false;
+  keepMemberPlan();
+  testState.editing = false;
+  testState.planChanged = false;
+  testState.logs = {};
+  testState.tab = retested ? 'compare' : 'home';
+  draft = null;
+  player = null;
+  lastMessage = retested ? '' : message;
+  saveTestState();
+  window.scrollTo({ top: 0 });
+  render();
+}
+
+// Before and after: the results the last plan was built from, against the retest
+function comparePanel() {
+  const cycles = testState.cycles || [];
+  const last = cycles[cycles.length - 1];
+  const rows = TEST_FIELDS.map((field) => ({
+    label: field.label.replace(/^Max /, '').replace(/ score$/, '').replace(/^./, (c) => c.toUpperCase()),
+    before: last.results[field.key],
+    after: testState.results[field.key]
+  }));
+  const better = rows.filter((row) => row.after > row.before).length;
+  const title = better ? `You improved in ${better} of ${rows.length} tests` : 'Your retest is done';
+  const text = better
+    ? `${last.workouts} workouts and ${last.reps.toLocaleString('en')} reps got you here. Great work!`
+    : 'Test results go up and down with sleep, stress and recovery. Your next plan starts from where you are today.';
+  const list = rows.map(({ label, before, after }) => {
+    const change = after - before;
+    const tag = change > 0 ? `<span class="compare-up">+${change}</span>` : change < 0 ? `<span class="compare-down">&minus;${-change}</span>` : '<span class="compare-same">same</span>';
+    return `<li class="record-row"><span>${esc(label)}</span><span class="compare-numbers">${before} → <strong>${after}</strong> ${tag}</span></li>`;
+  }).join('');
+  const started = Object.keys(testState.logs).length || (draft && Object.keys(draft.daysDone || {}).length);
+  return `<div class="grid gap-4">
+    <section class="card text-center">
+      <h3 class="text-2xl font-bold">${esc(title)}</h3>
+      <p class="mt-1 text-gray-600">${esc(text)}</p>
+    </section>
+    <section class="card">
+      <h3 class="font-bold">Before and after</h3>
+      <ul class="record-list mt-2">${list}</ul>
+    </section>
+    ${started ? '' : `<section class="card text-center grid gap-3">
+      <p class="text-gray-600">Your next ${PLAN_WEEKS} weeks are built from these new results. Week 1 is lighter again, so your body can recover before you push on.</p>
+      <button type="button" class="btn-primary player-button" data-tab="home">Go to my new plan</button>
+    </section>`}
+  </div>`;
 }
 
 /* ---------- Testing overview: day tabs, test list, Start testing ---------- */
@@ -123,10 +232,11 @@ function testingPanel() {
   const rows = info.tests.map((test) => {
     const done = testDone(test);
     const result = done ? test.fields.map((key) => results[key]).join(' / ') : '';
+    const previous = previousResult(test);
     return `<li class="plan-row">
       <div class="plan-row-name">${esc(test.name)}${done ? ` <span class="test-done">✓ ${esc(result)}</span>` : ''}</div>
       <ul class="test-how">${test.how.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
-      <div class="plan-row-meta mt-1">${esc(minimumNote(test))}</div>
+      <div class="plan-row-meta mt-1">${previous ? `<strong>${esc(previous)}</strong>` : esc(minimumNote(test))}</div>
     </li>`;
   }).join('');
   const dayDone = testingDayDone(day);
@@ -135,7 +245,8 @@ function testingPanel() {
        <button type="button" class="btn-outline player-button" data-testing="start" data-day="${day}">Test Day ${day} again</button>`
     : `<button type="button" class="btn-primary player-button" data-testing="start" data-day="${day}">START TESTING</button>`;
   return `<div class="grid gap-3">
-    <p class="text-sm text-gray-600">Your plan is built from ${TEST_FIELDS.length} tests over 3 days. Do each testing day on a separate day, so the tests don't tire you out for each other.</p>
+    ${testState.retesting && retestRestText() ? `<div class="message">${esc(retestRestText())}</div>` : ''}
+    <p class="text-sm text-gray-600">${testState.retesting ? `The same ${TEST_FIELDS.length} tests as before, over 3 days. Do them the same way as last time, so you can compare.` : `Your plan is built from ${TEST_FIELDS.length} tests over 3 days.`} Do each testing day on a separate day, so the tests don't tire you out for each other.</p>
     <div class="day-tabs day-tabs-3" role="group" aria-label="Choose a testing day">
       ${TESTING_DAYS.map((item) => `<button type="button" class="day-tab${item.day === day ? ' active' : ''}" aria-pressed="${item.day === day}" data-testing="day" data-day="${item.day}">Day ${item.day}${testingDayDone(item.day) ? ' ✓' : ''}</button>`).join('')}
     </div>
@@ -144,7 +255,7 @@ function testingPanel() {
       <ol class="plan-list">${rows}</ol>
       ${action}
     </section>
-    ${testingComplete() ? '<button type="button" class="btn-primary player-button" data-testing="finish-all">Create my plan</button>' : ''}
+    ${testingComplete() ? `<button type="button" class="btn-primary player-button" data-testing="finish-all">${testState.retesting ? 'See how much I improved' : 'Create my plan'}</button>` : ''}
     <div class="small-actions">
       <button type="button" class="link-button" data-action="enter-all">Enter all results at once</button>
     </div>
@@ -200,7 +311,7 @@ function testerScreen() {
   const test = currentTest();
   const info = `<div class="player-main">
     <ul class="test-how test-how-player">${test.how.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
-    <div class="test-minimum">${esc(minimumNote(test))}</div>
+    <div class="test-minimum">${esc(previousResult(test) || minimumNote(test))}</div>
   </div>`;
   const name = `<div class="player-name">${esc(test.name)}</div>`;
 
@@ -317,18 +428,7 @@ function prepareTest() {
 }
 
 function finishTesting() {
-  testState.results = Object.assign({}, testingState().results);
-  keepMemberPlan();
-  testState.editing = false;
-  testState.planChanged = false;
-  testState.logs = {};
-  testState.tab = 'home';
-  draft = null;
-  player = null;
-  lastMessage = `Testing complete. Your ${PLAN_WEEKS}-week plan is ready: start with week 1, Day 1.`;
-  saveTestState();
-  window.scrollTo({ top: 0 });
-  render();
+  startPlan(Object.assign({}, testingState().results), `Testing complete. Your ${PLAN_WEEKS}-week plan is ready: start with week 1, Day 1.`);
 }
 
 // Handles every testing button. Returns true when it used the click.

@@ -51,11 +51,31 @@ function testingProgressText() {
   return next === 1 ? `3 testing days create your ${PLAN_WEEKS}-week plan` : `Continue with testing Day ${next}`;
 }
 
+// The menu icons move the first time each menu is seen after opening the app, not on every way back to it
+const menusSeen = {};
+function firstLook(menu) {
+  const first = !menusSeen[menu];
+  menusSeen[menu] = true;
+  return first;
+}
+
+// Monday to Sunday, with the training days filled in
+function weekLetters(moving) {
+  return `<span class="week-letters${moving ? ' is-moving' : ''}" role="img" aria-label="${scheduleText()}">${[1, 2, 3, 4, 5, 6, 0].map((weekday, i) => `<span class="${TRAINING_DAYS[weekday] ? 'on' : ''}" style="--i:${i}">${WEEKDAY_NAMES[weekday][0]}</span>`).join('')}</span>`;
+}
+
+// One line of the menu: big icon, title and a few words
+function menuLine(name, title, text, moving) {
+  return `${iconTile(name, 46, moving)}
+    <span class="menu-words"><span class="menu-title">${esc(title)}</span><span class="menu-text">${text}</span></span>`;
+}
+
 // First visit: testing is the only way in, everything else waits for the plan it creates
 function firstTimeMenu() {
-  const step = (name, title, text) => `<div>${iconTile(name, 30)}<div>${title}</div><div class="path-text">${text}</div></div>`;
+  const step = (name, title, text) => `<div>${iconTile(name, 34)}<div>${title}</div><div class="path-text">${text}</div></div>`;
   const arrow = `<div class="path-arrow">${icon('next', 20)}</div>`;
-  const locked = (name, title) => `<div class="lock-tile">${icon(name, 26)}<span>${title}</span></div>`;
+  const moving = firstLook('locked');
+  const locked = (name, title, text) => `<div class="menu-option is-locked">${menuLine(name, title, text, moving)}${icon('lock', 20)}</div>`;
   const testing = Object.keys(testingState().results).length;
   return `<div class="grid gap-4">
     <div>
@@ -65,13 +85,13 @@ function firstTimeMenu() {
     <section class="card">
       <h2 class="text-lg font-bold text-center">How it works</h2>
       <div class="path">
-        ${step('target', 'Test', '3 days')}${arrow}${step('plan', 'Get your plan', 'made for you')}${arrow}${step('progress', 'Train', `${PLAN_WEEKS} weeks`)}
+        ${step('target', 'Test', '3 days')}${arrow}${step('plan', 'Get your plan', 'made for you')}${arrow}${step('pull', 'Train', `${PLAN_WEEKS} weeks`)}
       </div>
     </section>
     <button type="button" class="btn-primary player-button button-icon" data-tab="test">${icon('target')}${testing ? 'Continue testing' : 'Start testing'}</button>
     ${testing ? `<p class="text-sm text-gray-600 text-center">${testingProgressText()}</p>` : ''}
     <p class="tip mt-2">${icon('lock', 18)}<span>Opens after testing</span></p>
-    <div class="lock-grid">${locked('pull', 'Workout')}${locked('calendar', 'Calendar')}${locked('progress', 'Progress')}</div>
+    <div class="menu-grid">${locked('pull', 'Workout', '4 workouts a week')}${locked('calendarCheck', 'Calendar', weekLetters(moving))}${locked('progress', 'Progress', 'Reps, records and stats')}</div>
   </div>`;
 }
 
@@ -83,10 +103,8 @@ function homePanel(plan, weeks) {
   const line = finished
     ? `All ${PLAN_WEEKS} weeks are done, amazing work! ${testState.retesting ? 'Finish your retest to see how much you improved.' : retestRestText() || 'Time to see how much you improved.'}`
     : status.rest ? `${status.title}.` : `Today: Day ${status.next}.`;
-  const option = (target, name, title, text) => `<button type="button" class="menu-option" ${target}>
-    ${iconTile(name, 30)}
-    <span class="menu-words"><span class="menu-title">${esc(title)}</span><span class="menu-text">${esc(text)}</span></span>
-  </button>`;
+  const moving = firstLook('open');
+  const option = (target, name, title, text) => `<button type="button" class="menu-option" ${target}>${menuLine(name, title, text, moving)}</button>`;
   return `<div class="grid gap-4">
     <section class="card text-center">
       <div class="menu-week">${finished ? 'Plan complete' : `${cycleNumber() > 1 ? `Cycle ${cycleNumber()} · ` : ''}Week ${week} of ${PLAN_WEEKS}`}</div>
@@ -96,7 +114,7 @@ function homePanel(plan, weeks) {
       ${finished
     ? option('data-action="start-retest"', 'target', testState.retesting ? 'Continue your retest' : 'Start your retest', testState.retesting ? `${TESTING_DAYS.filter((item) => testingDayDone(item.day)).length} of ${TESTING_DAYS.length} testing days done` : 'The same tests again, then your next plan')
     : option('data-tab="week"', 'pull', 'Let\'s Workout', status.rest ? `Next up: Day ${status.next}` : 'Start today\'s workout')}
-      ${option('data-tab="plan"', 'calendar', 'Workout Calendar', scheduleText())}
+      ${option('data-tab="plan"', 'calendarCheck', 'Workout Calendar', weekLetters(moving))}
       ${option('data-tab="progress"', 'progress', 'Your Progress', 'Reps, records and stats')}
     </div>
   </div>`;

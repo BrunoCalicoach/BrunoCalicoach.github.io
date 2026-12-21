@@ -53,24 +53,25 @@ function testingProgressText() {
 
 // First visit: testing is the only way in, everything else waits for the plan it creates
 function firstTimeMenu() {
-  const locked = (title, text) => `<button type="button" class="menu-option" disabled aria-disabled="true">
-    <span class="menu-title">${esc(title)}</span>
-    <span class="menu-text">${esc(text)}</span>
-  </button>`;
+  const step = (name, title, text) => `<div>${iconTile(name, 30)}<div>${title}</div><div class="path-text">${text}</div></div>`;
+  const arrow = `<div class="path-arrow">${icon('next', 20)}</div>`;
+  const locked = (name, title) => `<div class="lock-tile">${icon(name, 26)}<span>${title}</span></div>`;
+  const testing = Object.keys(testingState().results).length;
   return `<div class="grid gap-4">
-    <section class="card text-center">
-      <div class="menu-week">Welcome</div>
-      <p class="mt-1 text-gray-600">Your plan is built from your own test results. Test yourself first, and your workouts, calendar and progress unlock.</p>
-    </section>
-    <div class="menu-grid">
-      <button type="button" class="menu-option menu-option-main" data-tab="test">
-        <span class="menu-title">Start testing</span>
-        <span class="menu-text">${testingProgressText()}</span>
-      </button>
-      ${locked('Let\'s Workout', 'Unlocks after testing')}
-      ${locked('Workout Calendar', 'Unlocks after testing')}
-      ${locked('Your Progress', 'Unlocks after testing')}
+    <div>
+      <div class="menu-kicker">9-WEEK CHALLENGE</div>
+      <h1 class="menu-welcome">Welcome!</h1>
     </div>
+    <section class="card">
+      <h2 class="text-lg font-bold text-center">How it works</h2>
+      <div class="path">
+        ${step('target', 'Test', '3 days')}${arrow}${step('plan', 'Get your plan', 'made for you')}${arrow}${step('progress', 'Train', `${PLAN_WEEKS} weeks`)}
+      </div>
+    </section>
+    <button type="button" class="btn-primary player-button button-icon" data-tab="test">${icon('target')}${testing ? 'Continue testing' : 'Start testing'}</button>
+    ${testing ? `<p class="text-sm text-gray-600 text-center">${testingProgressText()}</p>` : ''}
+    <p class="tip mt-2">${icon('lock', 18)}<span>Opens after testing</span></p>
+    <div class="lock-grid">${locked('pull', 'Workout')}${locked('calendar', 'Calendar')}${locked('progress', 'Progress')}</div>
   </div>`;
 }
 
@@ -81,10 +82,10 @@ function homePanel(plan, weeks) {
   const status = finished ? null : todayStatus();
   const line = finished
     ? `All ${PLAN_WEEKS} weeks are done, amazing work! ${testState.retesting ? 'Finish your retest to see how much you improved.' : retestRestText() || 'Time to see how much you improved.'}`
-    : status.rest ? `${status.title}. Next up: Day ${status.next}.` : `Today: Week ${week}, Day ${status.next}.`;
-  const option = (tab, title, text) => `<button type="button" class="menu-option" data-tab="${tab}">
-    <span class="menu-title">${esc(title)}</span>
-    <span class="menu-text">${esc(text)}</span>
+    : status.rest ? `${status.title}.` : `Today: Day ${status.next}.`;
+  const option = (target, name, title, text) => `<button type="button" class="menu-option" ${target}>
+    ${iconTile(name, 30)}
+    <span class="menu-words"><span class="menu-title">${esc(title)}</span><span class="menu-text">${esc(text)}</span></span>
   </button>`;
   return `<div class="grid gap-4">
     <section class="card text-center">
@@ -92,12 +93,11 @@ function homePanel(plan, weeks) {
       <p class="mt-1 text-gray-600">${esc(line)}</p>
     </section>
     <div class="menu-grid">
-      ${finished ? `<button type="button" class="menu-option" data-action="start-retest">
-        <span class="menu-title">${testState.retesting ? 'Continue your retest' : 'Start your retest'}</span>
-        <span class="menu-text">${testState.retesting ? `${TESTING_DAYS.filter((item) => testingDayDone(item.day)).length} of ${TESTING_DAYS.length} testing days done` : 'The same tests again, then your next plan'}</span>
-      </button>` : option('week', 'Let\'s Workout', 'Start today\'s workout')}
-      ${option('plan', 'Workout Calendar', `Every week of your plan · training ${scheduleText()}`)}
-      ${option('progress', 'Your Progress', 'Your reps, records and stats so far')}
+      ${finished
+    ? option('data-action="start-retest"', 'target', testState.retesting ? 'Continue your retest' : 'Start your retest', testState.retesting ? `${TESTING_DAYS.filter((item) => testingDayDone(item.day)).length} of ${TESTING_DAYS.length} testing days done` : 'The same tests again, then your next plan')
+    : option('data-tab="week"', 'pull', 'Let\'s Workout', status.rest ? `Next up: Day ${status.next}` : 'Start today\'s workout')}
+      ${option('data-tab="plan"', 'calendar', 'Workout Calendar', scheduleText())}
+      ${option('data-tab="progress"', 'progress', 'Your Progress', 'Reps, records and stats')}
     </div>
   </div>`;
 }
@@ -105,6 +105,7 @@ function homePanel(plan, weeks) {
 // Shown above the day's workout when today is a rest day, until the athlete chooses to train anyway
 function restNotice(status) {
   return `<section class="card text-center grid gap-3">
+    <span class="icon-tile icon-tile-big mx-auto">${icon('moon', 40)}</span>
     <h3 class="text-xl font-bold">${esc(status.title)}</h3>
     <p class="text-gray-600">${esc(status.text)}</p>
     <button type="button" class="btn-primary player-button" data-action="train-anyway">Train anyway: Day ${status.next}</button>
@@ -151,8 +152,8 @@ function workoutDays() {
   return list;
 }
 
-function statTile(value, label) {
-  return `<div class="stat"><div class="stat-value">${esc(value)}</div><div class="stat-label">${esc(label)}</div></div>`;
+function statTile(name, value, label) {
+  return `<div class="stat"><div class="stat-icon">${icon(name, 22)}</div><div class="stat-value">${esc(value)}</div><div class="stat-label">${esc(label)}</div></div>`;
 }
 
 function progressPanel(plan) {
@@ -211,24 +212,24 @@ function progressPanel(plan) {
   return `<div class="grid gap-4">
     ${compare}
     <div class="stat-grid">
-      ${statTile(String(days.length), days.length === 1 ? 'workout done' : 'workouts done')}
-      ${statTile(total.toLocaleString('en'), 'total reps')}
-      ${statTile(minutes ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : '–', 'training time')}
-      ${statTile(`${Math.min(currentWeek(), PLAN_WEEKS)}/${PLAN_WEEKS}`, 'current week')}
+      ${statTile('check', String(days.length), days.length === 1 ? 'workout done' : 'workouts done')}
+      ${statTile('pull', total.toLocaleString('en'), 'total reps')}
+      ${statTile('clock', minutes ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : '–', 'training time')}
+      ${statTile('calendar', `${Math.min(currentWeek(), PLAN_WEEKS)}/${PLAN_WEEKS}`, 'current week')}
     </div>
     <section class="card">
-      <h3 class="font-bold">Reps by exercise</h3>
+      <h3 class="font-bold title-icon">${icon('pull', 20)}Reps by exercise</h3>
       <ul class="record-list mt-2">${movements.map(([name, n]) => `<li class="record-row"><span>${esc(name)}</span><strong>${n.toLocaleString('en')}</strong></li>`).join('')}</ul>
     </section>
     <section class="card">
-      <h3 class="font-bold">Reps per week</h3>
+      <h3 class="font-bold title-icon">${icon('progress', 20)}Reps per week</h3>
       <div class="grid gap-2 mt-3">${bars}</div>
     </section>
-    ${records ? `<section class="card"><h3 class="font-bold">Best first sets</h3><ul class="record-list mt-2">${records}</ul></section>` : ''}
+    ${records ? `<section class="card"><h3 class="font-bold title-icon">${icon('trophy', 20)}Best first sets</h3><ul class="record-list mt-2">${records}</ul></section>` : ''}
     <section class="card">
-      <h3 class="font-bold">Did you know?</h3>
+      <h3 class="font-bold title-icon">${icon('info', 20)}Did you know?</h3>
       <ul class="fact-list mt-2">${facts.map((fact) => `<li>${esc(fact)}</li>`).join('')}</ul>
     </section>
-    ${recent ? `<section class="card"><h3 class="font-bold">Recent workouts</h3><ul class="record-list mt-2">${recent}</ul></section>` : ''}
+    ${recent ? `<section class="card"><h3 class="font-bold title-icon">${icon('calendar', 20)}Recent workouts</h3><ul class="record-list mt-2">${recent}</ul></section>` : ''}
   </div>`;
 }

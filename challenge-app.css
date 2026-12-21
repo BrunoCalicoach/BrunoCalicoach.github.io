@@ -77,16 +77,15 @@ html[data-theme="dark"] .test-warning{ background:#3b2f12; color:#fcd34d; }
 .menu-week{ font-size:1.5rem; font-weight:800; }
 .menu-grid{ display:grid; gap:12px; }
 .menu-option{
-  display:flex; flex-direction:column; align-items:flex-start; gap:4px;
-  width:100%; text-align:left; padding:20px; min-height:84px;
+  display:flex; align-items:center; gap:16px;
+  width:100%; text-align:left; padding:16px; min-height:84px;
   border-radius:18px; border:1px solid #ececec; background:#ffffff;
 }
 .menu-option:not(:disabled):hover{ border-color:#008080; }
-.menu-option-main, .menu-grid .menu-option:first-child:not(:disabled){
+.menu-grid .menu-option:first-child:not(:disabled){
   background:#008080; border-color:#008080; color:#ffffff;
 }
-.menu-option-main .menu-text, .menu-grid .menu-option:first-child:not(:disabled) .menu-text{ color:rgba(255,255,255,0.85); }
-.menu-option:disabled{ opacity:0.45; cursor:not-allowed; }
+.menu-grid .menu-option:first-child:not(:disabled) .menu-text{ color:rgba(255,255,255,0.85); }
 .menu-title{ font-size:1.25rem; font-weight:800; }
 .menu-text{ font-size:0.9rem; color:#6b7280; }
 
@@ -1416,3 +1415,85 @@ html[data-theme="dark"] .account-status.is-access{ color:#fcd34d; }
 .consent-points li{ display:grid; gap:2px; }
 .consent-check{ display:flex; gap:12px; align-items:flex-start; font-weight:600; cursor:pointer; }
 .consent-check input{ width:24px; height:24px; flex:none; accent-color:#008080; }
+
+/* ---------- Icons and the simpler screens ---------- */
+
+.icon{ display:block; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.icon .head{ fill:currentColor; stroke:none; }
+.icon-tile{ display:grid; place-items:center; flex:none; width:52px; height:52px; border-radius:15px; background:#d9efef; color:#006666; }
+.icon-tile-big{ width:84px; height:84px; border-radius:24px; }
+.icon-button{ width:44px; height:44px; padding:0; display:grid; place-items:center; flex:none; }
+.title-icon{ display:flex; align-items:center; gap:8px; }
+.title-icon .icon,.tip .icon,.test-chip .icon,.stat-icon{ color:#006666; }
+.button-icon{ display:flex; align-items:center; justify-content:center; gap:10px; }
+.tip{ display:flex; align-items:center; gap:10px; font-size:14px; color:#4b5563; }
+
+.theme-toggle{ width:44px; height:44px; padding:0; display:grid; place-items:center; flex:none; }
+.theme-toggle[hidden]{ display:none; }
+/* Inside the app the big header becomes a plain bar */
+html.has-plan .hero{ background:#111318; }
+
+.menu-kicker{ font-size:14px; font-weight:700; color:#006666; }
+.menu-welcome{ font-size:2rem; font-weight:800; line-height:1.2; }
+.menu-words{ display:grid; gap:2px; min-width:0; }
+.menu-grid .menu-option:first-child .icon-tile{ background:rgba(255,255,255,0.16); color:#ffffff; }
+
+.path{ display:grid; grid-template-columns:1fr 20px 1fr 20px 1fr; text-align:center; font-size:14px; font-weight:600; line-height:1.3; margin-top:16px; }
+.path .icon-tile{ width:56px; height:56px; margin:0 auto 8px; }
+.path-arrow{ padding-top:18px; color:#9ca3af; }
+.path-text{ font-weight:500; color:#4b5563; }
+.lock-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.lock-tile{ display:grid; justify-items:center; gap:8px; padding:16px 6px; border-radius:16px; border:1px solid #e5e7eb; background:#eceef1; color:#6b7280; font-size:14px; font-weight:600; }
+
+.card.test-card{ padding:4px 16px; }
+.test-row{ display:flex; align-items:center; gap:14px; padding:14px 0; }
+.test-row + .test-row{ border-top:1px solid #e5e7eb; }
+.test-row-text{ flex:1; min-width:0; }
+.test-row-name{ font-size:17px; font-weight:700; line-height:1.3; }
+.test-row-line{ font-size:14px; color:#4b5563; }
+.test-row-line .test-done{ margin:0; font-size:15px; }
+.test-row-check{ color:#047857; }
+
+.test-progress{ display:flex; gap:6px; flex:1; }
+.test-progress i{ height:6px; flex:1; border-radius:9px; background:#d1d5db; }
+.test-progress i.on{ background:#008080; }
+.player-where.test-where{ flex:none; }
+.player > .player-name{ font-size:24px; font-weight:800; line-height:1.2; }
+@media (max-width:640px){ .player-media.player-media-wide video{ width:100%; height:100%; aspect-ratio:auto; object-position:50% 25%; } }
+.test-steps{ display:grid; gap:10px; width:100%; max-width:520px; margin:0 auto; }
+.test-steps li{ display:flex; align-items:center; gap:12px; font-size:16px; font-weight:500; line-height:1.3; }
+.test-step-number{ display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:50%; background:#d9efef; color:#006666; font-size:14px; font-weight:800; }
+.test-chips{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.test-chip{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border-radius:99px; border:1px solid transparent; font-size:14px; font-weight:600; }
+button.test-chip{ border-color:#d1d5db; background:#ffffff; }
+
+.plan-row{ display:flex; align-items:center; gap:12px; }
+.plan-row .icon-tile{ width:44px; height:44px; border-radius:13px; }
+.plan-row-words{ min-width:0; }
+.stat-icon{ display:grid; justify-items:center; margin-bottom:4px; }
+.checkin-ends{ display:flex; justify-content:space-between; font-size:13px; color:#4b5563; margin-top:4px; }
+
+html[data-theme="dark"] .icon-tile,
+html[data-theme="dark"] .test-step-number{ background:#0d3b3d; color:#7fdcdc; }
+html[data-theme="dark"] .title-icon .icon,
+html[data-theme="dark"] .tip .icon,
+html[data-theme="dark"] .test-chip .icon,
+html[data-theme="dark"] .stat-icon,
+html[data-theme="dark"] .menu-kicker{ color:#5cc9c9; }
+html[data-theme="dark"] .menu-grid .menu-option:first-child .icon-tile{ background:rgba(255,255,255,0.16); color:#ffffff; }
+html[data-theme="dark"] .tip,
+html[data-theme="dark"] .path-text,
+html[data-theme="dark"] .test-row-line,
+html[data-theme="dark"] .checkin-ends{ color:#a7afbc; }
+html[data-theme="dark"] .test-row + .test-row{ border-color:#2d323c; }
+html[data-theme="dark"] .test-row-check{ color:#34d399; }
+html[data-theme="dark"] .test-progress i{ background:#2f343e; }
+html[data-theme="dark"] .test-progress i.on{ background:#4db8b8; }
+html[data-theme="dark"] .lock-tile{ background:#16181e; border-color:#23262e; color:#949cab; }
+html[data-theme="dark"] button.test-chip{ background:#1c1f26; border-color:#4b5563; }
+
+@media (max-height:700px){
+  .test-steps{ gap:6px; }
+  .test-steps li{ font-size:15px; }
+  .player > .player-name{ font-size:20px; }
+}

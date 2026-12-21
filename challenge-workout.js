@@ -275,13 +275,13 @@ function lastSetScreen(step) {
     <button type="button" class="btn-primary player-button" data-workout="finish">Finish workout</button>`;
 }
 
-function checkRow(key, question, max) {
+function checkRow(key, name, question, max, low, high) {
   const value = player.check[key];
   let buttons = '';
   for (let n = 1; n <= max; n += 1) {
     buttons += `<button type="button" class="checkin-button${n === value ? ' active' : ''}" aria-pressed="${n === value}" data-workout="check" data-key="${key}" data-value="${n}">${n}</button>`;
   }
-  return `<div role="group" aria-label="${esc(question)}"><div class="checkin-label">${esc(question)}</div><div class="checkin-row">${buttons}</div></div>`;
+  return `<div role="group" aria-label="${esc(question)} 1 is ${low}, ${max} is ${high}"><div class="checkin-label title-icon">${icon(name, 20)}${esc(question)}</div><div class="checkin-row">${buttons}</div><div class="checkin-ends" aria-hidden="true"><span>${low}</span><span>${high}</span></div></div>`;
 }
 
 function reviewScreen(context) {
@@ -292,14 +292,14 @@ function reviewScreen(context) {
       <h2 class="text-2xl font-bold">Workout complete</h2>
       <p class="player-count mt-1">Total time ${clock((player.finishedAt - player.startedAt) / 1000)}</p>
     </div>
-    ${checkRow('effort', 'How hard was this session? 1 very easy, 10 maximum', 10)}
-    ${checkRow('energy', 'Energy today: 1 very low, 5 very high', 5)}
-    ${checkRow('sleep', 'Sleep last night: 1 very badly, 5 very well', 5)}
+    ${checkRow('effort', 'flame', 'How hard was it?', 10, 'very easy', 'maximum')}
+    ${checkRow('energy', 'bolt', 'Your energy today', 5, 'very low', 'very high')}
+    ${checkRow('sleep', 'moon', 'Sleep last night', 5, 'very bad', 'very good')}
     <div>
-      <div class="checkin-label">Anything too easy? Tap to mark it</div>
+      <div class="checkin-label title-icon">${icon('check', 20)}Anything too easy? Tap it</div>
       <div class="easy-chips">${adaptive.map((exercise) => `<button type="button" class="easy-chip${draft.ex[exercise.id].tooEasy ? ' active' : ''}" aria-pressed="${!!draft.ex[exercise.id].tooEasy}" data-workout="easy" data-ex="${exercise.id}">${esc(exercise.name)}</button>`).join('')}</div>
     </div>
-    <button type="button" class="btn-primary player-button" data-workout="save"${done ? '' : ' disabled'}>${done ? 'Save workout' : 'Answer the 3 questions to save'}</button>
+    <button type="button" class="btn-primary player-button" data-workout="save"${done ? '' : ' disabled'}>${done ? 'Save workout' : 'Rate all 3 to save'}</button>
   </div>`;
 }
 

@@ -234,8 +234,12 @@ function weekPanel(plan, weeks) {
     const restPart = rest.every ? `one round ${restText(rest)}` : `rest ${restText(rest)}`;
     const meta = circuit ? `${sets} rounds` : `${sets} ${word} · ${restPart}`;
     return `${heading}<li class="plan-row">
-      <div class="plan-row-name">${esc(exercise.name)}</div>
-      <div><span class="plan-row-target">${esc(goal)}</span> <span class="plan-row-meta">· ${esc(meta)}${exercise.tempo ? ' · tempo 0-1-3' : ''}</span></div>
+      ${iconTile(exerciseIcon(exercise), 26)}
+      <div class="plan-row-words">
+        <div class="plan-row-name">${esc(exercise.name)}</div>
+        <div class="plan-row-target">${esc(goal)}</div>
+        <div class="plan-row-meta">${esc(meta)}${exercise.tempo ? ' · tempo 0-1-3' : ''}</div>
+      </div>
     </li>`;
   }).join('');
   const circuitNote = circuit
@@ -399,7 +403,7 @@ function render() {
   }
   const plan = activePlan();
   const showForm = needsResults();
-  document.documentElement.classList.toggle('has-plan', !showForm);
+  document.documentElement.classList.add('has-plan');
   const weeks = runPlan(plan, testState.logs);
   const baseline = runPlan(plan, {});
   const week = currentWeek();
@@ -451,7 +455,7 @@ function render() {
     </details>
     ${lastMessage ? `<div class="message" role="status">${esc(lastMessage)}</div>` : ''}
     ${tab === 'home' ? '' : `<div class="screen-bar">
-      <button type="button" class="back-button" data-tab="${tab === 'why' ? 'plan' : 'home'}" ${testState.editing ? 'data-action="cancel-edit"' : ''}>&lsaquo; ${tab === 'why' ? 'Calendar' : 'Menu'}</button>
+      <button type="button" class="back-button icon-button" data-tab="${tab === 'why' ? 'plan' : 'home'}" ${testState.editing ? 'data-action="cancel-edit"' : ''} aria-label="Back to ${tab === 'why' ? 'the calendar' : 'the menu'}">${icon('back', 22)}</button>
       <h2 class="screen-title">${esc(titles[tab])}</h2>
     </div>`}
     ${tab === 'plan' ? resultsSummary() : ''}
@@ -608,7 +612,9 @@ testApp.addEventListener('change', (event) => {
 const themeToggle = document.getElementById('theme-toggle');
 
 function showThemeLabel() {
-  themeToggle.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode';
+  const dark = document.documentElement.dataset.theme === 'dark';
+  themeToggle.innerHTML = icon(dark ? 'sun' : 'moon', 22);
+  themeToggle.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
 }
 
 themeToggle.addEventListener('click', () => {

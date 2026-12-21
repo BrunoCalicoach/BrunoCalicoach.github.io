@@ -2,12 +2,14 @@
 // Loaded after challenge-workout.js (beeps, clock, video) and before challenge-test.js (testState, render...).
 
 // Edit the tests, their order and their explanations here. `fields` are the TEST_FIELDS keys a test fills in.
+// `steps` are the short version on the test screen, `how` is what the Full rules button opens.
 const TESTING_DAYS = [
   {
     day: 1,
     tests: [
       {
-        type: 'max', name: 'Max pull-ups without stopping + with stopping', fields: ['pullNo', 'pull'],
+        type: 'max', name: 'Max pull-ups', icon: 'pull', line: 'As many as you can',
+        steps: ['Go to your max without stopping', 'Rest on the bar and add more reps', 'Enter both numbers below'], fields: ['pullNo', 'pull'],
         how: [
           'Do as many pull-ups as you can without stopping, and remember that number.',
           'Then keep going: rest while still hanging on the bar, and add reps until you cannot do another one.',
@@ -15,7 +17,8 @@ const TESTING_DAYS = [
         ]
       },
       {
-        type: 'beep', name: 'Dips beep test', fields: ['beepDip'], every: 45,
+        type: 'beep', name: 'Dip beep test', icon: 'dip', line: '+1 rep every 45 seconds',
+        steps: ['Round 1 is 1 rep, every round adds 1', 'A new round starts every 45 seconds', 'Can\'t finish in time? Tap End test'], fields: ['beepDip'], every: 45,
         how: [
           'A new round starts every 45 seconds. Round 1 is 1 dip, round 2 is 2 dips, and every round adds 1 rep.',
           'Do the round\'s reps, then rest for what is left of the 45 seconds.',
@@ -23,7 +26,8 @@ const TESTING_DAYS = [
         ]
       },
       {
-        type: 'single', name: 'Max bodyweight rows without stopping', fields: ['rows'],
+        type: 'single', name: 'Max bodyweight rows', icon: 'row', line: 'As many as you can',
+        steps: ['Go to your max without stopping', 'Enter your reps below'], fields: ['rows'],
         how: ['Do as many bodyweight rows as you can without stopping.', 'Enter the number of reps you did in a row.']
       }
     ]
@@ -32,7 +36,8 @@ const TESTING_DAYS = [
     day: 2,
     tests: [
       {
-        type: 'max', name: 'Max push-ups without stopping + with stopping', fields: ['pushNo', 'push'],
+        type: 'max', name: 'Max push-ups', icon: 'push', line: 'As many as you can',
+        steps: ['Go to your max without stopping', 'Rest up to 3 sec at the top, add more reps', 'Enter both numbers below'], fields: ['pushNo', 'push'],
         how: [
           'Do as many push-ups as you can without stopping, and remember that number.',
           'Then keep going: you may rest in the top position, for no more than 3 seconds at a time, until you cannot do another one.',
@@ -40,7 +45,8 @@ const TESTING_DAYS = [
         ]
       },
       {
-        type: 'beep', name: 'Pull-up beep test', fields: ['beepPull'], every: 60,
+        type: 'beep', name: 'Pull-up beep test', icon: 'pull', line: '+1 rep every 60 seconds',
+        steps: ['Round 1 is 1 rep, every round adds 1', 'A new round starts every 60 seconds', 'Can\'t finish in time? Tap End test'], fields: ['beepPull'], every: 60,
         how: [
           'A new round starts every 60 seconds. Round 1 is 1 pull-up, round 2 is 2 pull-ups, and every round adds 1 rep.',
           'Do the round\'s reps, then rest for what is left of the 60 seconds.',
@@ -53,7 +59,8 @@ const TESTING_DAYS = [
     day: 3,
     tests: [
       {
-        type: 'max', name: 'Max dips without stopping + with stopping', fields: ['dipNo', 'dip'],
+        type: 'max', name: 'Max dips', icon: 'dip', line: 'As many as you can',
+        steps: ['Go to your max without stopping', 'Rest up to 3 sec at the top, add more reps', 'Enter both numbers below'], fields: ['dipNo', 'dip'],
         how: [
           'Do as many dips as you can without stopping, and remember that number.',
           'Then keep going: you may rest in the top position, for no more than 3 seconds at a time, until you cannot do another one.',
@@ -61,11 +68,13 @@ const TESTING_DAYS = [
         ]
       },
       {
-        type: 'single', name: 'Max neutral grip pull-ups without stopping', fields: ['neutral'],
+        type: 'single', name: 'Max neutral grip pull-ups', icon: 'pull', line: 'As many as you can',
+        steps: ['Go to your max without stopping', 'Enter your reps below'], fields: ['neutral'],
         how: ['Do as many neutral grip pull-ups as you can without stopping.', 'Enter the number of reps you did in a row.']
       },
       {
-        type: 'beep', name: 'Push-up beep test', fields: ['beepPush'], every: 30,
+        type: 'beep', name: 'Push-up beep test', icon: 'push', line: '+1 rep every 30 seconds',
+        steps: ['Round 1 is 1 rep, every round adds 1', 'A new round starts every 30 seconds', 'Can\'t finish in time? Tap End test'], fields: ['beepPush'], every: 30,
         how: [
           'A new round starts every 30 seconds. Round 1 is 1 push-up, round 2 is 2 push-ups, and every round adds 1 rep.',
           'Do the round\'s reps, then rest for what is left of the 30 seconds.',
@@ -112,6 +121,11 @@ function testingComplete() {
 function previousResult(test) {
   if (!testState.retesting) return '';
   return `Last time: ${test.fields.map((key) => (test.type === 'beep' ? 'round ' : '') + testState.results[key]).join(' / ')}`;
+}
+
+// The number to know during the test, short enough for a small label
+function goalText(test) {
+  return previousResult(test) || `Minimum ${test.type === 'beep' ? 'round ' : ''}${test.fields.map(minimumOf).join(' / ')}`;
 }
 
 function minimumNote(test) {
@@ -208,6 +222,7 @@ function comparePanel() {
   const started = Object.keys(testState.logs).length || (draft && Object.keys(draft.daysDone || {}).length);
   return `<div class="grid gap-4">
     <section class="card text-center">
+      <span class="icon-tile icon-tile-big mx-auto mb-3">${icon(better ? 'trophy' : 'check', 40)}</span>
       <h3 class="text-2xl font-bold">${esc(title)}</h3>
       <p class="mt-1 text-gray-600">${esc(text)}</p>
     </section>
@@ -231,30 +246,30 @@ function testingPanel() {
   const results = state.results;
   const rows = info.tests.map((test) => {
     const done = testDone(test);
-    const result = done ? test.fields.map((key) => results[key]).join(' / ') : '';
-    const previous = previousResult(test);
-    return `<li class="plan-row">
-      <div class="plan-row-name">${esc(test.name)}${done ? ` <span class="test-done">✓ ${esc(result)}</span>` : ''}</div>
-      <ul class="test-how">${test.how.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
-      <div class="plan-row-meta mt-1">${previous ? `<strong>${esc(previous)}</strong>` : esc(minimumNote(test))}</div>
+    const line = done ? test.fields.map((key) => results[key]).join(' / ') : previousResult(test) || test.line;
+    return `<li class="test-row">
+      ${iconTile(test.icon, 32)}
+      <div class="test-row-text">
+        <div class="test-row-name">${esc(test.name)}</div>
+        <div class="test-row-line">${done ? `<span class="test-done">${esc(line)}</span>` : esc(line)}</div>
+      </div>
+      ${done ? `<span class="test-row-check" role="img" aria-label="Done">${icon('check', 22)}</span>` : ''}
     </li>`;
   }).join('');
   const dayDone = testingDayDone(day);
   const action = dayDone
-    ? `<p class="done-note">Testing Day ${day} is done.</p>
-       <button type="button" class="btn-outline player-button" data-testing="start" data-day="${day}">Test Day ${day} again</button>`
-    : `<button type="button" class="btn-primary player-button" data-testing="start" data-day="${day}">START TESTING</button>`;
+    ? `<button type="button" class="btn-outline player-button" data-testing="start" data-day="${day}">Test Day ${day} again</button>`
+    : `<button type="button" class="btn-primary player-button" data-testing="start" data-day="${day}">Start Day ${day}</button>`;
   return `<div class="grid gap-3">
     ${testState.retesting && retestRestText() ? `<div class="message">${esc(retestRestText())}</div>` : ''}
-    <p class="text-sm text-gray-600">${testState.retesting ? `The same ${TEST_FIELDS.length} tests as before, over 3 days. Do them the same way as last time, so you can compare.` : `Your plan is built from ${TEST_FIELDS.length} tests over 3 days.`} Do each testing day on a separate day, so the tests don't tire you out for each other.</p>
     <div class="day-tabs day-tabs-3" role="group" aria-label="Choose a testing day">
       ${TESTING_DAYS.map((item) => `<button type="button" class="day-tab${item.day === day ? ' active' : ''}" aria-pressed="${item.day === day}" data-testing="day" data-day="${item.day}">Day ${item.day}${testingDayDone(item.day) ? ' ✓' : ''}</button>`).join('')}
     </div>
-    <section class="card grid gap-3">
-      <h3 class="text-xl font-bold">Testing – Day ${day}</h3>
-      <ol class="plan-list">${rows}</ol>
-      ${action}
+    <section class="card test-card">
+      <ol class="test-list">${rows}</ol>
     </section>
+    <p class="tip">${icon('calendar', 20)}<span>${testState.retesting ? 'Do the tests the same way as last time, each day on a separate day.' : 'Do each testing day on a separate day.'}</span></p>
+    ${action}
     ${testingComplete() ? `<button type="button" class="btn-primary player-button" data-testing="finish-all">${testState.retesting ? 'See how much I improved' : 'Create my plan'}</button>` : ''}
     <div class="small-actions">
       <button type="button" class="link-button" data-action="enter-all">Enter all results at once</button>
@@ -270,9 +285,23 @@ function currentTest() {
 
 function testerTop() {
   const count = TESTING_DAYS[tester.day - 1].tests.length;
+  const parts = Array.from({ length: count }, (_, i) => `<i${i <= tester.index ? ' class="on"' : ''}></i>`).join('');
   return `<div class="player-top">
-    <span class="player-where">Testing · Day ${tester.day} · Test ${tester.index + 1} of ${count}</span>
-    <button type="button" class="player-exit" data-testing="exit">Exit</button>
+    <span class="test-progress" aria-hidden="true">${parts}</span>
+    <span class="player-where test-where" aria-label="Test ${tester.index + 1} of ${count}">${tester.index + 1} of ${count}</span>
+    <button type="button" class="player-exit icon-button" data-testing="exit" aria-label="Exit">${icon('close', 20)}</button>
+  </div>`;
+}
+
+// Everything the short steps leave out, on top of the test screen
+function rulesCard(test) {
+  return `<div class="player-confirm" role="dialog" aria-modal="true" aria-label="Full rules">
+    <div class="card grid gap-3">
+      <h3 class="text-xl font-bold">${esc(test.name)}</h3>
+      <ul class="test-how">${test.how.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
+      <p class="test-minimum">${esc(minimumNote(test))}</p>
+      <button type="button" class="btn-primary" data-testing="rules">Got it</button>
+    </div>
   </div>`;
 }
 
@@ -292,27 +321,27 @@ function lowWarning(test) {
   const low = test.fields.filter((key) => (tester.values[key] || 0) < minimumOf(key));
   if (!low.length || !tester.warned) return '';
   return `<div class="test-warning" role="alert">
-    Below the minimum of ${low.map((key) => minimumOf(key)).join(' and ')}. Your plan will be built from the minimum, not from this result.
-    Make the exercise easier, for example with a resistance band, so you can reach the minimum in training.
+    Below the minimum of ${low.map((key) => minimumOf(key)).join(' and ')}. Your plan will use the minimum, so train with a resistance band until you reach it.
   </div>`;
 }
 
 function entryBlock(test, title) {
   const labels = test.type === 'max' ? MAX_LABELS : [''];
   return `<div class="player-adjust">
-    <div class="adjust-title">${esc(title)}</div>
+    ${title ? `<div class="adjust-title">${esc(title)}</div>` : ''}
     <div class="adjust-row">${test.fields.map((key, i) => testStepper(key, labels[i])).join('')}</div>
   </div>
   ${lowWarning(test)}
-  <button type="button" class="btn-primary player-button" data-testing="save">${tester.warned ? 'Save anyway' : 'SAVE RESULT'}</button>`;
+  <button type="button" class="btn-primary player-button" data-testing="save">${tester.warned ? 'Save anyway' : 'Save result'}</button>`;
 }
 
 function testerScreen() {
   const test = currentTest();
-  const info = `<div class="player-main">
-    <ul class="test-how test-how-player">${test.how.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>
-    <div class="test-minimum">${esc(previousResult(test) || minimumNote(test))}</div>
-  </div>`;
+  const info = `<ol class="test-steps">${test.steps.map((line, i) => `<li><span class="test-step-number">${i + 1}</span>${esc(line)}</li>`).join('')}</ol>
+    <div class="test-chips">
+      <span class="test-chip">${icon('target', 18)}${esc(goalText(test))}</span>
+      <button type="button" class="test-chip" data-testing="rules">${icon('info', 18)}Full rules</button>
+    </div>`;
   const name = `<div class="player-name">${esc(test.name)}</div>`;
 
   if (tester.phase === 'rest') {
@@ -320,6 +349,7 @@ function testerScreen() {
     const last = !next;
     return `${testerTop()}
       <div class="player-rest">
+        <span class="icon-tile icon-tile-big">${icon(last ? 'trophy' : 'check', 44)}</span>
         <div class="rest-label">Result saved</div>
         <div class="rest-status">${last ? `Testing Day ${tester.day} is done. Great work!` : 'Rest at least 3 to 5 minutes before the next test.'}</div>
       </div>
@@ -328,15 +358,17 @@ function testerScreen() {
   }
   if (test.type !== 'beep') {
     return `${testerTop()}${name}
-      <div class="player-media player-media-small">${playerMedia(test)}</div>
-      ${info}
-      ${entryBlock(test, test.type === 'max' ? 'Your reps' : 'Reps without stopping')}`;
+      <div class="player-media player-media-wide">${playerMedia(test)}</div>
+      ${tester.warned ? '' : info}
+      ${entryBlock(test, test.type === 'max' ? '' : 'Reps without stopping')}
+      ${tester.rules ? rulesCard(test) : ''}`;
   }
   if (tester.phase === 'intro') {
     return `${testerTop()}${name}
-      <div class="player-media">${playerMedia(test)}</div>
+      <div class="player-media player-media-wide">${playerMedia(test)}</div>
       ${info}
-      <button type="button" class="btn-primary player-button" data-testing="beep-start">Start test</button>`;
+      <button type="button" class="btn-primary player-button" data-testing="beep-start">Start test</button>
+      ${tester.rules ? rulesCard(test) : ''}`;
   }
   if (tester.phase === 'running') {
     return `${testerTop()}${name}
@@ -422,6 +454,7 @@ function prepareTest() {
   const results = testingState().results;
   tester.phase = 'intro';
   tester.warned = false;
+  tester.rules = false;
   tester.round = 0;
   tester.values = {};
   currentTest().fields.forEach((key) => { tester.values[key] = results[key] || 0; });
@@ -458,6 +491,9 @@ function handleTestingClick(button) {
     const key = button.dataset.key;
     tester.values[key] = Math.max(0, (tester.values[key] || 0) + Number(button.dataset.change));
     tester.warned = false;
+    renderTester();
+  } else if (action === 'rules') {
+    tester.rules = !tester.rules;
     renderTester();
   } else if (action === 'beep-start') {
     tester.phase = 'running';

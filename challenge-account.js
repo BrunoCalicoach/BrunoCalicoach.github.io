@@ -338,6 +338,7 @@
     if (started && !sync.dirty()) {
       removeLocal(stateKey());
       removeLocal(syncKey());
+      removeLocal(stateKey() + ':backup');
     }
     removeLocal(LAST_USER_KEY);
     try { await db.auth.signOut({ scope: 'local' }); } catch (error) { /* Offline: the login below is removed anyway */ }
@@ -410,6 +411,48 @@
       el('p', { class: 'text-sm text-gray-600 mt-4' }, 'Not in the challenge yet? ', el('a', { href: 'challenge.html', class: 'underline', textContent: 'See what it includes' }), '.'));
   }
 
+  /* ---------- Consent: asked once, before any training is stored (GDPR, ratings are health data) ---------- */
+
+  // Raise this when the text below changes in meaning, and every member is asked again
+  const CONSENT_VERSION = 1;
+  const agreed = (person) => ((person && person.user_metadata) || {}).challenge_consent_version >= CONSENT_VERSION;
+
+  async function hasConsent() {
+    if (agreed(user)) return true;
+    // The login on this device can be older than a consent given on another one
+    try {
+      const { data } = await db.auth.getUser();
+      if (data && data.user) user = data.user;
+    } catch (error) { /* Asking again does no harm */ }
+    return agreed(user);
+  }
+
+  function showConsent() {
+    bar.hidden = true;
+    const box = el('input', { type: 'checkbox', required: true });
+    const button = el('button', { type: 'submit', class: 'btn-primary account-button', textContent: 'Continue' });
+    const point = (title, text) => el('li', {}, el('strong', { textContent: title }), el('span', { class: 'text-gray-600', textContent: text }));
+    const form = el('form', { class: 'account-form' },
+      el('ul', { class: 'consent-points' },
+        point('What is saved', 'Your test results, workouts and how you rate your energy, sleep and effort.'),
+        point('Why', 'To build your plan and adapt it to you.'),
+        point('Who can see it', 'Only you and Bruno. You can ask to have it deleted at any time.')),
+      el('label', { class: 'consent-check' }, box, el('span', { textContent: 'I agree that my training and health data is stored and used for my challenge.' })),
+      el('p', { class: 'text-sm text-gray-600' }, 'Under 18? A parent or legal guardian must agree before you continue. ',
+        el('a', { href: 'privacy.html', target: '_blank', rel: 'noopener', class: 'underline', textContent: 'Privacy policy' })),
+      button);
+    submitHandler(form, button, async () => {
+      const { data, error } = await db.auth.updateUser({ data: { challenge_consent_version: CONSENT_VERSION, challenge_consent_at: new Date().toISOString() } });
+      if (error) return { error: otherError(error) };
+      user = data.user;
+      await openAccount();
+      return null;
+    });
+    const logout = el('button', { type: 'button', class: 'link-button', textContent: 'Log out' });
+    logout.addEventListener('click', logOut);
+    show('Before you start', '', form, el('div', { class: 'small-actions mt-3' }, logout));
+  }
+
   async function openAccount() {
     if (started) return;
     show('Loading your training...', '');
@@ -430,6 +473,7 @@
       return;
     }
     if (!access.data) { showNoAccess(); return; }
+    if (!(await hasConsent())) { showConsent(); return; }
 
     const remote = row.data;
     const local = readLocal(stateKey());

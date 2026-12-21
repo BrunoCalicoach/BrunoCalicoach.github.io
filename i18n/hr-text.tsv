@@ -407,7 +407,6 @@ Apply now	Prijavi se
 # Privacy policy (privacy.html), 30 Nov 2026
 Privacy Policy | Bruno Zgela Coaching	Pravila privatnosti | Bruno Zgela Coaching
 Privacy Policy	Pravila privatnosti
-Last updated: 16 December 2026	Zadnje ažuriranje: 16. prosinca 2026.
 In short:	Ukratko:
 I collect only what I need to coach you and to answer you. Your training, body and nutrition data are visible only to you and me. I don't sell your data, show ads or use tracking cookies. I count visits to the website without cookies and without storing your IP address. You can see, download or delete your data at any time by emailing	Prikupljam samo ono što mi treba da te vodim i da ti odgovorim. Tvoje podatke o treningu, tijelu i prehrani vidimo samo ti i ja. Ne prodajem tvoje podatke, ne prikazujem oglase i ne koristim kolačiće za praćenje. Posjete web stranici brojim bez kolačića i bez spremanja tvoje IP adrese. Svoje podatke možeš u bilo kojem trenutku pogledati, preuzeti ili obrisati tako da pišeš na
 coaching@brunozgela.com	coaching@brunozgela.com
@@ -446,14 +445,12 @@ only you and me. The database enforces this: every client can read and change on
 Calculations:	Izračuni:
 the app estimates your energy needs and suggests meal swaps with standard formulas and nutrition data. These are aids for us, not automated decisions about you: I make the coaching decisions, together with you.	aplikacija procjenjuje tvoje energetske potrebe i predlaže zamjene obroka pomoću standardnih formula i nutritivnih podataka. To su pomagala za nas, a ne automatizirane odluke o tebi: odluke o coachingu donosim ja, zajedno s tobom.
 Data kept on your device	Podaci spremljeni na tvom uređaju
-The app keeps your login and a copy of your plan and recent entries on your phone or computer, so it also works without internet in the gym. This is strictly necessary for the app to work, so it doesn't need a cookie banner. Logging out removes this copy from the device.	Aplikacija na tvom mobitelu ili računalu čuva prijavu te kopiju plana i nedavnih unosa, kako bi radila i bez interneta u teretani. To je nužno za rad aplikacije pa nije potreban obavijesni okvir o kolačićima. Odjavom se ta kopija briše s uređaja.
 3. Services that process data for me	3. Usluge koje za mene obrađuju podatke
 I use these providers. They process data only on my behalf and under data protection agreements:	Koristim ove pružatelje usluga. Oni obrađuju podatke samo u moje ime i prema ugovorima o zaštiti podataka:
 Provider	Pružatelj
 What for	Za što
 Where	Gdje
 Supabase	Supabase
-Coaching app: accounts, database and photo storage	Coaching aplikacija: računi, baza podataka i pohrana fotografija
 EU (Frankfurt, Germany)	EU (Frankfurt, Njemačka)
 GitHub (Microsoft)	GitHub (Microsoft)
 Hosting this website	Smještaj ove web stranice
@@ -508,11 +505,11 @@ Just email	Dovoljno je da pišeš na
 . If you think I'm not handling your data correctly, you can also complain to the Croatian data protection authority: Agencija za zaštitu osobnih podataka (AZOP), Selska cesta 136, 10000 Zagreb,	. Ako smatraš da tvoje podatke ne obrađujem ispravno, možeš podnijeti i pritužbu hrvatskom nadzornom tijelu za zaštitu podataka: Agencija za zaštitu osobnih podataka (AZOP), Selska cesta 136, 10000 Zagreb,
 azop.hr	azop.hr
 7. Security	7. Sigurnost
-All connections use encryption (HTTPS). Passwords are stored only in hashed form. In the database, access rules ensure every client can reach only their own data, photos are in private storage, and only my coach account can see clients' data.	Sve veze su šifrirane (HTTPS). Lozinke se spremaju samo u hashiranom obliku. Pravila pristupa u bazi podataka osiguravaju da svaki klijent može doći samo do svojih podataka, fotografije su u privatnoj pohrani, a podatke klijenata može vidjeti samo moj trenerski račun.
+All connections use encryption (HTTPS). Passwords are stored only in hashed form. In the database, access rules ensure every client and challenge member can reach only their own data, photos are in private storage, and only my coach account can see all of it.	Sve veze su šifrirane (HTTPS). Lozinke se spremaju samo u hashiranom obliku. Pravila pristupa u bazi podataka osiguravaju da svaki klijent i član izazova može doći samo do svojih podataka, fotografije su u privatnoj pohrani, a sve podatke može vidjeti samo moj trenerski račun.
 8. Age	8. Dob
-Athletes under 18 can be coached only with the consent of a parent or legal guardian, who agrees to the coaching and to how the data is processed. For athletes under 16, consent to processing personal data must be given by the parent or guardian (Croatian law sets 16 as the age of digital consent). Please don't send me a minor's data without a parent's or guardian's agreement.	Sportaše mlađe od 18 godina mogu voditi samo uz privolu roditelja ili zakonskog skrbnika, koji pristaje na coaching i na način obrade podataka. Za sportaše mlađe od 16 godina privolu za obradu osobnih podataka mora dati roditelj ili skrbnik (hrvatski zakon određuje 16 godina kao dob digitalne privole). Molim te da mi ne šalješ podatke maloljetne osobe bez suglasnosti roditelja ili skrbnika.
+Athletes under 18 can be coached or join the challenge only with the consent of a parent or legal guardian, who agrees to the training and to how the data is processed. For athletes under 16, consent to processing personal data must be given by the parent or guardian (Croatian law sets 16 as the age of digital consent). Please don't send me a minor's data without a parent's or guardian's agreement.	Sportaši mlađi od 18 godina mogu trenirati sa mnom ili se pridružiti izazovu samo uz privolu roditelja ili zakonskog skrbnika, koji pristaje na trening i na način obrade podataka. Za sportaše mlađe od 16 godina privolu za obradu osobnih podataka mora dati roditelj ili skrbnik (hrvatski zakon određuje 16 godina kao dob digitalne privole). Molim te da mi ne šalješ podatke maloljetne osobe bez suglasnosti roditelja ili skrbnika.
 9. Changes to this policy	9. Izmjene ovih pravila
-If I change how I handle your data, I update this page and the date at the top. If a change affects coaching clients, I tell you before it applies.	Ako promijenim način na koji postupam s tvojim podacima, ažuriram ovu stranicu i datum na vrhu. Ako promjena utječe na klijente, obavijestit ću te prije nego što stupi na snagu.
+If I change how I handle your data, I update this page and the date at the top. If a change affects coaching clients or challenge members, I tell you before it applies.	Ako promijenim način na koji postupam s tvojim podacima, ažuriram ovu stranicu i datum na vrhu. Ako promjena utječe na klijente ili članove izazova, obavijestit ću te prije nego što stupi na snagu.
 © 2026 Bruno Zgela Coaching ·	© 2026 Bruno Zgela Coaching ·
 # New Year offer, 1 Dec 2026
 Secure your spot	Osiguraj svoje mjesto
@@ -546,7 +543,7 @@ Prefer to talk first?	Želiš prvo popričati?
 Message me on Instagram	Pošalji mi poruku na Instagramu
 To see which pages are useful and whether the application form works, I count visits with	Kako bih vidio koje su stranice korisne i radi li obrazac za prijavu, posjete brojim pomoću
 GoatCounter	GoatCounter
-. It sets no cookies and stores nothing on your device. Your IP address and browser details are used only for a moment to tell visits apart and to find your country, and are never saved. I see only totals, such as how many people opened a page, which site they came from, and their country, browser and screen size. The coaching app is not counted.	. Ne postavlja kolačiće i ništa ne sprema na tvoj uređaj. Tvoja IP adresa i podaci o pregledniku koriste se samo na trenutak, da se posjete razlikuju i da se odredi tvoja zemlja, i nikada se ne spremaju. Vidim samo ukupne brojke, npr. koliko je ljudi otvorilo stranicu, s koje su stranice došli te njihovu zemlju, preglednik i veličinu zaslona. Coaching aplikacija se ne broji.
+. It sets no cookies and stores nothing on your device. Your IP address and browser details are used only for a moment to tell visits apart and to find your country, and are never saved. I see only totals, such as how many people opened a page, which site they came from, and their country, browser and screen size. The coaching app and the challenge app are not counted.	. Ne postavlja kolačiće i ništa ne sprema na tvoj uređaj. Tvoja IP adresa i podaci o pregledniku koriste se samo na trenutak, da se posjete razlikuju i da se odredi tvoja zemlja, i nikada se ne spremaju. Vidim samo ukupne brojke, npr. koliko je ljudi otvorilo stranicu, s koje su stranice došli te njihovu zemlju, preglednik i veličinu zaslona. Coaching aplikacija i aplikacija za izazov ne broje se.
 Counting website visits, without cookies or stored IP addresses	Brojanje posjeta web stranici, bez kolačića i spremanja IP adresa
 EU (Germany and Finland)	EU (Njemačka i Finska)
 No reply within 48 hours? Email me at	Nisi dobio odgovor u roku od 48 sati? Piši mi na
@@ -627,3 +624,22 @@ Last step: where can I reach you?	Zadnji korak: gdje te mogu kontaktirati?
 Both questions are optional, so feel free to skip them.	Oba pitanja nisu obavezna, slobodno ih preskoči.
 WhatsApp number (optional)	Broj za WhatsApp (nije obavezno)
 Add it if you'd like me to message you on WhatsApp, which is usually quicker. Otherwise I'll reply by email.	Upiši ga ako želiš da ti se javim na WhatsApp, to je obično brže. Inače ću ti odgovoriti e-mailom.
+Access:	Pristup:
+Challenge app data:	Podaci u aplikaciji za izazov:
+Challenge training:	Trening u izazovu:
+Coaching app and challenge app: accounts, database and photo storage	Coaching aplikacija i aplikacija za izazov: računi, baza podataka i pohrana fotografija
+Consent:	Privola:
+I use this to build your plan, adapt it to your training, show you your progress and help you if something doesn't work.	To koristim da izradim tvoj plan, prilagodim ga tvom treningu, pokažem ti napredak i pomognem ti ako nešto ne radi.
+If you join the 9-week challenge, the app stores:	Ako se pridružiš 9-tjednom izazovu, aplikacija sprema:
+Last updated: 21 December 2026	Zadnje ažurirano: 21. prosinca 2026.
+Legal basis: our agreement on the challenge (Art. 6(1)(b) GDPR). Your ratings and results can say something about your health, so I process them only with your explicit consent (Art. 9(2)(a) GDPR). You give it in the app before any training is stored, and you can withdraw it at any time by emailing me. After that I delete your training data, and the challenge app stops working for you, because your plan is built from that data.	Pravna osnova: naš dogovor o izazovu (čl. 6. st. 1. t. (b) GDPR-a). Tvoje ocjene i rezultati mogu nešto govoriti o tvom zdravlju, pa ih obrađujem samo uz tvoju izričitu privolu (čl. 9. st. 2. t. (a) GDPR-a). Daješ je u aplikaciji prije nego što se spremi bilo koji trening, a možeš je povući u bilo kojem trenutku tako da mi pošalješ e-mail. Nakon toga brišem tvoje podatke o treningu i aplikacija za izazov za tebe prestaje raditi, jer se tvoj plan izrađuje iz tih podataka.
+Only you and I can see your challenge data. The database enforces this: every member can read and change only their own training.	Tvoje podatke iz izazova vidimo samo ti i ja. To osigurava baza podataka: svaki član može čitati i mijenjati samo svoj trening.
+The 9-week challenge app (members only)	Aplikacija za 9-tjedni izazov (samo za članove)
+The app builds and changes your plan automatically, with fixed training rules that use your test results, the reps you log and your ratings. This affects only your workouts. If a plan doesn't look right for you, email me and I'll look at it myself.	Aplikacija automatski izrađuje i mijenja tvoj plan prema stalnim pravilima treninga, na temelju rezultata testova, zabilježenih ponavljanja i tvojih ocjena. To utječe samo na tvoje treninge. Ako ti se čini da plan nije dobar za tebe, pošalji mi e-mail i osobno ću ga pogledati.
+The coaching app and the challenge app keep your login and a copy of your plan and recent entries on your phone or computer, so they also work without internet in the gym. This is strictly necessary for the apps to work, so it doesn't need a cookie banner. Logging out removes this copy from the device. The one exception is challenge training that hasn't reached your account yet: it stays on the device until you log in again, so you don't lose it.	Coaching aplikacija i aplikacija za izazov čuvaju tvoju prijavu te kopiju tvog plana i nedavnih unosa na tvom mobitelu ili računalu, pa rade i bez interneta u teretani. To je nužno za rad aplikacija, pa za to nije potrebna obavijest o kolačićima. Odjavom se ta kopija briše s uređaja. Jedina iznimka je trening iz izazova koji još nije stigao na tvoj račun: ostaje na uređaju dok se ponovno ne prijaviš, da ga ne izgubiš.
+Workout ratings:	Ocjene treninga:
+how you rate your energy, your sleep and how hard the workout was.	kako ocjenjuješ svoju energiju, san i težinu treninga.
+that your email can use the challenge, and how you joined.	da tvoj e-mail može koristiti izazov i kako si se pridružio.
+until 12 months after you last used the app, so you can come back and continue. Then it is deleted. You can ask for earlier deletion at any time.	do 12 mjeseci nakon što zadnji put koristiš aplikaciju, tako da se možeš vratiti i nastaviti. Zatim se brišu. Ranije brisanje možeš zatražiti u bilo kojem trenutku.
+when you agreed to this.	kada si na ovo pristao.
+your test results, your 9-week plans and the workouts you log (dates, duration, reps and the exercises you mark as too easy).	tvoje rezultate testova, tvoje 9-tjedne planove i treninge koje zabilježiš (datume, trajanje, ponavljanja i vježbe koje označiš kao prelagane).

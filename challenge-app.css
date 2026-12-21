@@ -1411,3 +1411,8 @@ html[data-theme="dark"] .account-status.is-offline,
 html[data-theme="dark"] .account-status.is-conflict,
 html[data-theme="dark"] .account-status.is-login,
 html[data-theme="dark"] .account-status.is-access{ color:#fcd34d; }
+
+.consent-points{ display:grid; gap:12px; }
+.consent-points li{ display:grid; gap:2px; }
+.consent-check{ display:flex; gap:12px; align-items:flex-start; font-weight:600; cursor:pointer; }
+.consent-check input{ width:24px; height:24px; flex:none; accent-color:#008080; }

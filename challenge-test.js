@@ -114,18 +114,6 @@ function createPlanFromForm() {
   startPlan(results, 'Your plan is ready. Start with week 1, Day 1.');
 }
 
-function resultsSummary() {
-  if (testState.athlete !== 'custom' || !testState.results) return '';
-  const summary = TEST_FIELDS.map((field) => `${field.label}: ${testState.results[field.key]}`).join(' · ');
-  const notes = resultNotes(testState.results).map((note) => `<p class="target mt-2">${esc(note)}</p>`).join('');
-  return `<section class="card">
-    <h2 class="font-semibold">Your test results</h2>
-    <p class="text-sm text-gray-600 mt-1">${esc(summary)}</p>
-    ${notes}
-    <button type="button" class="btn-outline mt-3" data-action="edit-results">Change my results</button>
-  </section>`;
-}
-
 function currentWeek() {
   return Object.keys(testState.logs).length + 1;
 }
@@ -386,7 +374,7 @@ function whyPanel(plan, weeks) {
   }).join('');
   return groups
     ? `<div class="grid gap-5">${groups}</div>`
-    : '<div class="card text-gray-600">Nothing has changed from the original plan yet. Log a missed target or tick "too easy", or run a test athlete above.</div>';
+    : '<div class="card text-gray-600">Nothing has changed from your original plan yet. When you miss a target or mark an exercise as too easy, the change shows up here.</div>';
 }
 
 function render() {
@@ -416,12 +404,16 @@ function render() {
   let tab = testState.tab || 'home';
   if (showForm && !testState.editing && tab !== 'test') tab = 'home';
   if (testState.editing) tab = 'test';
+  if (tab === 'results' && !testState.results) tab = 'plan';
   if (tab === 'compare' && !(testState.cycles || []).length) tab = 'home';
-  const titles = { week: 'Let\'s Workout', plan: 'Workout Calendar', progress: 'Your Progress', why: 'What changed and why', test: testState.editing ? 'Your test results' : testState.retesting ? 'Retest' : 'Testing', compare: 'Your retest results' };
+  const titles = { week: 'Let\'s Workout', plan: 'Workout Calendar', progress: 'Your Progress', why: 'What changed and why', table: 'All weeks', results: 'My test results', test: testState.editing ? 'Your test results' : testState.retesting ? 'Retest' : 'Testing', compare: 'Your retest results' };
+  const fromCalendar = ['why', 'table', 'results'].includes(tab);
   let panel;
   if (tab === 'home') panel = homePanel(plan, weeks);
   else if (tab === 'test') panel = testState.editing ? resultsForm() : testingPanel();
-  else if (tab === 'plan') panel = `<button type="button" class="link-button text-left" data-tab="why">See what changed in your plan and why</button>${planPanel(plan, weeks, baseline)}`;
+  else if (tab === 'plan') panel = calendarPanel(plan, weeks, baseline);
+  else if (tab === 'table') panel = planPanel(plan, weeks, baseline);
+  else if (tab === 'results') panel = resultsPanel();
   else if (tab === 'progress') panel = progressPanel(plan);
   else if (tab === 'compare') panel = comparePanel();
   else if (tab === 'why') panel = whyPanel(plan, weeks);
@@ -455,10 +447,9 @@ function render() {
     </details>
     ${lastMessage ? `<div class="message" role="status">${esc(lastMessage)}</div>` : ''}
     ${tab === 'home' ? '' : `<div class="screen-bar">
-      <button type="button" class="back-button icon-button" data-tab="${tab === 'why' ? 'plan' : 'home'}" ${testState.editing ? 'data-action="cancel-edit"' : ''} aria-label="Back to ${tab === 'why' ? 'the calendar' : 'the menu'}">${icon('back', 22)}</button>
+      <button type="button" class="back-button icon-button" data-tab="${fromCalendar ? 'plan' : 'home'}" ${testState.editing ? 'data-action="cancel-edit"' : ''} aria-label="Back to ${fromCalendar ? 'the calendar' : 'the menu'}">${icon('back', 22)}</button>
       <h2 class="screen-title">${esc(titles[tab])}</h2>
     </div>`}
-    ${tab === 'plan' ? resultsSummary() : ''}
     ${panel}
   </div>`;
 }
@@ -523,7 +514,12 @@ testApp.addEventListener('click', (event) => {
   } else if (target.dataset.action === 'train-anyway') {
     trainAnyway = true;
     render();
+  } else if (target.dataset.calendarWeek) {
+    calendarWeek = Number(target.dataset.calendarWeek);
+    render();
   } else if (target.dataset.tab) {
+    // Opened from the menu, the calendar starts at this week. Coming back from its own pages keeps the week.
+    if (target.dataset.tab === 'home') calendarWeek = null;
     testState.tab = target.dataset.tab;
     // Let's Workout always opens on the next workout not done yet
     if (testState.tab === 'week' && draft) {

@@ -38,6 +38,9 @@ const ICON_SHAPES = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.1"/>',
   next: '<path d="M4 12h15M13 6l6 6-6 6"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
+  chevron: '<path d="M6 9l6 6 6-6"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
 
@@ -65,9 +68,8 @@ const MOVING_ICONS = {
     + `<g>${PULL_BODY}${motion('animateTransform', 'attributeName="transform" type="translate"', '0 3.800', '0 0', 0.5, 0.9)}</g>`
     + PULL_ARMS.map((d, n) => `<path d="${d}" stroke-width="2">${motion('animate', 'attributeName="d"', PULL_ARMS_HANGING[n], d, 0.5, 0.9)}</path>`).join(''),
   calendarCheck: () => CALENDAR + drawnLine(CALENDAR_CHECK, 1.7, 0.4),
-  // The arrow head travels along the line while the line draws behind it
-  progress: () => drawnLine(PROGRESS_LINE, 0.9, 1)
-    + `<path d="M-4.240 -4.240L0 0L-4.240 4.240" opacity="0"><set attributeName="opacity" to="1" begin="0.95s" fill="freeze"/><animateMotion path="${PROGRESS_LINE}" rotate="auto" keyPoints="0;0;1" keyTimes="0;${(0.9 / 1.9).toFixed(3)};1" calcMode="spline" keySplines="0 0 1 1;.45 0 .2 1" dur="1.9s" fill="freeze"/></path>`
+  // The line draws first, then both sides of the arrow head grow out of its end
+  progress: () => drawnLine(PROGRESS_LINE, 0.9, 1) + drawnLine('M21 7H15', 1.65, 0.4) + drawnLine('M21 7V13', 1.65, 0.4)
 };
 
 function movingIcon(name, size) {

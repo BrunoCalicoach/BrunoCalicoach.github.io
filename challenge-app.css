@@ -692,18 +692,17 @@ html.workout-open body{
   container-type:size;
 }
 
-.player-media video,
-.player-media img{
-  width:100%;
-  height:100%;
-  max-width:100%;
-  max-height:100%;
-  width:min(100cqw, 100cqh);
-  height:min(100cqw, 100cqh);
-  aspect-ratio:1 / 1;
-  object-fit:cover;
-  border-radius:18px;
-  background:#e5e7eb;
+.figure-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+
+.figure-row .figure{
+  /* As large as the slot allows. Each plus with its gaps takes about 28px. */
+  width:min(100cqh, (100cqw - (var(--figures) - 1) * 28px) / var(--figures));
+  height:auto;
 }
 
 .media-empty{
@@ -1162,8 +1161,6 @@ html[data-theme="dark"] .tag-rebuilt{
 
 html[data-theme="dark"] .plan-row,
 html[data-theme="dark"] .player-adjust,
-html[data-theme="dark"] .player-media video,
-html[data-theme="dark"] .player-media img,
 html[data-theme="dark"] .rest-bar,
 html[data-theme="dark"] .total-clock{
   background:#2b2f38;
@@ -1470,7 +1467,6 @@ html.has-plan .hero{ background:#111318; }
 .test-progress i.on{ background:#008080; }
 .player-where.test-where{ flex:none; }
 .player > .player-name{ font-size:24px; font-weight:800; line-height:1.2; }
-@media (max-width:640px){ .player-media.player-media-wide video{ width:100%; height:100%; aspect-ratio:auto; object-position:50% 25%; } }
 .test-steps{ display:grid; gap:10px; width:100%; max-width:520px; margin:0 auto; }
 .test-steps li{ display:flex; align-items:center; gap:12px; font-size:16px; font-weight:500; line-height:1.3; }
 .test-step-number{ display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:50%; background:#d9efef; color:#006666; font-size:14px; font-weight:800; }
@@ -1553,6 +1549,37 @@ html[data-theme="dark"] button.test-chip{ background:#1c1f26; border-color:#4b55
   .test-steps li{ font-size:15px; }
   .player > .player-name{ font-size:20px; }
 }
+
+/* ---------- Moving exercise figures (challenge-figures.js) and the Exercise Showcase ---------- */
+
+.figure{ --body:#006666; --far:#7db8b8; --gear:#9ca3af; --extra:#d39b1f; display:block; flex:none; overflow:visible; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.fig-body{ stroke:var(--body); }
+.fig-far{ stroke:var(--far); }
+.fig-gear{ stroke:var(--gear); }
+.fig-extra{ stroke:var(--extra); }
+.figure .fig-dot{ stroke:none; }
+.fig-dot.fig-body{ fill:var(--body); }
+.fig-dot.fig-gear{ fill:var(--gear); }
+.fig-dot.fig-extra{ fill:var(--extra); }
+.figure-plus{ width:16px; flex:none; text-align:center; font-size:26px; font-weight:800; line-height:1; color:#4b5563; }
+
+.showcase-group{ margin-bottom:10px; font-size:18px; font-weight:800; }
+.showcase-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
+.showcase-card{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:12px; border:1px solid #ececec; border-radius:18px; background:#ffffff; text-align:center; }
+.showcase-card .figure{ width:100%; max-width:170px; height:auto; }
+.showcase-name{ flex:1; font-size:15px; font-weight:700; line-height:1.3; }
+.showcase-video{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:99px; background:#d9efef; color:#006666; font-size:14px; font-weight:700; }
+
+.video-dialog{ width:min(720px, calc(100vw - 24px)); margin:auto; padding:12px; border:0; border-radius:18px; background:#ffffff; color:#111827; }
+.video-dialog::backdrop{ background:rgba(0,0,0,.6); }
+.video-dialog-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.video-dialog iframe{ display:block; width:100%; aspect-ratio:16 / 9; border:0; border-radius:12px; background:#000000; }
+
+html[data-theme="dark"] .figure{ --body:#5cc9c9; --far:#2f7f80; --gear:#6b7280; --extra:#e8c46a; }
+html[data-theme="dark"] .figure-plus{ color:#a7afbc; }
+html[data-theme="dark"] .showcase-card,
+html[data-theme="dark"] .video-dialog{ background:#1c1f26; border-color:#2d323c; color:#f3f4f6; }
+html[data-theme="dark"] .showcase-video{ background:#0d3b3d; color:#7fdcdc; }
 
 /* Testing panel (challenge-test.html only) */
 .tools-toggle{ position:fixed; right:14px; bottom:14px; z-index:60; display:flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:99px; background:#e8c46a; color:#111827; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,.25); }

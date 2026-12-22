@@ -118,14 +118,9 @@ function workoutContext() {
   return { plan, week, targets, steps: workoutSteps(plan, player.day, targets, week) };
 }
 
-// One looping repetition, shown for every exercise until each has its own: add `video` and `poster` to it in the plan
-const DEFAULT_EXERCISE_VIDEO = { video: 'media/pull-up.mp4', poster: 'media/pull-up.jpg' };
-
-function playerMedia(exercise) {
-  const video = exercise.video || DEFAULT_EXERCISE_VIDEO.video;
-  const poster = exercise.video ? exercise.poster || '' : DEFAULT_EXERCISE_VIDEO.poster;
-  // Muted and playsinline let phones start it by themselves and keep it inside the page
-  return `<video src="${esc(video)}"${poster ? ` poster="${esc(poster)}"` : ''} autoplay muted loop playsinline preload="auto" aria-label="${esc(exercise.name)} demonstration"></video>`;
+// The moving figure of the exercise (challenge-figures.js). `set` matters for Abs HIIT, where every round is another exercise.
+function playerMedia(exercise, set) {
+  return FIGURES.figureRow(exercise, set);
 }
 
 // The exercise name, with Abs or Legs above it so those blocks read apart from the main workout
@@ -192,7 +187,7 @@ function intervalScreen(context, step) {
   if (!player.interval) {
     return `${topBar(step)}
       ${playerName(step.exercise)}
-      <div class="player-media">${playerMedia(step.exercise)}</div>
+      <div class="player-media">${playerMedia(step.exercise, step.set)}</div>
       <div class="player-main">
         <div class="player-count">${rounds} rounds, a new round every ${esc(clock(block.every))}</div>
         <div class="player-target">${esc(goal.main)}</div>
@@ -205,7 +200,7 @@ function intervalScreen(context, step) {
   const next = round < rounds - 1 ? stepTarget(context.steps[player.index + 1], target).main : '';
   return `${topBar(step)}
     ${playerName(step.exercise)}
-    <div class="player-media player-media-small">${playerMedia(step.exercise)}</div>
+    <div class="player-media player-media-small">${playerMedia(step.exercise, step.set)}</div>
     <div class="player-main">
       <div class="player-count">Round ${round + 1} of ${rounds}</div>
       <div class="player-target">${esc(goal.main)}</div>
@@ -229,7 +224,7 @@ function climbScreen(step, target) {
   if (!player.climb) {
     return `${topBar(step)}
       ${playerName(step.exercise)}
-      <div class="player-media">${playerMedia(step.exercise)}</div>
+      <div class="player-media">${playerMedia(step.exercise, step.set)}</div>
       <div class="player-main">
         <div class="player-count">A new round every ${esc(clock(every))}</div>
         <div class="player-target">${esc(goal.main)}</div>
@@ -240,7 +235,7 @@ function climbScreen(step, target) {
   }
   return `${topBar(step)}
     ${playerName(step.exercise)}
-    <div class="player-media player-media-small">${playerMedia(step.exercise)}</div>
+    <div class="player-media player-media-small">${playerMedia(step.exercise, step.set)}</div>
     <div class="player-main">
       <div class="player-count" id="climb-round">Round 1</div>
       <div class="player-target" id="climb-reps">1 rep</div>
@@ -293,7 +288,7 @@ function workScreen(step, target) {
   if (hold && !player.holdAt) action = `<button type="button" class="btn-primary player-button" data-workout="hold">Start ${hold} sec ${step.exercise.timedWork ? 'work' : 'hold'}</button>`;
   return `${topBar(step)}
     ${playerName(step.exercise)}
-    <div class="player-media">${playerMedia(step.exercise)}</div>
+    <div class="player-media">${playerMedia(step.exercise, step.set)}</div>
     <div class="player-main">
       <div class="player-count">${esc(stepCounter(step))}</div>
       <div class="player-target">${esc(goal.main)}</div>

@@ -425,7 +425,7 @@ function render() {
   if (testState.editing) tab = 'test';
   if (tab === 'results' && !testState.results) tab = 'plan';
   if (tab === 'compare' && !(testState.cycles || []).length) tab = 'home';
-  const titles = { week: 'Let\'s Workout', plan: 'Workout Calendar', progress: 'Your Progress', why: 'What changed and why', table: 'All weeks', results: 'My test results', test: testState.editing ? 'Your test results' : testState.retesting ? 'Retest' : 'Testing', compare: 'Your retest results' };
+  const titles = { week: 'Let\'s Workout', plan: 'Workout Calendar', progress: 'Your Progress', why: 'What changed and why', table: 'All weeks', results: 'My test results', test: testState.editing ? 'Your test results' : testState.retesting ? 'Retest' : 'Testing', compare: 'Your retest results', showcase: 'Exercise Showcase' };
   const fromCalendar = ['why', 'table', 'results'].includes(tab);
   let panel;
   if (tab === 'home') panel = homePanel(plan, weeks);
@@ -435,6 +435,7 @@ function render() {
   else if (tab === 'results') panel = resultsPanel();
   else if (tab === 'progress') panel = progressPanel(plan);
   else if (tab === 'compare') panel = comparePanel();
+  else if (tab === 'showcase') panel = showcasePanel();
   else if (tab === 'why') panel = whyPanel(plan, weeks);
   else {
     const status = week > PLAN_WEEKS || testState.manual ? null : todayStatus();
@@ -471,6 +472,7 @@ function render() {
     </div>`}
     ${panel}
   </div>`;
+  watchShowcase();
 }
 
 function finishWeek() {
@@ -497,6 +499,10 @@ function finishWeek() {
 testApp.addEventListener('click', (event) => {
   const target = event.target.closest('button');
   if (!target) return;
+  if (target.dataset.video) {
+    openShowcaseVideo(target.dataset.video);
+    return;
+  }
   if (handleTestingClick(target)) return;
   if (handleWorkoutClick(target)) return;
   const plan = activePlan();

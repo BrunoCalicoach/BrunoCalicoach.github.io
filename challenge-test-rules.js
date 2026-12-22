@@ -16,6 +16,8 @@ let CHALLENGE = {
   trainingDays: { 1: 1, 3: 2, 5: 3, 6: 4 },
   testingDays: null,
   testLength: '3 days',
+  // Shown in the Exercise Showcase, by their names in challenge-figures.js
+  exercises: ['pullUp', 'neutralPullUp', 'chinUp', 'negativePullUp', 'row', 'dip', 'pushUp', 'squat', 'jumpSquat', 'sideSquat', 'jumpLunge', 'wallSit', 'kneeRaise', 'obliqueRaise', 'legRaise', 'tuckedLsit', 'lsit'],
   testIntro: `3 testing days create your ${PLAN_WEEKS}-week plan`,
   totals: [['Pull-ups', 'pull'], ['Chin-ups', 'chin'], ['Dips', 'dip'], ['Push-ups', 'push'], ['Rows', 'rows']]
 };

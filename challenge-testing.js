@@ -366,14 +366,14 @@ function testerScreen() {
   }
   if (test.type !== 'beep') {
     return `${testerTop()}${name}
-      <div class="player-media player-media-wide">${playerMedia(test)}</div>
+      <div class="player-media">${playerMedia(test)}</div>
       ${tester.warned ? '' : info}
       ${entryBlock(test, test.type === 'max' ? '' : 'Reps without stopping')}
       ${tester.rules ? rulesCard(test) : ''}`;
   }
   if (tester.phase === 'intro') {
     return `${testerTop()}${name}
-      <div class="player-media player-media-wide">${playerMedia(test)}</div>
+      <div class="player-media">${playerMedia(test)}</div>
       ${info}
       <button type="button" class="btn-primary player-button" data-testing="beep-start">Start test</button>
       ${tester.rules ? rulesCard(test) : ''}`;

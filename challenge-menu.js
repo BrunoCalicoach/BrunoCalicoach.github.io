@@ -99,7 +99,7 @@ function firstTimeMenu() {
     <button type="button" class="btn-primary player-button button-icon" data-tab="test">${icon('target')}${testing ? 'Continue testing' : 'Start testing'}</button>
     ${testing ? `<p class="text-sm text-gray-600 text-center">${testingProgressText()}</p>` : ''}
     <p class="tip mt-2">${icon('lock', 18)}<span>Opens after testing</span></p>
-    <div class="menu-grid">${locked('pull', 'Workout', `${CHALLENGE.days.length} workouts a week`)}${locked('calendarCheck', 'Calendar', weekLetters(moving))}${locked('progress', 'Progress', 'Reps, records and stats')}</div>
+    <div class="menu-grid">${locked('pull', 'Workout', `${CHALLENGE.days.length} workouts a week`)}${locked('calendarCheck', 'Calendar', weekLetters(moving))}${locked('progress', 'Progress', 'Reps, records and stats')}${locked('play', 'Exercises', 'See how every exercise is done')}</div>
   </div>`;
 }
 
@@ -124,6 +124,7 @@ function homePanel(plan, weeks) {
     : option('data-tab="week"', 'pull', 'Let\'s Workout', status.rest ? `Next up: Day ${status.next}` : 'Start today\'s workout')}
       ${option('data-tab="plan"', 'calendarCheck', 'Workout Calendar', weekLetters(moving))}
       ${option('data-tab="progress"', 'progress', 'Your Progress', 'Reps, records and stats')}
+      ${option('data-tab="showcase"', 'play', 'Exercise Showcase', 'See how every exercise is done')}
     </div>
   </div>`;
 }

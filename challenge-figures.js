@@ -124,23 +124,27 @@ const FIGURES = (function () {
     const hip = polar(shoulder, mix(-6, -24, k), TORSO);
     const knee = polar(hip, mix(8, 14, k), BONE);
     const foot = polar(knee, -78, BONE);
-    const parts = [floor(), line([[22, FLOOR], [22, rail], [98, rail], [98, FLOOR]], 2.8, 'gear')];
+    // One bar behind the athlete, a little higher and further away, and one in front
+    const parts = [floor(), line([[29, FLOOR], [29, rail - 6], [105, rail - 6], [105, FLOOR]], 2.4, 'gear-far')];
     if (extra === 'band') parts.push(line([[42, rail], knee, [72, rail]], 3, 'extra'));
-    return parts.concat([line([hip, knee, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, -8), arm(shoulder, hand, -1)], extra === 'weight' ? plate([[hip[0] - 5, hip[1] - 6], [hip[0] + 6, hip[1] - 4]], [hip[0] + 2, hip[1] + 2], 12) : []);
+    return parts.concat([line([hip, knee, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, -8)], extra === 'weight' ? plate([[hip[0] - 5, hip[1] - 6], [hip[0] + 6, hip[1] - 4]], [hip[0] + 2, hip[1] + 2], 12) : [],
+      line([[22, FLOOR], [22, rail], [98, rail], [98, FLOOR]], 2.8, 'gear'), arm(shoulder, hand, -1));
   }
 
   /* ---------- Hanging, seen from the front ---------- */
 
   const BAR = 18;
-  const frame = () => [line([[12, FLOOR], [12, 8]], 3, 'gear'), line([[108, FLOOR], [108, 8]], 3, 'gear'), line([[12, BAR], [108, BAR]], 2.8, 'gear')];
+  // The posts come first and the bar after the body, so the athlete is behind the bar and faces us. The hands come last.
+  const posts = (width = 120, floorY = FLOOR, top = 8) => [12, width - 12].map((x) => line([[x, floorY], [x, top]], 3, 'gear'));
+  const barOver = (y = BAR, width = 120) => line([[12, y], [width - 12, y]], 2.8, 'gear');
 
   // grip is the distance of each hand from the middle. A narrow grip keeps the elbows in front of the body.
   function pullUp(k, grip, extra) {
     const y = mix(grip > 14 ? 45.500 : 47.500, 22.500, k);
-    const parts = frame();
-    if (extra === 'handles') parts.push(dot([60 - grip, BAR], 3.6, 'gear'), dot([60 + grip, BAR], 3.6, 'gear'));
+    const parts = posts();
     parts.push(line([[56, y + TORSO], [56, y + 55]], 7), line([[64, y + TORSO], [64, y + 55]], 7), line([[60, y + 2], [60, y + TORSO - 2]], 15));
-    parts.push(dot([60, y - NECK], 6.6));
+    parts.push(dot([60, y - NECK], 6.6), barOver());
+    if (extra === 'handles') parts.push(dot([60 - grip, BAR], 3.6, 'gear'), dot([60 + grip, BAR], 3.6, 'gear'));
     // The band and the weight are in front of the whole body
     if (extra === 'band') parts.push(line([[60, BAR], [55, y + 57], [65, y + 57], [60, BAR]], 2.6, 'extra'));
     if (extra === 'weight') parts.push(...plate([[53, y + TORSO - 3], [67, y + TORSO - 3]], [60, y + TORSO + 4], 14));
@@ -158,13 +162,13 @@ const FIGURES = (function () {
     const side = at(t, [[0, 0], [0.05, 0], [0.24, -1], [0.3, -1], [0.48, 0], [0.55, 0], [0.74, 1], [0.8, 1], [0.98, 0], [1, 0]]);
     const up = Math.abs(side);
     const hip = [60 - side * 2, 74 - up * 2];
-    const parts = frame();
+    const parts = posts();
     [-1, 1].forEach((n) => {
       const top = [hip[0] + n * 4, hip[1]];
       const knee = mix([top[0], top[1] + BONE], [top[0] + side * 15, top[1] - 6 + (n === Math.sign(side) ? 0 : 6)], up);
       parts.push(line([top, knee, [knee[0] - side * 2, knee[1] + mix(18, 15, up)]], 7));
     });
-    parts.push(line([[60, 49], [hip[0], hip[1] - 2]], 15), dot([60, 47.500 - NECK], 6.6));
+    parts.push(line([[60, 49], [hip[0], hip[1] - 2]], 15), dot([60, 47.500 - NECK], 6.6), barOver());
     [-1, 1].forEach((n) => parts.push(line([[60 + n * 7, 47.500], [60 + n * 14, 33], [60 + n * 15, BAR]], 6)));
     return parts;
   }
@@ -201,6 +205,28 @@ const FIGURES = (function () {
     // In front of the body, behind the hands
     if (band) parts.push(line([bar, [foot[0] - 3.5, foot[1] + 1], [foot[0] + 3.5, foot[1] + 1], bar], 3, 'extra'));
     return parts.concat([dot(bar, 4, 'gear'), arm(shoulder, bar, -1)]);
+  }
+  // The same movement seen from the front. Leaning back or forward makes the body look a little shorter.
+  function muscleUpFront(k) {
+    const width = 150;
+    const middle = width / 2;
+    const barY = 52;
+    const turn = k * Math.PI;
+    const lean = Math.abs(Math.sin(2 * turn));
+    const y = barY + 28.5 * Math.cos(turn);
+    const hipY = y + TORSO * (1 - 0.14 * lean);
+    const footY = hipY + 28 * (1 - 0.14 * lean);
+    const parts = [...posts(width, 144, 40), line([[4, 144], [width - 4, 144]], 2.6, 'gear')];
+    [-4, 4].forEach((x) => parts.push(line([[middle + x, hipY], [middle + x, footY]], 7)));
+    parts.push(line([[middle, y + 2], [middle, hipY - 2]], 15), dot([middle, y - NECK * (k > 0.5 ? 1 - 0.2 * lean : 1)], 6.6), barOver(barY, width));
+    [-1, 1].forEach((side) => {
+      const hand = [middle + side * 16, barY];
+      // The elbow goes around the hand: under the bar, a little out to the side, then above it, just after the shoulders
+      const angle = (-17 + 214 * k ** 1.5) * Math.PI / 180;
+      const elbow = [hand[0] + side * ARM * (1 - 0.4 * Math.sin(turn)) * Math.sin(angle), barY + ARM * Math.cos(angle)];
+      parts.push(line([[middle + side * 7, y], elbow, hand], 6));
+    });
+    return parts;
   }
   const muscleRep = (t) => at(t, [[0, 0], [0.05, 0], [0.46, 1], [0.58, 1], [0.96, 0], [1, 0]]);
 
@@ -241,6 +267,8 @@ const FIGURES = (function () {
     row: { name: 'Australian pull-ups (rows)', group: 'Pull', video: 'rZh7jaGAgZQ', draw: (t) => row(rep(t)) },
     chinRow: { name: 'Australian chin-ups', group: 'Pull', draw: (t) => row(rep(t)) },
     muscleUp: { name: 'Muscle-ups', group: 'Pull', seconds: 4.6, still: 0.5, box: 168, frames: 60, draw: (t) => muscleUp(muscleRep(t)) },
+    // Only in the Exercise Showcase for now, for Bruno to compare with the side view
+    muscleUpFront: { name: 'Muscle-ups (front view)', group: 'Pull', seconds: 4.6, still: 0.5, box: 150, frames: 60, draw: (t) => muscleUpFront(muscleRep(t)) },
     bandMuscleUp: { name: 'Band-assisted muscle-ups', group: 'Pull', seconds: 4.6, still: 0.5, box: 168, frames: 60, draw: (t) => muscleUp(muscleRep(t), true) },
     dip: { name: 'Dips', group: 'Push', video: 'vB0jOPge8s4', draw: (t) => dip(rep(t)) },
     bandDip: { name: 'Band-assisted dips', group: 'Push', draw: (t) => dip(rep(t), 'band') },

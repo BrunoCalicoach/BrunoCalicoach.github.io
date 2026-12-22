@@ -1556,6 +1556,7 @@ html[data-theme="dark"] button.test-chip{ background:#1c1f26; border-color:#4b55
 .fig-body{ stroke:var(--body); }
 .fig-far{ stroke:var(--far); }
 .fig-gear{ stroke:var(--gear); }
+.fig-gear-far{ stroke:var(--gear); opacity:.45; }
 .fig-chain{ stroke:var(--chain); stroke-dasharray:2.4 4.6 .1 4.6; }
 .fig-extra{ stroke:var(--extra); }
 .figure .fig-dot{ stroke:none; }

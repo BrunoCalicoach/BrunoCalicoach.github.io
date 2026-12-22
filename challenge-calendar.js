@@ -4,6 +4,14 @@
 // The week on screen. Empty means the week the member is training now.
 let calendarWeek = null;
 
+// Members see one week ahead only: later weeks still change with how they train, so showing them would confuse.
+// The test page shows all weeks, unless the testing panel switches on the member view.
+let memberView = Boolean(window.challengeMember);
+
+function lastShownWeek() {
+  return memberView ? Math.min(PLAN_WEEKS, currentWeek() + 1) : PLAN_WEEKS;
+}
+
 const RESULT_LABELS = { close: 'Close', big: 'Missed', low: 'Low energy' };
 
 function shortDate(text) {
@@ -83,10 +91,11 @@ function calendarDay(plan, item, planned, day) {
 
 function calendarPanel(plan, weeks, baseline) {
   const current = currentWeek();
-  const shown = Math.min(PLAN_WEEKS, calendarWeek || current);
+  const last = lastShownWeek();
+  const shown = Math.min(last, calendarWeek || current);
   const item = weeks[shown - 1];
   const state = item.done ? 'Done' : shown === current ? 'This week' : 'Coming up';
-  const chips = weeks.map(({ week, done }) => `<button type="button" class="week-chip${done ? ' is-done' : ''}${week === current ? ' is-now' : ''}${week === shown ? ' active' : ''}" aria-pressed="${week === shown}" aria-label="Week ${week}${done ? ', done' : week === current ? ', this week' : ''}" data-calendar-week="${week}">${week}</button>`).join('');
+  const chips = weeks.map(({ week, done }) => week > last ? `<button type="button" class="week-chip is-locked" disabled aria-label="Week ${week}, opens later">${icon('lock', 16)}</button>` : `<button type="button" class="week-chip${done ? ' is-done' : ''}${week === current ? ' is-now' : ''}${week === shown ? ' active' : ''}" aria-pressed="${week === shown}" aria-label="Week ${week}${done ? ', done' : week === current ? ', this week' : ''}" data-calendar-week="${week}">${week}</button>`).join('');
   const link = (tab, name, title) => `<button type="button" class="calendar-link" data-tab="${tab}">${icon(name, 22)}<span>${title}</span>${icon('next', 18)}</button>`;
   return `<div class="grid gap-4">
     <div class="week-chips" role="group" aria-label="Choose a week">${chips}</div>
@@ -95,6 +104,7 @@ function calendarPanel(plan, weeks, baseline) {
       <span class="text-gray-600">${state}${shown === 1 ? ' · easier start' : ''}</span>
     </div>
     <div class="grid gap-3">${[1, 2, 3, 4].map((day) => calendarDay(plan, item, baseline[shown - 1], day)).join('')}</div>
+    ${shown === last && last < PLAN_WEEKS && memberView ? `<p class="tip">${icon('lock', 18)}<span>Each week opens one week ahead, as your plan adapts to how you train.</span></p>` : ''}
     ${shown > current ? `<p class="tip">${icon('info', 18)}<span>These numbers can still change with how you train.</span></p>` : ''}
     ${shown === PLAN_WEEKS ? `<p class="tip">${icon('target', 18)}<span>After this week: rest for 2 to 3 days, then retest.</span></p>` : ''}
     <div class="calendar-links">

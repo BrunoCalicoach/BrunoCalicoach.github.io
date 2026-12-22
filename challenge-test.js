@@ -297,14 +297,15 @@ function manualPanel(plan, weeks) {
   </div>`;
 }
 
-function planPanel(plan, weeks, baseline) {
+function planPanel(plan, allWeeks, baseline) {
+  const weeks = allWeeks.slice(0, lastShownWeek());
   const header = weeks.map((item) => `<th class="${item.done ? 'done-week' : ''}">W${item.week}</th>`).join('');
   let lastDay = 0;
   const rows = plan.exercises.filter((exercise) => exercise.kind !== 'fixed').map((exercise) => {
     let dayRow = '';
     if (exercise.day !== lastDay) {
       lastDay = exercise.day;
-      dayRow = `<tr class="day-row"><th colspan="${PLAN_WEEKS + 1}"><span class="day-label">Day ${exercise.day}</span></th></tr>`;
+      dayRow = `<tr class="day-row"><th colspan="${weeks.length + 1}"><span class="day-label">Day ${exercise.day}</span></th></tr>`;
     }
     const cells = weeks.map((item, i) => {
       const adapted = shortTarget(exercise, item.targets[exercise.id]);
@@ -344,7 +345,7 @@ function planPanel(plan, weeks, baseline) {
       <h3 class="text-xl font-bold px-5 pt-5">Targets by week</h3>
       <div class="table-wrap"><table class="plan-table"><thead><tr><th class="exercise-name">Exercise</th>${header}</tr></thead><tbody>${rows}</tbody></table></div>
     </div>
-    <p class="text-sm text-gray-600">Swipe the tables sideways to see all ${PLAN_WEEKS} weeks. Weeks not logged yet assume every target is hit. Abs and legs stay the same, so they are left out.</p>
+    <p class="text-sm text-gray-600">${weeks.length > 3 ? 'Swipe the tables sideways to see every week. ' : ''}${weeks.length < PLAN_WEEKS ? 'Each week shows up one week ahead, as your plan adapts to how you train. ' : ''}Weeks not logged yet assume every target is hit. Abs and legs stay the same, so they are left out.</p>
   </div>`;
 }
 

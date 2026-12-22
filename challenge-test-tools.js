@@ -224,6 +224,8 @@
         <p class="tools-small">Real testing uses your own results. The others are ready-made plans for each level.</p>
         <div class="tools-modes">${athletes.map(([key, label]) => `<button type="button" class="tools-mode${key === testState.athlete ? ' active' : ''}" data-tool="athlete" data-athlete="${key}">${esc(label)}</button>`).join('')}</div>
         ${planned ? `<p class="tools-small">Fill all ${PLAN_WEEKS} weeks with a story:</p><div class="tools-modes">${TEST_SCENARIOS.map((scenario) => `<button type="button" class="tools-mode" data-tool="scenario" data-scenario="${scenario.id}" title="${esc(scenario.description)}">${esc(scenario.label)}</button>`).join('')}</div>` : ''}
+        <p class="tools-small">Calendar and table:</p>
+        <div class="tools-modes"><button type="button" class="tools-mode${memberView ? '' : ' active'}" data-tool="view" data-member="">All 9 weeks</button><button type="button" class="tools-mode${memberView ? ' active' : ''}" data-tool="view" data-member="yes">Like members: one week ahead</button></div>
         <div class="tools-row">${button('fresh', 'Start completely fresh')}</div>
         <p class="tools-small">Big changes save a point first, so you can always go back.</p>
       </section>
@@ -294,6 +296,10 @@
       points.splice(Number(target.dataset.i), 1);
       writePoints(points);
       compared = null;
+    } else if (tool === 'view') {
+      memberView = Boolean(target.dataset.member);
+      calendarWeek = null;
+      render();
     } else if (tool === 'skip') skipAhead();
     else if (tool === 'athlete') change('change athlete', () => {
       Object.assign(testState, { athlete: target.dataset.athlete, testing: null, results: null, editing: false, logs: {}, retesting: false, cycles: [], tab: 'home' });

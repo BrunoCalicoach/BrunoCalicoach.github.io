@@ -8,8 +8,17 @@ const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', '
 // Rough height the body rises in one pull-up, for the "you climbed" fact
 const PULL_UP_METRES = 0.6;
 
-function todayText() {
+// Days the testing panel moves the app's date by. Always 0 for members.
+let testDayShift = 0;
+
+function appNow() {
   const now = new Date();
+  now.setDate(now.getDate() + testDayShift);
+  return now;
+}
+
+function todayText() {
+  const now = appNow();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
@@ -31,7 +40,7 @@ function trainedToday() {
 
 // What "Let's Workout" shows first: train now, or a rest day with the choice to train anyway
 function todayStatus() {
-  const weekday = new Date().getDay();
+  const weekday = appNow().getDay();
   const next = nextWorkoutDay();
   if (trainedToday()) return { rest: true, title: 'Today\'s workout is done', text: 'Recovery is part of the plan. Rest up and come back tomorrow.', next };
   if (!TRAINING_DAYS[weekday]) {

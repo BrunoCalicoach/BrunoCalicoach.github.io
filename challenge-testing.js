@@ -151,7 +151,7 @@ function retestRestText() {
   if (!dates.length) return '';
   const [year, month, day] = dates[dates.length - 1].split('-').map(Number);
   const ready = new Date(year, month - 1, day + RETEST_REST_DAYS + 1);
-  const today = new Date();
+  const today = appNow();
   today.setHours(0, 0, 0, 0);
   const left = Math.round((ready - today) / 86400000);
   if (left <= 0) return '';

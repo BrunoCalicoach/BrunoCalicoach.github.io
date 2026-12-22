@@ -1550,3 +1550,36 @@ html[data-theme="dark"] button.test-chip{ background:#1c1f26; border-color:#4b55
   .test-steps li{ font-size:15px; }
   .player > .player-name{ font-size:20px; }
 }
+
+/* Testing panel (challenge-test.html only) */
+.tools-toggle{ position:fixed; right:14px; bottom:14px; z-index:60; display:flex; align-items:center; gap:6px; min-height:44px; padding:0 16px; border-radius:99px; background:#e8c46a; color:#111827; font-weight:700; box-shadow:0 4px 14px rgba(0,0,0,.25); }
+html.workout-open .tools-toggle{ bottom:auto; top:14px; right:70px; }
+.tools-backdrop{ position:fixed; inset:0; z-index:61; background:rgba(0,0,0,.35); }
+.tools-sheet{ position:fixed; z-index:62; left:0; right:0; bottom:0; max-height:88vh; overflow-y:auto; display:grid; gap:18px; padding:18px 16px 28px; border-radius:22px 22px 0 0; background:#ffffff; color:#111827; }
+@media (min-width:768px){ .tools-sheet{ left:auto; top:0; width:420px; max-height:none; border-radius:0; } }
+.tools-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.tools-sheet section{ display:grid; gap:8px; padding-top:14px; border-top:1px solid #ececec; }
+.tools-sheet h3{ display:flex; align-items:center; gap:8px; font-weight:700; }
+.tools-sheet h3 .icon{ color:#008080; }
+.tools-small{ font-size:13px; color:#6b7280; }
+.tools-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.tools-button{ min-height:40px; padding:0 12px; font-size:14px; }
+.tools-button:disabled{ opacity:.4; cursor:default; }
+.tools-day{ display:flex; align-items:center; min-height:40px; padding:0 12px; font-size:14px; color:#6b7280; }
+.tools-modes{ display:flex; flex-wrap:wrap; gap:6px; }
+.tools-mode{ min-height:36px; padding:0 12px; border-radius:99px; border:1px solid #d1d5db; font-size:13px; font-weight:600; }
+.tools-mode.active{ background:#008080; border-color:#008080; color:#ffffff; }
+.tools-points{ display:grid; gap:8px; }
+.tools-points li{ display:grid; gap:6px; padding:10px; border-radius:12px; background:#f3f4f6; }
+.tools-compare{ display:grid; gap:6px; padding:12px; border-radius:12px; background:#fdf6e3; font-size:14px; }
+.tools-compare h4{ margin-top:6px; font-weight:700; color:#006666; }
+.tools-compare ul{ display:grid; gap:4px; }
+html[data-theme="dark"] .tools-sheet{ background:#15171c; color:#f3f4f6; }
+html[data-theme="dark"] .tools-sheet section{ border-color:#2d323c; }
+html[data-theme="dark"] .tools-sheet h3 .icon{ color:#5cc9c9; }
+html[data-theme="dark"] .tools-small,
+html[data-theme="dark"] .tools-day{ color:#949cab; }
+html[data-theme="dark"] .tools-mode{ border-color:#2d323c; }
+html[data-theme="dark"] .tools-points li{ background:#1c1f26; }
+html[data-theme="dark"] .tools-compare{ background:#2a2618; }
+html[data-theme="dark"] .tools-compare h4{ color:#7fdcdc; }

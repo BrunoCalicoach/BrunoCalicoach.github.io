@@ -557,7 +557,7 @@ const CHALLENGE_LIST = [
     }],
     testLength: '20 minutes',
     // Shown in the Exercise Showcase, by their names in challenge-figures.js
-    exercises: ['pullUp', 'bandPullUp', 'weightedPullUp', 'chinUp', 'row', 'chinRow', 'muscleUp', 'muscleUpFront', 'bandMuscleUp', 'dip', 'bandDip', 'weightedDip', 'pushUp',
+    exercises: ['pullUp', 'bandPullUp', 'weightedPullUp', 'chinUp', 'row', 'chinRow', 'muscleUp', 'bandMuscleUp', 'dip', 'bandDip', 'weightedDip', 'pushUp',
       'squat', 'jumpSquat', 'splitSquat', 'supportedPistol', 'pistol', 'wallSit', 'kneeRaise', 'obliqueRaise', 'legRaise', 'toesToBar', 'lsitToesToBar', 'tuckedLsit', 'lsit'],
     testIntro: `One 20-minute test creates your ${PLAN_WEEKS}-week plan`,
     // Max sets and ladders have no fixed plan to compare the weekly totals with

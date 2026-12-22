@@ -112,7 +112,8 @@ const FIGURES = (function () {
     const { shoulder, hip } = plankTo(foot, mix(82, 67, k));
     // The elbows end up behind the back, which a joint between shoulder and bar cannot show
     const elbow = mix([72, 70], [61, 80], k);
-    return [floor(4, 116), line([bar, [62, FLOOR]], 2.6, 'gear'), line([foot, hip], 7), trunk(hip, shoulder), headFrom(shoulder, hip, 6), dot(bar, 4, 'gear'), line([shoulder, elbow, bar], 6)];
+    // The bar and its post are in front of the body, only the arm is in front of them
+    return [floor(4, 116), line([foot, hip], 7), trunk(hip, shoulder), headFrom(shoulder, hip, 6), line([bar, [62, FLOOR]], 2.6, 'gear'), dot(bar, 4, 'gear'), line([shoulder, elbow, bar], 6)];
   }
 
   /* ---------- Dips, seen from the side ---------- */
@@ -191,39 +192,29 @@ const FIGURES = (function () {
   const TOES = { swing: 24, body: 62, thigh: 194, shin: 194 };
   const between = (a, b, k) => Object.fromEntries(Object.keys(b).map((key) => [key, mix(a[key] || 0, b[key], k)]));
 
-  /* ---------- Muscle-up: from the hang, around the bar, to straight arms on top ---------- */
+  /* ---------- Muscle-up: from the hang, over the bar, to straight arms on top ---------- */
 
-  // One curve from k 0 to 1: the shoulders go around the bar in an arch, the body leans back, then forward over the bar
+  // Seen from the front, k goes from 0 to 1. Leaning back or forward makes the body look a little shorter.
   function muscleUp(k, band) {
-    const bar = [98, 60];
-    const turn = k * Math.PI;
-    const shoulder = [bar[0] - 17 * Math.sin(turn) + 3 * k, bar[1] + 29 * Math.cos(turn)];
-    const lean = Math.sin(2 * turn);
-    const hip = polar(shoulder, 17 * lean - 10 * k, TORSO);
-    const foot = polar(hip, 24 * lean - 10 * k, 2 * BONE);
-    const parts = [line([bar, [34, 60], [34, 164]], 2.8, 'gear'), line([[24, 164], [46, 164]], 2.6, 'gear'), line([hip, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, 6)];
-    // In front of the body, behind the hands
-    if (band) parts.push(line([bar, [foot[0] - 3.5, foot[1] + 1], [foot[0] + 3.5, foot[1] + 1], bar], 3, 'extra'));
-    return parts.concat([dot(bar, 4, 'gear'), arm(shoulder, bar, -1)]);
-  }
-  // The same movement seen from the front. Leaning back or forward makes the body look a little shorter.
-  function muscleUpFront(k) {
     const width = 150;
     const middle = width / 2;
     const barY = 52;
+    const bone = 12.7;
     const turn = k * Math.PI;
     const lean = Math.abs(Math.sin(2 * turn));
-    const y = barY + 28.5 * Math.cos(turn);
+    const y = barY + 24 * Math.cos(turn);
     const hipY = y + TORSO * (1 - 0.14 * lean);
     const footY = hipY + 28 * (1 - 0.14 * lean);
     const parts = [...posts(width, 144, 40), line([[4, 144], [width - 4, 144]], 2.6, 'gear')];
     [-4, 4].forEach((x) => parts.push(line([[middle + x, hipY], [middle + x, footY]], 7)));
     parts.push(line([[middle, y + 2], [middle, hipY - 2]], 15), dot([middle, y - NECK * (k > 0.5 ? 1 - 0.2 * lean : 1)], 6.6), barOver(barY, width));
+    // In front of the body, behind the hands
+    if (band) parts.push(line([[middle, barY], [middle - 5, footY + 2], [middle + 5, footY + 2], [middle, barY]], 2.8, 'extra'));
     [-1, 1].forEach((side) => {
-      const hand = [middle + side * 16, barY];
+      const hand = [middle + side * 15, barY];
       // The elbow goes around the hand: under the bar, a little out to the side, then above it, just after the shoulders
       const angle = (-17 + 214 * k ** 1.5) * Math.PI / 180;
-      const elbow = [hand[0] + side * ARM * (1 - 0.4 * Math.sin(turn)) * Math.sin(angle), barY + ARM * Math.cos(angle)];
+      const elbow = [hand[0] + side * bone * (1 - 0.4 * Math.sin(turn)) * Math.sin(angle), barY + bone * Math.cos(angle)];
       parts.push(line([[middle + side * 7, y], elbow, hand], 6));
     });
     return parts;
@@ -266,10 +257,8 @@ const FIGURES = (function () {
     negativePullUp: { name: 'Negative pull-ups', group: 'Pull', seconds: 5, still: 0.5, draw: (t) => pullUp(at(t, [[0, 0], [0.03, 0], [0.15, 1], [0.22, 1], [0.95, 0], [1, 0]]), 21).concat(line([[96, 44], [96, 74]], 3, 'extra'), line([[90, 67], [96, 74], [102, 67]], 3, 'extra')) },
     row: { name: 'Australian pull-ups (rows)', group: 'Pull', video: 'rZh7jaGAgZQ', draw: (t) => row(rep(t)) },
     chinRow: { name: 'Australian chin-ups', group: 'Pull', draw: (t) => row(rep(t)) },
-    muscleUp: { name: 'Muscle-ups', group: 'Pull', seconds: 4.6, still: 0.5, box: 168, frames: 60, draw: (t) => muscleUp(muscleRep(t)) },
-    // Only in the Exercise Showcase for now, for Bruno to compare with the side view
-    muscleUpFront: { name: 'Muscle-ups (front view)', group: 'Pull', seconds: 4.6, still: 0.5, box: 150, frames: 60, draw: (t) => muscleUpFront(muscleRep(t)) },
-    bandMuscleUp: { name: 'Band-assisted muscle-ups', group: 'Pull', seconds: 4.6, still: 0.5, box: 168, frames: 60, draw: (t) => muscleUp(muscleRep(t), true) },
+    muscleUp: { name: 'Muscle-ups', group: 'Pull', seconds: 4.6, still: 0.5, box: 150, frames: 60, draw: (t) => muscleUp(muscleRep(t)) },
+    bandMuscleUp: { name: 'Band-assisted muscle-ups', group: 'Pull', seconds: 4.6, still: 0.5, box: 150, frames: 60, draw: (t) => muscleUp(muscleRep(t), true) },
     dip: { name: 'Dips', group: 'Push', video: 'vB0jOPge8s4', draw: (t) => dip(rep(t)) },
     bandDip: { name: 'Band-assisted dips', group: 'Push', draw: (t) => dip(rep(t), 'band') },
     weightedDip: { name: 'Weighted dips', group: 'Push', draw: (t) => dip(rep(t), 'weight') },

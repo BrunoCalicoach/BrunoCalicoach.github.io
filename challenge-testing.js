@@ -202,7 +202,7 @@ function startPlan(results, message) {
   testState.tab = retested ? 'compare' : 'home';
   draft = null;
   player = null;
-  lastMessage = retested ? '' : message;
+  lastMessage = retested || planLock() ? '' : message;
   saveTestState();
   window.scrollTo({ top: 0 });
   render();
@@ -278,7 +278,7 @@ function testingPanel() {
     </section>
     <p class="tip">${icon('calendar', 20)}<span>${testState.retesting ? `Do the tests the same way as last time${single ? '' : ', each day on a separate day'}.` : single ? 'Rest 3 to 5 minutes between the tests.' : 'Do each testing day on a separate day.'}</span></p>
     ${action}
-    ${testingComplete() ? `<button type="button" class="btn-primary player-button" data-testing="finish-all">${testState.retesting ? 'See how much I improved' : 'Create my plan'}</button>` : ''}
+    ${testingComplete() ? `<button type="button" class="btn-primary player-button" data-testing="finish-all">${testState.retesting ? 'See how much I improved' : planLock() ? 'See my level' : 'Create my plan'}</button>` : ''}
     <div class="small-actions">
       <button type="button" class="link-button" data-action="enter-all">Enter all results at once</button>
     </div>

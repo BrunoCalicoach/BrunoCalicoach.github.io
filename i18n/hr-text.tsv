@@ -459,7 +459,7 @@ Brevo	Brevo
 Newsletter, waitlist and confirmation emails	Newsletter, lista čekanja i e-mailovi za potvrdu
 EU (France)	EU (Francuska)
 Web3Forms	Web3Forms
-Delivering the application form to my email	Dostava obrasca za prijavu na moj e-mail
+Delivering the application form to my email, and a notice without your details when you ask for an invoice	Dostava obrasca za prijavu na moj e-mail i obavijesti bez tvojih podataka kad zatražiš račun
 India (servers in several regions); keeps submissions up to 3 years and checks them for spam with CleanTalk and Akismet	Indija (poslužitelji u više regija); poslane obrasce čuva do 3 godine i provjerava ih na spam pomoću CleanTalka i Akismeta
 Google (Google Fonts)	Google (Google Fonts)
 Loading the font	Učitavanje fonta
@@ -490,8 +490,8 @@ Applications that don't lead to coaching:	Prijave koje ne dovedu do coachinga:
 up to 12 months.	do 12 mjeseci.
 Newsletter and waitlist:	Newsletter i lista čekanja:
 until you unsubscribe.	dok se ne odjaviš.
-Invoices and payment records	Računi i evidencija plaćanja
-(once payments start): as long as Croatian accounting and tax law requires.	(kad plaćanja započnu): onoliko dugo koliko to propisuju hrvatski računovodstveni i porezni propisi.
+Invoices and payment records:	Računi i evidencija plaćanja:
+as long as Croatian accounting and tax law requires.	onoliko dugo koliko to propisuju hrvatski računovodstveni i porezni propisi.
 6. Your rights	6. Tvoja prava
 Under the GDPR you have the right to:	Prema GDPR-u imaš pravo:
 see the data I hold about you and get a copy (access);	vidjeti podatke koje imam o tebi i dobiti njihovu kopiju (pristup);
@@ -630,11 +630,11 @@ Challenge training:	Trening u izazovu:
 Coaching app and challenge app: accounts, database and photo storage	Coaching aplikacija i aplikacija za izazov: računi, baza podataka i pohrana fotografija
 Consent:	Privola:
 I use this to build your plan, adapt it to your training, show you your progress and help you if something doesn't work.	To koristim da izradim tvoj plan, prilagodim ga tvom treningu, pokažem ti napredak i pomognem ti ako nešto ne radi.
-If you join the 9-week challenge, the app stores:	Ako se pridružiš 9-tjednom izazovu, aplikacija sprema:
-Last updated: 21 December 2026	Zadnje ažurirano: 21. prosinca 2026.
+If you create an account for the 9-week challenge, the app stores:	Ako izradiš račun za 9-tjedni izazov, aplikacija sprema:
+Last updated: 22 December 2026	Zadnje ažurirano: 22. prosinca 2026.
 Legal basis: our agreement on the challenge (Art. 6(1)(b) GDPR). Your ratings and results can say something about your health, so I process them only with your explicit consent (Art. 9(2)(a) GDPR). You give it in the app before any training is stored, and you can withdraw it at any time by emailing me. After that I delete your training data, and the challenge app stops working for you, because your plan is built from that data.	Pravna osnova: naš dogovor o izazovu (čl. 6. st. 1. t. (b) GDPR-a). Tvoje ocjene i rezultati mogu nešto govoriti o tvom zdravlju, pa ih obrađujem samo uz tvoju izričitu privolu (čl. 9. st. 2. t. (a) GDPR-a). Daješ je u aplikaciji prije nego što se spremi bilo koji trening, a možeš je povući u bilo kojem trenutku tako da mi pošalješ e-mail. Nakon toga brišem tvoje podatke o treningu i aplikacija za izazov za tebe prestaje raditi, jer se tvoj plan izrađuje iz tih podataka.
-Only you and I can see your challenge data. The database enforces this: every member can read and change only their own training.	Tvoje podatke iz izazova vidimo samo ti i ja. To osigurava baza podataka: svaki član može čitati i mijenjati samo svoj trening.
-The 9-week challenge app (members only)	Aplikacija za 9-tjedni izazov (samo za članove)
+Apart from the invoice, only you and I can see your challenge data. The database enforces this: every member can read and change only their own data.	Osim podataka za račun, tvoje podatke iz izazova vidimo samo ti i ja. To osigurava baza podataka: svaki član može čitati i mijenjati samo svoje podatke.
+The 9-week challenge app	Aplikacija za 9-tjedni izazov
 The app builds and changes your plan automatically, with fixed training rules that use your test results, the reps you log and your ratings. This affects only your workouts. If a plan doesn't look right for you, email me and I'll look at it myself.	Aplikacija automatski izrađuje i mijenja tvoj plan prema stalnim pravilima treninga, na temelju rezultata testova, zabilježenih ponavljanja i tvojih ocjena. To utječe samo na tvoje treninge. Ako ti se čini da plan nije dobar za tebe, pošalji mi e-mail i osobno ću ga pogledati.
 The coaching app and the challenge app keep your login and a copy of your plan and recent entries on your phone or computer, so they also work without internet in the gym. This is strictly necessary for the apps to work, so it doesn't need a cookie banner. Logging out removes this copy from the device. The one exception is challenge training that hasn't reached your account yet: it stays on the device until you log in again, so you don't lose it.	Coaching aplikacija i aplikacija za izazov čuvaju tvoju prijavu te kopiju tvog plana i nedavnih unosa na tvom mobitelu ili računalu, pa rade i bez interneta u teretani. To je nužno za rad aplikacija, pa za to nije potrebna obavijest o kolačićima. Odjavom se ta kopija briše s uređaja. Jedina iznimka je trening iz izazova koji još nije stigao na tvoj račun: ostaje na uređaju dok se ponovno ne prijaviš, da ga ne izgubiš.
 Workout ratings:	Ocjene treninga:
@@ -643,3 +643,11 @@ that your email can use the challenge, and how you joined.	da tvoj e-mail može 
 until 12 months after you last used the app, so you can come back and continue. Then it is deleted. You can ask for earlier deletion at any time.	do 12 mjeseci nakon što zadnji put koristiš aplikaciju, tako da se možeš vratiti i nastaviti. Zatim se brišu. Ranije brisanje možeš zatražiti u bilo kojem trenutku.
 when you agreed to this.	kada si na ovo pristao.
 your test results, your 9-week plans and the workouts you log (dates, duration, reps and the exercises you mark as too easy).	tvoje rezultate testova, tvoje 9-tjedne planove i treninge koje zabilježiš (datume, trajanje, ponavljanja i vježbe koje označiš kao prelagane).
+your name, email and password. Passwords are stored only in encrypted (hashed) form; I can never see them.	tvoje ime, e-mail i lozinku. Lozinke se spremaju samo u šifriranom (hashiranom) obliku; nikad ih ne mogu vidjeti.
+Invoice details,	Podaci za račun,
+only if you ask for the full plan: your full name, address and country, the price and whether it is paid.	samo ako zatražiš cijeli plan: tvoje ime i prezime, adresu i državu, cijenu i je li plaćeno.
+I use your invoice details only to send you the invoice, check the payment and open your plan. My accountant gets them to issue the invoice. Legal basis: our agreement on the challenge (Art. 6(1)(b) GDPR) and my legal duty to issue and keep invoices (Art. 6(1)(c) GDPR).	Podatke za račun koristim samo da ti pošaljem račun, provjerim uplatu i otvorim tvoj plan. Dobiva ih moj računovođa kako bi izdao račun. Pravna osnova: naš dogovor o izazovu (čl. 6. st. 1. t. (b) GDPR-a) i moja zakonska obveza izdavanja i čuvanja računa (čl. 6. st. 1. t. (c) GDPR-a).
+My accountant	Moj računovođa
+Issuing invoices and bookkeeping	Izdavanje računa i knjigovodstvo
+Croatia	Hrvatska
+Invoice requests you don't pay:	Zahtjevi za račun koje ne platiš:

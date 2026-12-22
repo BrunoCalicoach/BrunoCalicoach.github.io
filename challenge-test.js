@@ -93,8 +93,8 @@ function resultsForm() {
     </div>
     <div class="result-grid">${fields}</div>
     <p id="results-error" class="target" role="alert" hidden></p>
-    <button type="button" class="btn-primary" data-action="create">${retest ? 'See how much I improved' : testState.results ? 'Update my plan' : 'Create my plan'}</button>
-    ${testState.results && !retest ? '<p class="text-sm text-gray-600">Updating your results starts the plan again from week 1.</p><button type="button" class="btn-outline" data-action="cancel-edit">Keep my current plan</button>' : ''}
+    <button type="button" class="btn-primary" data-action="create">${retest ? 'See how much I improved' : planLock() ? 'See my level' : testState.results ? 'Update my plan' : 'Create my plan'}</button>
+    ${testState.results && !retest ? `${planLock() ? '' : '<p class="text-sm text-gray-600">Updating your results starts the plan again from week 1.</p>'}<button type="button" class="btn-outline" data-action="cancel-edit">${planLock() ? 'Keep my results' : 'Keep my current plan'}</button>` : ''}
   </section>`;
 }
 
@@ -195,16 +195,10 @@ function exerciseCard(exercise, target) {
   </div>`;
 }
 
-// The day's whole workout at a glance, before starting the guided workout
-function weekPanel(plan, weeks) {
-  const week = currentWeek();
-  if (week > PLAN_WEEKS || testState.manual) return manualPanel(plan, weeks);
-  const targets = weeks[week - 1].targets;
-  const day = draft.activeDay;
-  const done = draft.daysDone || {};
+// The exercises of one workout with their goals, as list rows
+function workoutRows(plan, targets, day, week) {
   const list = dayExercises(plan, day, week);
   const circuit = list.every((exercise) => exercise.kind === 'circuit');
-  const paused = player && player.paused && player.day === day && player.week === week;
   const rows = list.map((exercise, i) => {
     const target = targets[exercise.id];
     // Abs and legs get their own heading, apart from the main workout
@@ -236,9 +230,21 @@ function weekPanel(plan, weeks) {
       </div>
     </li>`;
   }).join('');
-  const circuitNote = circuit
+  const note = circuit
     ? `<p class="plan-row-meta">Circuit: 1 set of each exercise in order, then 90 sec rest. Rest between exercises: ${esc(restText(restWindow(targets[list[0].id].rest)))}.</p>`
     : '';
+  return { rows, note };
+}
+
+// The day's whole workout at a glance, before starting the guided workout
+function weekPanel(plan, weeks) {
+  const week = currentWeek();
+  if (week > PLAN_WEEKS || testState.manual) return manualPanel(plan, weeks);
+  const targets = weeks[week - 1].targets;
+  const day = draft.activeDay;
+  const done = draft.daysDone || {};
+  const paused = player && player.paused && player.day === day && player.week === week;
+  const { rows, note: circuitNote } = workoutRows(plan, targets, day, week);
   let action = `<button type="button" class="btn-primary player-button" data-workout="start" data-day="${day}">Start workout</button>`;
   if (paused) {
     action = `<div class="resume-row">
@@ -425,10 +431,15 @@ function render() {
   if (testState.editing) tab = 'test';
   if (tab === 'results' && !testState.results) tab = 'plan';
   if (tab === 'compare' && !(testState.cycles || []).length) tab = 'home';
-  const titles = { week: 'Let\'s Workout', plan: 'Workout Calendar', progress: 'Your Progress', why: 'What changed and why', table: 'All weeks', results: 'My test results', test: testState.editing ? 'Your test results' : testState.retesting ? 'Retest' : 'Testing', compare: 'Your retest results', showcase: 'Exercise Showcase' };
+  // Before the payment there is only the test, then the level with a preview and the invoice request
+  const preview = Boolean(planLock()) && !showForm;
+  if (preview && tab !== 'order') tab = 'home';
+  if (tab === 'order' && !(preview && (planLock().open || openOrder()))) tab = 'home';
+  const titles = { week: 'Let\'s Workout', plan: 'Workout Calendar', progress: 'Your Progress', why: 'What changed and why', table: 'All weeks', results: 'My test results', test: testState.editing ? 'Your test results' : testState.retesting ? 'Retest' : 'Testing', compare: 'Your retest results', showcase: 'Exercise Showcase', order: 'Get my full plan' };
   const fromCalendar = ['why', 'table', 'results'].includes(tab);
   let panel;
-  if (tab === 'home') panel = homePanel(plan, weeks);
+  if (tab === 'home') panel = preview ? previewPanel(plan, weeks) : homePanel(plan, weeks);
+  else if (tab === 'order') panel = orderPanel();
   else if (tab === 'test') panel = testState.editing ? resultsForm() : testingPanel();
   else if (tab === 'plan') panel = calendarPanel(plan, weeks, baseline);
   else if (tab === 'table') panel = planPanel(plan, weeks, baseline);

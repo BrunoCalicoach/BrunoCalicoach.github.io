@@ -43,6 +43,11 @@ async function start() {
   try { C.clients = await Data.select('coaching_clients', {}, ['name']); } catch (e) { return fatal(e); }
   const saved = new URLSearchParams(location.hash.slice(1));
   if (saved.get('a') && C.clients.find((c) => c.user_id === saved.get('a'))) { C.view = 'athlete'; C.current = saved.get('a'); C.tab = saved.get('t') || 'plan'; if (saved.get('w')) C.week = saved.get('w'); }
+  if (!DEMO) {
+    if (saved.has('challenge')) C.view = 'challenge';
+    // The number of new requests in the menu. Without the challenge tables the page works as before.
+    try { await loadOrders(); } catch (e) { console.warn('Challenge requests not loaded', e); }
+  }
   render();
 }
 
@@ -74,7 +79,8 @@ function pastedDay(content) {
 // Photos stay in storage: the file lists their names only.
 const BACKUP_TABLES = ['coaching_clients', 'coaching_profiles', 'coaching_intake', 'coaching_drafts', 'coaching_weeks', 'coaching_logs',
   'coaching_feedback', 'coaching_checkins', 'coaching_daily', 'coaching_measurements', 'coaching_targets', 'coaching_meal_plans',
-  'coaching_meal_choices', 'coaching_foods', 'coaching_athlete_foods', 'coaching_meal_templates', 'coaching_guides'];
+  'coaching_meal_choices', 'coaching_foods', 'coaching_athlete_foods', 'coaching_meal_templates', 'coaching_guides',
+  'challenge_access', 'challenge_offers', 'challenge_orders', 'challenge_progress'];
 
 async function allRows(table) {
   if (DEMO) return Data.select(table, {});
@@ -121,12 +127,14 @@ async function downloadAllData() {
 function render() {
   remember();
   // On phones the menu folds into one button that shows where you are; picking an item closes it again
-  const where = C.view === 'dashboard' ? 'Dashboard' : C.view === 'guides' ? 'Guide texts' : (client()?.name || 'Athlete');
+  const where = C.view === 'dashboard' ? 'Dashboard' : C.view === 'guides' ? 'Guide texts' : C.view === 'challenge' ? 'Challenge' : (client()?.name || 'Athlete');
   const toggle = el('button', { class: 'side-toggle', type: 'button', 'aria-expanded': String(!!C.menuOpen), onclick: () => { C.menuOpen = !C.menuOpen; render(); } },
-    el('span', { class: 'side-toggle-icon', 'aria-hidden': 'true' }, C.menuOpen ? '✕' : '☰'), el('span', { class: 'grow' }, where), el('span', { class: 'small muted' }, 'Menu'));
+    el('span', { class: 'side-toggle-icon', 'aria-hidden': 'true' }, C.menuOpen ? '✕' : '☰'), el('span', { class: 'grow' }, where), waitingOrders() && C.view !== 'challenge' ? el('b', { style: 'color:#e8c46a' }, `${waitingOrders()} new`) : null, el('span', { class: 'small muted' }, 'Menu'));
   const pick = (fn) => () => { C.menuOpen = false; fn(); };
   const side = el('aside', { class: 'side card tight' + (C.menuOpen ? ' open' : '') }, toggle, el('div', { class: 'side-list' },
     el('button', { class: 'ath' + (C.view === 'dashboard' ? ' active' : ''), onclick: pick(() => { C.view = 'dashboard'; render(); }) }, 'Dashboard'),
+    DEMO ? null : el('button', { class: 'ath' + (C.view === 'challenge' ? ' active' : ''), onclick: pick(() => { C.view = 'challenge'; render(); }) }, el('span', { class: 'grow' }, 'Challenge'),
+      el('b', { 'data-orders': '', title: 'Waiting for an invoice', style: 'color:#e8c46a' }, String(waitingOrders() || ''))),
     el('div', { class: 'section-title', style: 'margin:14px 12px 6px' }, 'Athletes'),
     ...C.clients.map((c) => el('button', { class: 'ath' + (C.view === 'athlete' && C.current === c.user_id ? ' active' : ''), style: c.active ? '' : 'opacity:.5',
       onclick: pick(() => openAthlete(c.user_id)) }, el('span', { class: 'grow' }, c.name), el('span', { class: 'pill ' + (c.tier === 'pro' ? 'pro' : '') }, c.tier.toUpperCase()))),
@@ -138,6 +146,7 @@ function render() {
   app.replaceChildren(el('div', { class: 'coach-layout' }, side, content));
   if (C.view === 'dashboard') renderDashboard(content);
   else if (C.view === 'guides') renderGuides(content);
+  else if (C.view === 'challenge') renderChallenge(content);
   else renderAthlete(content);
 }
 

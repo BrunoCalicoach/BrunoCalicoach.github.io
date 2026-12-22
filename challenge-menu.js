@@ -54,7 +54,7 @@ function todayStatus() {
 /* ---------- Start menu ---------- */
 
 function testingProgressText() {
-  if (testingComplete()) return 'All tests done: create your plan';
+  if (testingComplete()) return planLock() ? 'All tests done: see your level' : 'All tests done: create your plan';
   const next = TESTING_DAYS.find((item) => !testingDayDone(item.day)).day;
   return next === 1 ? CHALLENGE.testIntro : `Continue with testing Day ${next}`;
 }
@@ -98,7 +98,7 @@ function firstTimeMenu() {
     </section>
     <button type="button" class="btn-primary player-button button-icon" data-tab="test">${icon('target')}${testing ? 'Continue testing' : 'Start testing'}</button>
     ${testing ? `<p class="text-sm text-gray-600 text-center">${testingProgressText()}</p>` : ''}
-    <p class="tip mt-2">${icon('lock', 18)}<span>Opens after testing</span></p>
+    <p class="tip mt-2">${icon('lock', 18)}<span>${planLock() ? `The test and your level are free. The full plan is ${euro(planLock().price)}, paid once.` : 'Opens after testing'}</span></p>
     <div class="menu-grid">${locked('pull', 'Workout', `${CHALLENGE.days.length} workouts a week`)}${locked('calendarCheck', 'Calendar', weekLetters(moving))}${locked('progress', 'Progress', 'Reps, records and stats')}${locked('play', 'Exercises', 'See how every exercise is done')}</div>
   </div>`;
 }

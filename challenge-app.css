@@ -1623,3 +1623,13 @@ html[data-theme="dark"] .tools-compare h4{ color:#7fdcdc; }
 .plan-table td.cell-later{ min-width:72px; background:repeating-linear-gradient(135deg, #f3f4f6 0 6px, #fafafa 6px 12px); }
 html[data-theme="dark"] .plan-table th.later-week{ color:#6b7280; }
 html[data-theme="dark"] .plan-table td.cell-later{ background:repeating-linear-gradient(135deg, #1c1f26 0 6px, #171a20 6px 12px); }
+
+/* Steps from the invoice request to the open plan (challenge-offer.js) */
+.order-steps{ display:grid; gap:14px; }
+.order-step{ display:grid; grid-template-columns:28px 1fr; gap:12px; }
+.order-mark{ display:grid; place-items:center; width:28px; height:28px; border-radius:50%; border:2px solid #d1d5db; }
+.order-step.is-done .order-mark{ background:#008080; border-color:#008080; color:#fff; }
+.order-step.is-now .order-mark{ border-color:#008080; box-shadow:inset 0 0 0 5px #fff; background:#008080; }
+.order-step.is-later{ opacity:.65; }
+html[data-theme="dark"] .order-mark{ border-color:#3a404c; }
+html[data-theme="dark"] .order-step.is-now .order-mark{ border-color:#4db8b8; background:#4db8b8; box-shadow:inset 0 0 0 5px #1b1f27; }

@@ -7,7 +7,10 @@
   const SUPABASE_KEY = 'sb_publishable_eDXtsUYHrXDELNfE_0LrTA_KPesC0dp';
   const SESSION_KEY = 'sb-nhohgqpvxuibtrtnqewn-auth-token';
   const LAST_USER_KEY = 'challengeLastUser';
-  const APP_SCRIPTS = ['challenge-icons.js?v=5', 'challenge-figures.js?v=4', 'challenge-showcase.js?v=1', 'challenge-menu.js?v=10', 'challenge-calendar.js?v=4', 'challenge-workout.js?v=46', 'challenge-testing.js?v=7', 'challenge-test.js?v=49'];
+  const APP_SCRIPTS = ['challenge-icons.js?v=5', 'challenge-figures.js?v=4', 'challenge-showcase.js?v=1', 'challenge-menu.js?v=11', 'challenge-calendar.js?v=4', 'challenge-workout.js?v=46', 'challenge-testing.js?v=8', 'challenge-offer.js?v=1', 'challenge-test.js?v=50'];
+  // The original challenge's rules are on the page already. These switch the app to the 3-level challenge.
+  const LEVELS_SCRIPT = 'challenge-levels-rules.js?v=7';
+  const CHALLENGE_NAMES = { original: 'Original challenge', levels: '3-level challenge' };
   const SAVE_DELAY = 1500;
   const RETRY_DELAY = 20000;
   const PAGE_URL = location.origin + location.pathname;
@@ -30,6 +33,10 @@
   const db = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
   let user = null;
+  // Which challenge is open, all this member can open, and what is missing before the payment (null once active)
+  let challenge = 'original';
+  let choices = [];
+  let lock = null;
   let started = false;
   let leaving = false;
 
@@ -57,8 +64,9 @@
     try { localStorage.removeItem(key); } catch (error) { /* See writeLocal */ }
   }
 
-  const stateKey = () => 'challengeMember:' + user.id;
-  const syncKey = () => 'challengeMember:' + user.id + ':sync';
+  const stateKey = (id = challenge) => 'challengeMember:' + user.id + (id === 'original' ? '' : ':' + id);
+  const syncKey = (id = challenge) => stateKey(id) + ':sync';
+  const pickKey = () => 'challengePick:' + user.id;
   const training = () => document.documentElement.classList.contains('workout-open');
 
   function show(title, text, ...nodes) {
@@ -130,16 +138,17 @@
     const buttons = { login: 'Log in', signup: 'Create account', reset: 'Send reset link' };
     const intro = {
       login: 'Your plan and training are saved to your account.',
-      signup: 'Use the same email you joined the challenge with. If you already use my coaching app, log in with that account instead.',
+      signup: 'Do the 20-minute test for free and see your level. If you already use my coaching app, log in with that account instead.',
       reset: 'Enter your email to get a link for choosing a new password.'
     };
+    const name = field('Name', { type: 'text', autocomplete: 'name', maxLength: 80 });
     const email = field('Email', { type: 'email', autocomplete: 'email' });
     const password = field(mode === 'signup' ? 'Password, at least 8 characters' : 'Password', {
       type: 'password', autocomplete: mode === 'signup' ? 'new-password' : 'current-password'
     });
     if (mode === 'signup') password.input.minLength = 8;
     const button = el('button', { type: 'submit', class: 'btn-primary account-button', textContent: buttons[mode] });
-    const form = el('form', { class: 'account-form' }, email.node);
+    const form = el('form', { class: 'account-form' }, ...(mode === 'signup' ? [name.node] : []), email.node);
     if (mode !== 'reset') form.append(password.node);
     form.append(button);
     if (notice) form.prepend(el('p', { class: 'account-error', textContent: notice }));
@@ -155,7 +164,7 @@
         return error ? { error: otherError(error) } : { success: 'If that email has an account, a reset link is on its way.' };
       }
       if (mode === 'signup') {
-        const { data, error } = await db.auth.signUp({ email: address, password: password.input.value, options: { emailRedirectTo: PAGE_URL } });
+        const { data, error } = await db.auth.signUp({ email: address, password: password.input.value, options: { emailRedirectTo: PAGE_URL, data: { name: name.input.value.trim() } } });
         if (error) return { error: otherError(error) };
         return data.session ? null : { success: `Almost done! Open the email sent to ${address} and tap the link to confirm it. No email? Check spam, or log in if you already have an account.` };
       }
@@ -285,7 +294,7 @@
       const sent = this.latest;
       let result;
       try {
-        result = await db.rpc('save_challenge_progress', { p_state: sent, p_base: this.revision, p_replace: !!replace });
+        result = await db.rpc('save_challenge_progress', { p_state: sent, p_base: this.revision, p_replace: !!replace, p_challenge: challenge });
       } catch (error) {
         result = { error };
       }
@@ -327,7 +336,18 @@
       button.addEventListener('click', () => location.reload());
       bar.append(button);
     }
+    if (started && choices.length > 1) {
+      const change = el('button', { type: 'button', class: 'link-button', textContent: 'Switch challenge' });
+      change.addEventListener('click', switchChallenge);
+      bar.append(change);
+    }
     bar.append(el('span', { class: 'account-email', textContent: user.email || '' }), logout);
+  }
+
+  async function switchChallenge() {
+    await sync.push();
+    writeLocal(pickKey(), choices.find((id) => id !== challenge));
+    location.reload();
   }
 
   async function logOut() {
@@ -335,11 +355,13 @@
       && !window.confirm('Your latest training is only on this device, not in your account yet. Log out anyway? It stays on this device until you log in again.')) return;
     leaving = true;
     // Clean copies are removed from the device. Unsaved training stays for the next login.
-    if (started && !sync.dirty()) {
-      removeLocal(stateKey());
-      removeLocal(syncKey());
-      removeLocal(stateKey() + ':backup');
-    }
+    Object.keys(CHALLENGE_NAMES).forEach((id) => {
+      const meta = readLocal(syncKey(id));
+      if (id === challenge && started ? sync.dirty() : meta && meta.dirty) return;
+      removeLocal(stateKey(id));
+      removeLocal(syncKey(id));
+      removeLocal(stateKey(id) + ':backup');
+    });
     removeLocal(LAST_USER_KEY);
     try { await db.auth.signOut({ scope: 'local' }); } catch (error) { /* Offline: the login below is removed anyway */ }
     removeLocal(SESSION_KEY);
@@ -354,15 +376,23 @@
     });
   }
 
+  // Enough to open the app without a connection. The invoice address stays out of this copy.
+  function rememberUser() {
+    const { price, open, order } = lock || {};
+    writeLocal(LAST_USER_KEY, { id: user.id, email: user.email, challenge, lock: lock && { price, open, email: user.email, order: order && { status: order.status, price: order.price } } });
+  }
+
   async function startApp(state) {
     if (started) return;
     started = true;
     sync.latest = state;
-    window.challengeMember = { state, save: (next) => sync.save(next) };
+    window.challengeMember = { state, save: (next) => sync.save(next), lock, requestInvoice };
+    window.challengePick = challenge;
     if (state) writeLocal(stateKey(), state);
-    writeLocal(LAST_USER_KEY, { id: user.id, email: user.email });
+    rememberUser();
     drawBar();
     try {
+      if (challenge === 'levels') await loadScript(LEVELS_SCRIPT);
       for (const src of APP_SCRIPTS) await loadScript(src);
       themeButton.hidden = false;
     } catch (error) {
@@ -393,6 +423,11 @@
   }
 
   function openOffline() {
+    const last = readLocal(LAST_USER_KEY);
+    if (last && last.id === user.id) {
+      challenge = last.challenge || 'original';
+      lock = last.lock || null;
+    }
     const local = readLocal(stateKey());
     if (!local) return false;
     const meta = readLocal(syncKey()) || { revision: 0, dirty: true };
@@ -405,7 +440,7 @@
 
   function showNoAccess() {
     bar.hidden = true;
-    show('No challenge on this account yet', `You are logged in as ${user.email}. If you joined with a different email, log out and use that one.`,
+    show('Sign-ups are closed right now', `You are logged in as ${user.email}. If you joined with a different email, log out and use that one.`,
       actionButton('Check again', 'btn-primary', openAccount),
       actionButton('Log out', 'btn-outline', logOut),
       el('p', { class: 'text-sm text-gray-600 mt-4' }, 'Not in the challenge yet? ', el('a', { href: 'challenge.html', class: 'underline', textContent: 'See what it includes' }), '.'));
@@ -453,26 +488,77 @@
     show('Before you start', '', form, el('div', { class: 'small-actions mt-3' }, logout));
   }
 
+  /* ---------- Which challenge, and whether it is paid ---------- */
+
+  // The 3-level challenge can be tested before buying, while it is for sale. Whoever tested keeps seeing their level.
+  function readChoices({ access, started: begun, offers, orders }) {
+    const offer = offers.levels || {};
+    choices = ['levels', 'original'].filter((id) => access.includes(id) || (id === 'levels' && (offer.open || begun.includes(id))));
+    const saved = readLocal(pickKey());
+    challenge = choices.includes(saved) ? saved : choices.find((id) => access.includes(id)) || choices[0] || 'original';
+    lock = access.includes(challenge) ? null : {
+      price: offer.price, open: !!offer.open, order: orders[challenge] || null,
+      email: user.email, name: (user.user_metadata || {}).name || ''
+    };
+  }
+
+  const ORDER_ERRORS = {
+    'Already active': 'Your plan is already active. Reload the page to open it.',
+    'Not for sale': 'Sign-ups are closed right now. Please try again later.',
+    'Invoice already sent': 'Your invoice was already sent. To change it, email coaching@brunozgela.com.'
+  };
+
+  // Returns an error text, or nothing when the request is saved
+  async function requestInvoice(details) {
+    const first = !lock.order || lock.order.status === 'cancelled';
+    let result;
+    try {
+      result = await db.rpc('request_challenge_invoice', {
+        p_challenge: challenge, p_name: details.full_name, p_street: details.street, p_postcode: details.postcode, p_city: details.city, p_country: details.country
+      });
+    } catch (error) {
+      result = { error };
+    }
+    if (result.error) {
+      const known = Object.keys(ORDER_ERRORS).find((text) => (result.error.message || '').includes(text));
+      return known ? ORDER_ERRORS[known] : 'This could not be sent. Please check your connection and try again.';
+    }
+    lock.order = Object.assign({ price: first ? lock.price : lock.order.price }, details, { status: 'requested' });
+    rememberUser();
+    if (first) tellBruno();
+    return '';
+  }
+
+  // A short email that a request is waiting, without any personal details: those are only on the coach page
+  function tellBruno() {
+    if (location.hostname !== 'brunozgela.com') return;
+    fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ access_key: '76a0add4-b2a1-4744-8737-71e905655bff', subject: 'Challenge: new invoice request', from_name: 'Challenge app', message: 'Someone wants the full plan. Open the coach page, Challenge: https://brunozgela.com/coach.html#challenge' })
+    }).catch(() => { /* The request is saved and shows on the coach page anyway */ });
+  }
+
   async function openAccount() {
     if (started) return;
     show('Loading your training...', '');
-    let access;
-    let row;
+    let mine;
+    let row = {};
     try {
-      [access, row] = await Promise.all([
-        db.rpc('has_challenge_access'),
-        db.from('challenge_progress').select('state, revision').eq('user_id', user.id).maybeSingle()
-      ]);
+      mine = await db.rpc('my_challenges');
+      if (!mine.error) {
+        readChoices(mine.data);
+        row = await db.from('challenge_progress').select('state, revision').eq('user_id', user.id).eq('challenge', challenge).maybeSingle();
+      }
     } catch (error) {
-      access = { error };
-      row = { error };
+      mine = { error };
     }
-    if (access.error || row.error) {
+    if (mine.error || row.error) {
       if (openOffline()) return;
       show('Your training could not be loaded', 'Please check your connection and try again.', actionButton('Try again', 'btn-primary', openAccount), actionButton('Log out', 'btn-outline', logOut));
       return;
     }
-    if (!access.data) { showNoAccess(); return; }
+    if (!choices.length) { showNoAccess(); return; }
     if (!(await hasConsent())) { showConsent(); return; }
 
     const remote = row.data;
@@ -498,7 +584,13 @@
   async function checkForNewer() {
     if (!started || sync.busy || sync.dirty() || training()) return;
     try {
-      const { data, error } = await db.from('challenge_progress').select('revision').eq('user_id', user.id).maybeSingle();
+      if (lock) {
+        // Opens the plan as soon as Bruno activates it
+        const mine = await db.rpc('my_challenges');
+        const order = !mine.error && mine.data.orders[challenge];
+        if (!mine.error && (mine.data.access.includes(challenge) || (order && order.status) !== (lock.order || undefined)?.status)) { location.reload(); return; }
+      }
+      const { data, error } = await db.from('challenge_progress').select('revision').eq('user_id', user.id).eq('challenge', challenge).maybeSingle();
       if (error) return;
       if (sync.status === 'offline') sync.setStatus('saved');
       if (data && data.revision > sync.revision && !sync.busy && !sync.dirty() && !training()) location.reload();
@@ -551,7 +643,7 @@
         if (openOffline()) return;
       }
       user = null;
-      showAuth(linkError ? 'reset' : 'login', event === 'INITIAL_SESSION' ? linkError : '');
+      showAuth(linkError ? 'reset' : linkParams.has('start') ? 'signup' : 'login', event === 'INITIAL_SESSION' ? linkError : '');
     }, 0);
   });
 }());

@@ -10,8 +10,11 @@ const CHALLENGE_LIST = [
 ];
 
 (function () {
-  let chosen = 'original';
-  try { chosen = localStorage.getItem(CHALLENGE_KEY) || chosen; } catch (error) { /* Starts with the original */ }
+  // On the member page the account decides (challenge-account.js). The test page remembers the choice of its panel.
+  let chosen = window.challengePick || 'original';
+  if (!window.challengePick) {
+    try { chosen = localStorage.getItem(CHALLENGE_KEY) || chosen; } catch (error) { /* Starts with the original */ }
+  }
   if (chosen !== 'levels') return;
 
   /* ---------- Growth: edit the pace here ---------- */

@@ -297,17 +297,23 @@ function manualPanel(plan, weeks) {
   </div>`;
 }
 
-function planPanel(plan, allWeeks, baseline) {
-  const weeks = allWeeks.slice(0, lastShownWeek());
-  const header = weeks.map((item) => `<th class="${item.done ? 'done-week' : ''}">W${item.week}</th>`).join('');
+// Weeks after lastShownWeek() keep their column, empty, so the table keeps its shape and fills in as the athlete trains
+function planPanel(plan, weeks, baseline) {
+  const last = lastShownWeek();
+  const later = (item) => item.week > last;
+  const empty = '<td class="cell cell-later" aria-label="Not open yet"></td>';
+  const header = weeks.map((item) => later(item)
+    ? `<th class="later-week" aria-label="Week ${item.week}, opens later">${icon('lock', 14)}W${item.week}</th>`
+    : `<th class="${item.done ? 'done-week' : ''}">W${item.week}</th>`).join('');
   let lastDay = 0;
   const rows = plan.exercises.filter((exercise) => exercise.kind !== 'fixed').map((exercise) => {
     let dayRow = '';
     if (exercise.day !== lastDay) {
       lastDay = exercise.day;
-      dayRow = `<tr class="day-row"><th colspan="${weeks.length + 1}"><span class="day-label">Day ${exercise.day}</span></th></tr>`;
+      dayRow = `<tr class="day-row"><th colspan="${PLAN_WEEKS + 1}"><span class="day-label">Day ${exercise.day}</span></th></tr>`;
     }
     const cells = weeks.map((item, i) => {
+      if (later(item)) return empty;
       const adapted = shortTarget(exercise, item.targets[exercise.id]);
       const planned = shortTarget(exercise, baseline[i].targets[exercise.id]);
       const status = item.done ? item.results[exercise.id].status : '';
@@ -321,6 +327,7 @@ function planPanel(plan, allWeeks, baseline) {
 
   const totalRow = (label, key) => {
     const cells = weeks.map((item, i) => {
+      if (later(item)) return empty;
       const value = item.totals[key];
       const planned = baseline[i].totals[key];
       return `<td class="cell ${value !== planned ? 'changed' : ''}"><div>${value}</div>${value !== planned ? `<div class="planned">Plan: ${planned}</div>` : ''}</td>`;
@@ -329,6 +336,7 @@ function planPanel(plan, allWeeks, baseline) {
   };
 
   return `<div class="grid gap-5">
+    ${last < PLAN_WEEKS ? `<p class="tip">${icon('lock', 18)}<span>Updates as you complete the current week. Each new week appears one week ahead.</span></p>` : ''}
     <div class="legend text-sm">
       <span><i class="swatch status-hit"></i>Hit</span>
       <span><i class="swatch status-close"></i>Close miss</span>
@@ -345,7 +353,7 @@ function planPanel(plan, allWeeks, baseline) {
       <h3 class="text-xl font-bold px-5 pt-5">Targets by week</h3>
       <div class="table-wrap"><table class="plan-table"><thead><tr><th class="exercise-name">Exercise</th>${header}</tr></thead><tbody>${rows}</tbody></table></div>
     </div>
-    <p class="text-sm text-gray-600">${weeks.length > 3 ? 'Swipe the tables sideways to see every week. ' : ''}${weeks.length < PLAN_WEEKS ? 'Each week shows up one week ahead, as your plan adapts to how you train. ' : ''}Weeks not logged yet assume every target is hit. Abs and legs stay the same, so they are left out.</p>
+    <p class="text-sm text-gray-600">Swipe the tables sideways to see every week. Weeks not logged yet assume every target is hit. Abs and legs stay the same, so they are left out.</p>
   </div>`;
 }
 

@@ -1586,3 +1586,10 @@ html[data-theme="dark"] .tools-mode{ border-color:#2d323c; }
 html[data-theme="dark"] .tools-points li{ background:#1c1f26; }
 html[data-theme="dark"] .tools-compare{ background:#2a2618; }
 html[data-theme="dark"] .tools-compare h4{ color:#7fdcdc; }
+
+/* Weeks that are not open yet in the athlete's table */
+.plan-table th.later-week{ color:#9ca3af; white-space:nowrap; }
+.plan-table th.later-week .icon{ display:inline-block; vertical-align:-2px; margin-right:3px; }
+.plan-table td.cell-later{ min-width:72px; background:repeating-linear-gradient(135deg, #f3f4f6 0 6px, #fafafa 6px 12px); }
+html[data-theme="dark"] .plan-table th.later-week{ color:#6b7280; }
+html[data-theme="dark"] .plan-table td.cell-later{ background:repeating-linear-gradient(135deg, #1c1f26 0 6px, #171a20 6px 12px); }

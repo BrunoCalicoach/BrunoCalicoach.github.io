@@ -413,6 +413,7 @@ html[data-theme="dark"] .record-row{ border-color:#2d323c; }
 }
 
 .plan-table{
+  width:100%;
   border-collapse:collapse;
   font-size:12px;
   font-variant-numeric:tabular-nums;

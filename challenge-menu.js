@@ -2,8 +2,7 @@
 // Kept apart from the test tools so it can move to the member area later as it is.
 // Loaded before challenge-test.js, whose globals (testState, draft, render...) it uses at run time.
 
-// Training days of the week: Sunday is 0. Day 1 on Monday, Day 2 on Wednesday, Day 3 on Friday, Day 4 on Saturday.
-const TRAINING_DAYS = { 1: 1, 3: 2, 5: 3, 6: 4 };
+const TRAINING_DAYS = CHALLENGE.trainingDays;
 const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // Rough height the body rises in one pull-up, for the "you climbed" fact
 const PULL_UP_METRES = 0.6;
@@ -29,7 +28,7 @@ function scheduleText() {
 // The next workout not done yet this week
 function nextWorkoutDay() {
   const done = (draft && draft.daysDone) || {};
-  return [1, 2, 3, 4].find((day) => !done[day]) || 4;
+  return CHALLENGE.days.find((day) => !done[day]) || CHALLENGE.days.length;
 }
 
 function trainedToday() {
@@ -57,7 +56,7 @@ function todayStatus() {
 function testingProgressText() {
   if (testingComplete()) return 'All tests done: create your plan';
   const next = TESTING_DAYS.find((item) => !testingDayDone(item.day)).day;
-  return next === 1 ? `3 testing days create your ${PLAN_WEEKS}-week plan` : `Continue with testing Day ${next}`;
+  return next === 1 ? CHALLENGE.testIntro : `Continue with testing Day ${next}`;
 }
 
 // The menu icons move the first time each menu is seen after opening the app, not on every way back to it
@@ -94,13 +93,13 @@ function firstTimeMenu() {
     <section class="card">
       <h2 class="text-lg font-bold text-center">How it works</h2>
       <div class="path">
-        ${step('target', 'Test', '3 days')}${arrow}${step('plan', 'Get your plan', 'made for you')}${arrow}${step('pull', 'Train', `${PLAN_WEEKS} weeks`)}
+        ${step('target', 'Test', CHALLENGE.testLength)}${arrow}${step('plan', 'Get your plan', 'made for you')}${arrow}${step('pull', 'Train', `${PLAN_WEEKS} weeks`)}
       </div>
     </section>
     <button type="button" class="btn-primary player-button button-icon" data-tab="test">${icon('target')}${testing ? 'Continue testing' : 'Start testing'}</button>
     ${testing ? `<p class="text-sm text-gray-600 text-center">${testingProgressText()}</p>` : ''}
     <p class="tip mt-2">${icon('lock', 18)}<span>Opens after testing</span></p>
-    <div class="menu-grid">${locked('pull', 'Workout', '4 workouts a week')}${locked('calendarCheck', 'Calendar', weekLetters(moving))}${locked('progress', 'Progress', 'Reps, records and stats')}</div>
+    <div class="menu-grid">${locked('pull', 'Workout', `${CHALLENGE.days.length} workouts a week`)}${locked('calendarCheck', 'Calendar', weekLetters(moving))}${locked('progress', 'Progress', 'Reps, records and stats')}</div>
   </div>`;
 }
 
@@ -121,7 +120,7 @@ function homePanel(plan, weeks) {
     </section>
     <div class="menu-grid">
       ${finished
-    ? option('data-action="start-retest"', 'target', testState.retesting ? 'Continue your retest' : 'Start your retest', testState.retesting ? `${TESTING_DAYS.filter((item) => testingDayDone(item.day)).length} of ${TESTING_DAYS.length} testing days done` : 'The same tests again, then your next plan')
+    ? option('data-action="start-retest"', 'target', testState.retesting ? 'Continue your retest' : 'Start your retest', testState.retesting ? TESTING_DAYS.length > 1 ? `${TESTING_DAYS.filter((item) => testingDayDone(item.day)).length} of ${TESTING_DAYS.length} testing days done` : 'Pick up where you left off' : 'The same tests again, then your next plan')
     : option('data-tab="week"', 'pull', 'Let\'s Workout', status.rest ? `Next up: Day ${status.next}` : 'Start today\'s workout')}
       ${option('data-tab="plan"', 'calendarCheck', 'Workout Calendar', weekLetters(moving))}
       ${option('data-tab="progress"', 'progress', 'Your Progress', 'Reps, records and stats')}
@@ -146,13 +145,16 @@ function doneEntries(plan) {
   const entries = [];
   const add = (week, log, days) => plan.exercises.forEach((exercise) => {
     if (exercise.kind === 'fixed' || !log.ex[exercise.id] || !days.includes(exercise.day)) return;
-    entries.push({ week, day: exercise.day, exercise, actual: log.ex[exercise.id].actual.map((n) => Number(n) || 0) });
+    let actual = log.ex[exercise.id].actual.map((n) => Number(n) || 0);
+    // A ladder saves its last finished round: 4 rounds were 1 + 2 + 3 + 4 reps
+    if (exercise.kind === 'climb') actual = Array.from({ length: actual[0] }, (_, i) => i + 1);
+    entries.push({ week, day: exercise.day, exercise, actual });
   });
   Object.keys(testState.logs).forEach((key) => {
     const log = testState.logs[key];
-    add(Number(key), log, log.daysDone ? [1, 2, 3, 4].filter((day) => log.daysDone[day]) : [1, 2, 3, 4]);
+    add(Number(key), log, log.daysDone ? CHALLENGE.days.filter((day) => log.daysDone[day]) : CHALLENGE.days);
   });
-  if (draft && draft.daysDone) add(draft.week, draft, [1, 2, 3, 4].filter((day) => draft.daysDone[day]));
+  if (draft && draft.daysDone) add(draft.week, draft, CHALLENGE.days.filter((day) => draft.daysDone[day]));
   return entries;
 }
 
@@ -164,14 +166,14 @@ function movementTotals(entries) {
   const add = (name, n) => { totals[name] = (totals[name] || 0) + n; };
   entries.forEach(({ exercise, actual }) => {
     if (exercise.kind === 'superset') actual.forEach((n, i) => add(exercise.sides[i % 2], n));
-    else add(MOVEMENT_NAMES[exercise.family] || exercise.name, repsTotal(actual));
+    else add(exercise.movement || MOVEMENT_NAMES[exercise.family] || exercise.name, repsTotal(actual));
   });
   return Object.entries(totals).sort((a, b) => b[1] - a[1]);
 }
 
 function workoutDays() {
   const list = [];
-  const add = (week, days, done) => [1, 2, 3, 4].forEach((day) => {
+  const add = (week, days, done) => CHALLENGE.days.forEach((day) => {
     if (days && days[day] && (!done || done[day])) list.push(Object.assign({ week, day }, days[day]));
   });
   Object.keys(testState.logs).forEach((key) => add(Number(key), testState.logs[key].days, testState.logs[key].daysDone));
@@ -199,7 +201,7 @@ function progressPanel(plan) {
   const total = entries.reduce((sum, entry) => sum + repsTotal(entry.actual), 0);
   const minutes = days.reduce((sum, day) => sum + (day.minutes || 0), 0);
   const movements = movementTotals(entries);
-  const climbing = movements.filter(([name]) => /pull-ups|chin-ups/i.test(name)).reduce((sum, [, n]) => sum + n, 0);
+  const climbing = movements.filter(([name]) => /pull-ups|chin-ups/i.test(name) && !/australian/i.test(name)).reduce((sum, [, n]) => sum + n, 0);
 
   // Reps per week, as bars
   const byWeek = {};

@@ -1,5 +1,5 @@
 const testApp = document.getElementById('test-app');
-const TEST_STORAGE_KEY = 'challengeTestLevel1';
+const TEST_STORAGE_KEY = CHALLENGE.storageKey;
 // Set by challenge-account.js on the member page. The test page has no account and saves only in this browser.
 const member = window.challengeMember || null;
 
@@ -103,11 +103,11 @@ function createPlanFromForm() {
   const missing = TEST_FIELDS.some((field) => {
     const raw = document.getElementById('result-' + field.key).value;
     results[field.key] = Number(raw);
-    return raw === '' || !Number.isFinite(results[field.key]) || results[field.key] < 0;
+    return (raw === '' && !field.optional) || !Number.isFinite(results[field.key]) || results[field.key] < 0;
   });
   if (missing) {
     const error = document.getElementById('results-error');
-    error.textContent = `Enter a number for all ${TEST_FIELDS.length} results.`;
+    error.textContent = `Enter a number for ${TEST_FIELDS.some((field) => field.optional) ? 'every test' : `all ${TEST_FIELDS.length} results`}.`;
     error.hidden = false;
     return;
   }
@@ -123,9 +123,9 @@ function makeDraft(plan, weeks) {
   if (week > PLAN_WEEKS) return null;
   const targets = weeks[week - 1].targets;
   const next = { week, activeDay: 1, days: {}, daysDone: {}, ex: {} };
-  [1, 2, 3, 4].forEach((day) => { next.days[day] = defaultDay(); });
+  CHALLENGE.days.forEach((day) => { next.days[day] = defaultDay(); });
   plan.exercises.forEach((exercise) => {
-    if (exercise.kind === 'fixed') return;
+    if (exercise.kind === 'fixed' || !inWeek(exercise, week)) return;
     next.ex[exercise.id] = { actual: fillActual(exercise, targets[exercise.id], week, 'hit'), tooEasy: false };
   });
   return next;
@@ -144,6 +144,7 @@ function checkinButtons(day, key, label, max) {
 }
 
 function setLabel(exercise, i) {
+  if (exercise.kind === 'climb') return 'Rounds finished';
   if (exercise.kind === 'superset') return `${exercise.sides[i % 2]} ${Math.floor(i / 2) + 1}`;
   return `${exercise.kind === 'emom' || exercise.kind === 'circuit' || exercise.roundLabel ? 'Round' : 'Set'} ${i + 1}`;
 }
@@ -177,6 +178,7 @@ function exerciseCard(exercise, target) {
   const entry = draft.ex[exercise.id];
   const tag = target.lighter ? '<span class="tag tag-lighter">Lighter</span>' : target.rebuilt ? '<span class="tag tag-rebuilt">Rebuilt</span>' : '';
   const hint = exercise.kind === 'band' ? '3 sets of 3 reps moves you to the next band.'
+    : exercise.noEasy || exercise.kind === 'range' ? exercise.kind === 'climb' ? 'Set it to the last round you finished.' : 'Set it to the reps you really did.'
     : exercise.kind === 'straight' && currentWeek() > 1 ? 'Go past the first-set target if you feel strong.'
     : '';
   return `<div class="exercise">
@@ -187,7 +189,7 @@ function exerciseCard(exercise, target) {
       ${hint ? `<div class="text-sm text-gray-700 mt-1">${esc(hint)}</div>` : ''}
     </div>
     <div class="set-grid mt-3">${setInputs(exercise)}</div>
-    <label class="easy-row mt-3">
+    <label class="easy-row mt-3"${exercise.noEasy ? ' hidden' : ''}>
       <input id="${exercise.id}-easy" type="checkbox" class="easy-box" data-ex="${exercise.id}"${entry.tooEasy ? ' checked' : ''}> This was too easy
     </label>
   </div>`;
@@ -200,7 +202,7 @@ function weekPanel(plan, weeks) {
   const targets = weeks[week - 1].targets;
   const day = draft.activeDay;
   const done = draft.daysDone || {};
-  const list = plan.exercises.filter((exercise) => exercise.day === day);
+  const list = dayExercises(plan, day, week);
   const circuit = list.every((exercise) => exercise.kind === 'circuit');
   const paused = player && player.paused && player.day === day && player.week === week;
   const rows = list.map((exercise, i) => {
@@ -213,14 +215,18 @@ function weekPanel(plan, weeks) {
     if (exercise.kind === 'band') goal = `1 to 3 reps, ${target.load}`;
     if (exercise.kind === 'superset') {
       const reps = target.reps;
-      goal = `${reps[0]} + ${reps[1]} down to ${reps[reps.length - 2]} + ${reps[reps.length - 1]}`;
+      goal = supersetText(reps);
     }
     if (exercise.kind === 'circuit') goal = target.reps.join(', ');
     const sets = workoutSetCount(exercise, target, week);
     const rest = restWindow(exercise.rest);
     const word = circuit || rest.every || exercise.kind === 'emom' || exercise.roundLabel ? 'rounds' : 'sets';
     const restPart = rest.every ? `one round ${restText(rest)}` : `rest ${restText(rest)}`;
-    const meta = circuit ? `${sets} rounds` : `${sets} ${word} · ${restPart}`;
+    let meta = circuit ? `${sets} rounds` : `${sets} ${word} · ${restPart}`;
+    if (exercise.kind === 'climb') meta = `1 rep, then 2, 3... · new round ${restText(rest)}`;
+    else if (sets === 1) meta = '1 set';
+    if (exercise.kind === 'range' && target.load) meta += ` · ${target.load.toLowerCase()}`;
+    if (exercise.note) meta += ` · ${exercise.note}`;
     return `${heading}<li class="plan-row">
       ${iconTile(exerciseIcon(exercise), 26)}
       <div class="plan-row-words">
@@ -241,10 +247,10 @@ function weekPanel(plan, weeks) {
     </div>`;
   }
   else if (done[day]) action = `<p class="done-note">Day ${day} is done.</p>`;
-  const someDone = [1, 2, 3, 4].some((n) => done[n]);
+  const someDone = CHALLENGE.days.some((n) => done[n]);
   return `<div class="grid gap-3">
-    <div class="day-tabs" role="group" aria-label="Choose a workout">
-      ${[1, 2, 3, 4].map((n) => `<button type="button" class="day-tab${n === day ? ' active' : ''}" aria-pressed="${n === day}" data-day-tab="${n}">Day ${n}${done[n] ? ' ✓' : ''}</button>`).join('')}
+    <div class="day-tabs${CHALLENGE.days.length === 3 ? ' day-tabs-3' : ''}" role="group" aria-label="Choose a workout">
+      ${CHALLENGE.days.map((n) => `<button type="button" class="day-tab${n === day ? ' active' : ''}" aria-pressed="${n === day}" data-day-tab="${n}">Day ${n}${done[n] ? ' ✓' : ''}</button>`).join('')}
     </div>
     <section class="card grid gap-3">
       <h3 class="text-xl font-bold">Week ${week}, Day ${day}${week === 1 ? ' · adaptation week' : ''}</h3>
@@ -273,25 +279,27 @@ function manualPanel(plan, weeks) {
   }
   const targets = weeks[week - 1].targets;
   const day = draft.activeDay;
+  const lastDay = CHALLENGE.days.length;
+  const list = dayExercises(plan, day, week);
   return `<div class="grid gap-4">
     <button type="button" class="btn-outline" data-action="overview">Back to the workout view</button>
     <p class="text-sm text-gray-600">${week > 1 ? '' : 'Week 1 is the adaptation week. '}Reps start filled in with the target. Change any set where you did something different.</p>
-    <div class="day-tabs" role="group" aria-label="Choose a workout">
-      ${[1, 2, 3, 4].map((n) => `<button type="button" class="day-tab${n === day ? ' active' : ''}" aria-pressed="${n === day}" data-day-tab="${n}">Day ${n}</button>`).join('')}
+    <div class="day-tabs${CHALLENGE.days.length === 3 ? ' day-tabs-3' : ''}" role="group" aria-label="Choose a workout">
+      ${CHALLENGE.days.map((n) => `<button type="button" class="day-tab${n === day ? ' active' : ''}" aria-pressed="${n === day}" data-day-tab="${n}">Day ${n}</button>`).join('')}
     </div>
     <section class="card grid gap-4">
       <h3 class="text-xl font-bold">Week ${week}, Day ${day}</h3>
       ${checkinButtons(day, 'energy', 'Energy today: 1 very low, 5 very high', 5)}
       ${checkinButtons(day, 'sleep', 'Sleep last night: 1 very badly, 5 very well', 5)}
-      ${day === 4 ? '<p class="exercise-info">Circuit: do 1 set of each exercise from first to last, then rest 90 seconds. Repeat for every round. Each round number below is one trip through the circuit.</p>' : ''}
+      ${list.every((exercise) => exercise.kind === 'circuit') ? '<p class="exercise-info">Circuit: do 1 set of each exercise from first to last, then rest 90 seconds. Repeat for every round. Each round number below is one trip through the circuit.</p>' : ''}
       <div class="exercise-list">
-        ${plan.exercises.filter((exercise) => exercise.day === day).map((exercise) => exerciseCard(exercise, targets[exercise.id])).join('')}
+        ${list.map((exercise) => exerciseCard(exercise, targets[exercise.id])).join('')}
       </div>
       ${checkinButtons(day, 'effort', 'How hard was this session? 1 very easy, 10 maximum', 10)}
     </section>
     <div class="action-row">
-      ${day < 4 ? `<button type="button" class="btn-primary" data-day-tab="${day + 1}">Next: Day ${day + 1}</button>` : ''}
-      <button type="button" class="${day === 4 ? 'btn-primary' : 'btn-outline'}" data-action="finish">Finish week ${week}</button>
+      ${day < lastDay ? `<button type="button" class="btn-primary" data-day-tab="${day + 1}">Next: Day ${day + 1}</button>` : ''}
+      <button type="button" class="${day === lastDay ? 'btn-primary' : 'btn-outline'}" data-action="finish">Finish week ${week}</button>
       ${week > 1 ? '<button type="button" class="btn-outline" data-action="undo">Undo last week</button>' : ''}
     </div>
   </div>`;
@@ -314,10 +322,11 @@ function planPanel(plan, weeks, baseline) {
     }
     const cells = weeks.map((item, i) => {
       if (later(item)) return empty;
+      if (!inWeek(exercise, item.week)) return '<td class="cell" aria-label="Not this week">–</td>';
       const adapted = shortTarget(exercise, item.targets[exercise.id]);
       const planned = shortTarget(exercise, baseline[i].targets[exercise.id]);
       const status = item.done ? item.results[exercise.id].status : '';
-      const changed = adapted !== planned;
+      const changed = !exercise.noPlan && adapted !== planned;
       return `<td class="cell ${status ? 'status-' + status : ''} ${changed ? 'changed' : ''}">
         <div>${esc(adapted)}</div>${changed ? `<div class="planned">Plan: ${esc(planned)}</div>` : ''}
       </td>`;
@@ -329,7 +338,7 @@ function planPanel(plan, weeks, baseline) {
     const cells = weeks.map((item, i) => {
       if (later(item)) return empty;
       const value = item.totals[key];
-      const planned = baseline[i].totals[key];
+      const planned = CHALLENGE.estimatedTotals ? value : baseline[i].totals[key];
       return `<td class="cell ${value !== planned ? 'changed' : ''}"><div>${value}</div>${value !== planned ? `<div class="planned">Plan: ${planned}</div>` : ''}</td>`;
     }).join('');
     return `<tr><th class="exercise-name">${label}</th>${cells}</tr>`;
@@ -347,7 +356,7 @@ function planPanel(plan, weeks, baseline) {
     <div class="card card-flush">
       <h3 class="text-xl font-bold px-5 pt-5">Weekly reps</h3>
       <div class="table-wrap"><table class="plan-table"><thead><tr><th class="exercise-name">Total</th>${header}</tr></thead>
-        <tbody>${totalRow('Pull-ups', 'pull')}${totalRow('Chin-ups', 'chin')}${totalRow('Dips', 'dip')}${totalRow('Push-ups', 'push')}${totalRow('Rows', 'rows')}</tbody></table></div>
+        <tbody>${CHALLENGE.totals.filter(([, key]) => weeks.some((item) => item.totals[key] !== undefined)).map(([label, key]) => totalRow(label, key)).join('')}</tbody></table></div>
     </div>
     <div class="card card-flush">
       <h3 class="text-xl font-bold px-5 pt-5">Targets by week</h3>
@@ -358,7 +367,7 @@ function planPanel(plan, weeks, baseline) {
 }
 
 function weekChanges(plan, item) {
-  return plan.exercises.filter((exercise) => exercise.kind !== 'fixed' && item.results[exercise.id].notable);
+  return plan.exercises.filter((exercise) => exercise.kind !== 'fixed' && inWeek(exercise, item.week) && item.results[exercise.id].notable);
 }
 
 function whyPanel(plan, weeks) {
@@ -366,16 +375,17 @@ function whyPanel(plan, weeks) {
   const groups = done.map((item) => {
     const changes = weekChanges(plan, item);
     if (!changes.length) return '';
-    const next = weeks[item.week];
     return `<section class="card">
       <h3 class="text-xl font-bold">After week ${item.week}</h3>
       <div class="grid gap-3 mt-3">
         ${changes.map((exercise) => {
           const result = item.results[exercise.id];
+          const turn = nextTurn(exercise, item.week);
+          const next = weeks[turn - 1];
           return `<div class="why status-border-${result.status}">
             <div class="font-semibold">${esc(exercise.name)}</div>
             <div class="text-sm text-gray-600">${esc(result.text)}</div>
-            ${next ? `<div class="text-sm mt-1">Next week: <strong>${esc(shortTarget(exercise, next.targets[exercise.id]))}</strong></div>` : ''}
+            ${next ? `<div class="text-sm mt-1">${turn === item.week + 1 ? 'Next week' : `In week ${turn}`}: <strong>${esc(shortTarget(exercise, next.targets[exercise.id]))}</strong></div>` : ''}
           </div>`;
         }).join('')}
       </div>

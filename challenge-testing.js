@@ -3,7 +3,7 @@
 
 // Edit the tests, their order and their explanations here. `fields` are the TEST_FIELDS keys a test fills in.
 // `steps` are the short version on the test screen, `how` is what the Full rules button opens.
-const TESTING_DAYS = [
+const TESTING_DAYS = CHALLENGE.testingDays || [
   {
     day: 1,
     tests: [
@@ -102,7 +102,13 @@ function fieldInfo(key) {
 
 // The B-Low minimum: below it, the plan is built from the minimum instead of the result
 function minimumOf(key) {
-  return fieldInfo(key).anchors[0];
+  const { anchors } = fieldInfo(key);
+  return anchors ? anchors[0] : 0;
+}
+
+// A test with `from` only shows when an earlier result is high enough, like muscle-ups for strong pull-ups
+function testsOf(day) {
+  return TESTING_DAYS[day - 1].tests.filter((test) => !test.from || (testingState().results[test.from.key] || 0) >= test.from.reps);
 }
 
 function testDone(test) {
@@ -110,7 +116,7 @@ function testDone(test) {
 }
 
 function testingDayDone(day) {
-  return TESTING_DAYS[day - 1].tests.every(testDone);
+  return testsOf(day).every(testDone);
 }
 
 function testingComplete() {
@@ -119,16 +125,18 @@ function testingComplete() {
 
 // In a retest, the number to beat replaces the minimum
 function previousResult(test) {
-  if (!testState.retesting) return '';
+  if (!testState.retesting || test.fields.some((key) => testState.results[key] === undefined)) return '';
   return `Last time: ${test.fields.map((key) => (test.type === 'beep' ? 'round ' : '') + testState.results[key]).join(' / ')}`;
 }
 
 // The number to know during the test, short enough for a small label
 function goalText(test) {
+  if (!test.fields.some(minimumOf)) return previousResult(test) || 'Strict reps only';
   return previousResult(test) || `Minimum ${test.type === 'beep' ? 'round ' : ''}${test.fields.map(minimumOf).join(' / ')}`;
 }
 
 function minimumNote(test) {
+  if (!test.fields.some(minimumOf)) return 'There is no minimum. Your result decides which level you train at.';
   const parts = test.fields.map((key) => (test.type === 'beep' ? `round ${minimumOf(key)}` : `${minimumOf(key)} reps${test.fields.length > 1 ? ` ${fieldInfo(key).label.includes('without') ? 'without stopping' : 'with stopping'}` : ''}`));
   return `Minimum for this plan: ${parts.join(' and ')}. If you can't reach it yet, use a resistance band that makes it possible.`;
 }
@@ -204,10 +212,10 @@ function startPlan(results, message) {
 function comparePanel() {
   const cycles = testState.cycles || [];
   const last = cycles[cycles.length - 1];
-  const rows = TEST_FIELDS.map((field) => ({
+  const rows = TEST_FIELDS.filter((field) => !field.optional || last.results[field.key] || testState.results[field.key]).map((field) => ({
     label: field.label.replace(/^Max /, '').replace(/ score$/, '').replace(/^./, (c) => c.toUpperCase()),
-    before: last.results[field.key],
-    after: testState.results[field.key]
+    before: last.results[field.key] || 0,
+    after: testState.results[field.key] || 0
   }));
   const better = rows.filter((row) => row.after > row.before).length;
   const title = better ? `You improved in ${better} of ${rows.length} tests` : 'Your retest is done';
@@ -242,9 +250,9 @@ function comparePanel() {
 function testingPanel() {
   const state = testingState();
   const day = state.activeDay || 1;
-  const info = TESTING_DAYS[day - 1];
+  const single = TESTING_DAYS.length === 1;
   const results = state.results;
-  const rows = info.tests.map((test) => {
+  const rows = testsOf(day).map((test) => {
     const done = testDone(test);
     const line = done ? test.fields.map((key) => results[key]).join(' / ') : previousResult(test) || test.line;
     return `<li class="test-row">
@@ -258,17 +266,17 @@ function testingPanel() {
   }).join('');
   const dayDone = testingDayDone(day);
   const action = dayDone
-    ? `<button type="button" class="btn-outline player-button" data-testing="start" data-day="${day}">Test Day ${day} again</button>`
-    : `<button type="button" class="btn-primary player-button" data-testing="start" data-day="${day}">Start Day ${day}</button>`;
+    ? `<button type="button" class="btn-outline player-button" data-testing="start" data-day="${day}">${single ? 'Do the test again' : `Test Day ${day} again`}</button>`
+    : `<button type="button" class="btn-primary player-button" data-testing="start" data-day="${day}">${single ? (Object.keys(results).length ? 'Continue the test' : 'Start the test') : `Start Day ${day}`}</button>`;
   return `<div class="grid gap-3">
     ${testState.retesting && retestRestText() ? `<div class="message">${esc(retestRestText())}</div>` : ''}
-    <div class="day-tabs day-tabs-3" role="group" aria-label="Choose a testing day">
+    ${single ? '' : `<div class="day-tabs day-tabs-3" role="group" aria-label="Choose a testing day">
       ${TESTING_DAYS.map((item) => `<button type="button" class="day-tab${item.day === day ? ' active' : ''}" aria-pressed="${item.day === day}" data-testing="day" data-day="${item.day}">Day ${item.day}${testingDayDone(item.day) ? ' ✓' : ''}</button>`).join('')}
-    </div>
+    </div>`}
     <section class="card test-card">
       <ol class="test-list">${rows}</ol>
     </section>
-    <p class="tip">${icon('calendar', 20)}<span>${testState.retesting ? 'Do the tests the same way as last time, each day on a separate day.' : 'Do each testing day on a separate day.'}</span></p>
+    <p class="tip">${icon('calendar', 20)}<span>${testState.retesting ? `Do the tests the same way as last time${single ? '' : ', each day on a separate day'}.` : single ? 'Rest 3 to 5 minutes between the tests.' : 'Do each testing day on a separate day.'}</span></p>
     ${action}
     ${testingComplete() ? `<button type="button" class="btn-primary player-button" data-testing="finish-all">${testState.retesting ? 'See how much I improved' : 'Create my plan'}</button>` : ''}
     <div class="small-actions">
@@ -280,11 +288,11 @@ function testingPanel() {
 /* ---------- Guided testing ---------- */
 
 function currentTest() {
-  return TESTING_DAYS[tester.day - 1].tests[tester.index];
+  return testsOf(tester.day)[tester.index];
 }
 
 function testerTop() {
-  const count = TESTING_DAYS[tester.day - 1].tests.length;
+  const count = testsOf(tester.day).length;
   const parts = Array.from({ length: count }, (_, i) => `<i${i <= tester.index ? ' class="on"' : ''}></i>`).join('');
   return `<div class="player-top">
     <span class="test-progress" aria-hidden="true">${parts}</span>
@@ -345,13 +353,13 @@ function testerScreen() {
   const name = `<div class="player-name">${esc(test.name)}</div>`;
 
   if (tester.phase === 'rest') {
-    const next = TESTING_DAYS[tester.day - 1].tests[tester.index + 1];
+    const next = testsOf(tester.day)[tester.index + 1];
     const last = !next;
     return `${testerTop()}
       <div class="player-rest">
         <span class="icon-tile icon-tile-big">${icon(last ? 'trophy' : 'check', 44)}</span>
         <div class="rest-label">Result saved</div>
-        <div class="rest-status">${last ? `Testing Day ${tester.day} is done. Great work!` : 'Rest at least 3 to 5 minutes before the next test.'}</div>
+        <div class="rest-status">${last ? `${TESTING_DAYS.length > 1 ? `Testing Day ${tester.day}` : 'The test'} is done. Great work!` : 'Rest at least 3 to 5 minutes before the next test.'}</div>
       </div>
       ${last ? '' : `<div class="player-next">Next test: ${esc(next.name)}</div>`}
       <button type="button" class="btn-primary player-button" data-testing="${last ? 'exit' : 'next'}">${last ? (testingComplete() ? 'See my results' : 'Back to testing') : 'Start next test'}</button>`;
@@ -443,7 +451,7 @@ function updateTester() {
 function startTesting(day) {
   unlockAudio();
   keepScreenOn();
-  const tests = TESTING_DAYS[day - 1].tests;
+  const tests = testsOf(day);
   const first = tests.findIndex((test) => !testDone(test));
   tester = { day, index: first === -1 ? 0 : first, phase: 'intro', values: {} };
   prepareTest();

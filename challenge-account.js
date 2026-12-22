@@ -7,7 +7,7 @@
   const SUPABASE_KEY = 'sb_publishable_eDXtsUYHrXDELNfE_0LrTA_KPesC0dp';
   const SESSION_KEY = 'sb-nhohgqpvxuibtrtnqewn-auth-token';
   const LAST_USER_KEY = 'challengeLastUser';
-  const APP_SCRIPTS = ['challenge-icons.js?v=3', 'challenge-menu.js?v=8', 'challenge-calendar.js?v=3', 'challenge-workout.js?v=44', 'challenge-testing.js?v=5', 'challenge-test.js?v=47'];
+  const APP_SCRIPTS = ['challenge-icons.js?v=4', 'challenge-menu.js?v=9', 'challenge-calendar.js?v=4', 'challenge-workout.js?v=45', 'challenge-testing.js?v=6', 'challenge-test.js?v=48'];
   const SAVE_DELAY = 1500;
   const RETRY_DELAY = 20000;
   const PAGE_URL = location.origin + location.pathname;

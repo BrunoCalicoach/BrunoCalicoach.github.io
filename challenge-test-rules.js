@@ -4,6 +4,35 @@
 const PLAN_WEEKS = 9;
 // Logs saved from an older plan cannot be replayed on this one, so they are cleared once
 const PLAN_VERSION = 2;
+
+// Everything that differs between the challenges, apart from their exercises. This is the original challenge.
+// challenge-levels-rules.js, loaded after this file, replaces it when the other challenge is chosen.
+let CHALLENGE = {
+  id: 'original',
+  storageKey: 'challengeTestLevel1',
+  pointsKey: 'challengeTestPoints',
+  days: [1, 2, 3, 4],
+  // Weekday (Sunday is 0) to workout: Monday, Wednesday, Friday, Saturday
+  trainingDays: { 1: 1, 3: 2, 5: 3, 6: 4 },
+  testingDays: null,
+  testLength: '3 days',
+  testIntro: `3 testing days create your ${PLAN_WEEKS}-week plan`,
+  totals: [['Pull-ups', 'pull'], ['Chin-ups', 'chin'], ['Dips', 'dip'], ['Push-ups', 'push'], ['Rows', 'rows']]
+};
+
+// An exercise with `on` is part of the plan in those weeks only. Without it, it is there every week.
+function inWeek(exercise, week) {
+  return !exercise.on || exercise.on.includes(week);
+}
+
+function dayExercises(plan, day, week) {
+  return plan.exercises.filter((exercise) => exercise.day === day && inWeek(exercise, week));
+}
+
+// The next week this exercise comes back
+function nextTurn(exercise, week) {
+  return exercise.on ? exercise.on.find((n) => n > week) || PLAN_WEEKS + 1 : week + 1;
+}
 // Lighter week after 2 big misses in a row, or 3 misses of any kind in a row (Bruno, 22 Dec 2026)
 const TEST_RULES = { closePercent: 0.1, closeReps: 2, weeklyLimit: 0.1, bigMissesForLighter: 2, missesForLighter: 3 };
 // How much of a planned step that a miss held back can be made up later, by how the athlete felt that day.
@@ -125,7 +154,7 @@ function level1Plan(p) {
   };
 }
 
-const TEST_PLANS = {
+let TEST_PLANS = {
   low: level1Plan({
     label: 'B-Low',
     description: 'Pull-ups 6 / 10, dips 10 / 15, push-ups 12 / 18 (without / with stopping)',
@@ -207,7 +236,7 @@ function preparePlan(key) {
 
 // The formula: an athlete's plan is built between B-Low, B-Medium and B-High, exercise by exercise.
 // Each exercise follows the test named in Bruno's notes (its `test`, or `tests` for the two sides of a superset).
-const TEST_FIELDS = [
+let TEST_FIELDS = [
   { key: 'pullNo', label: 'Max pull-ups without stopping', anchors: [6, 12, 15] },
   { key: 'pull', label: 'Max pull-ups with stopping', anchors: [10, 16, 20] },
   { key: 'neutral', label: 'Max neutral grip pull-ups without stopping', anchors: [8, 14, 18] },
@@ -336,7 +365,7 @@ function lighterReps(exercise, reps) {
     ? reps.slice(0, -2).map((n) => Math.max(n - 1, 1))
     : reps.slice(0, -1).map((n) => Math.max(n - 1, 1));
   // A lighter week does not go below the adaptation week, unless the target is already lower than it
-  const floor = exercise.seq[0].reps;
+  const floor = exercise.floor || exercise.seq[0].reps;
   return repsTotal(lowered) < repsTotal(floor) && repsTotal(reps) > repsTotal(floor) ? floor.slice() : lowered;
 }
 
@@ -477,7 +506,7 @@ function checkResult(exercise, target, actual) {
 }
 
 function advanceExercise(exercise, state, target, entry, week, day) {
-  const next = week + 1;
+  const next = nextTurn(exercise, week);
   const actual = entry.actual.map((n) => n || 0);
   const result = checkResult(exercise, target, actual);
   const { done, goal } = result;
@@ -761,6 +790,9 @@ function runPlan(plan, logs) {
 
 function shortTarget(exercise, target) {
   const reps = target.reps;
+  if (exercise.kind === 'maxsets') return target.open ? `Max reps, ${reps.length} ${reps.length === 1 ? 'set' : 'sets'}` : `Max reps, goal ${repsTotal(reps)} in total`;
+  if (exercise.kind === 'climb') return target.open ? 'As many rounds as you can' : `Goal: ${reps[0]} ${reps[0] === 1 ? 'round' : 'rounds'}`;
+  if (exercise.kind === 'range' && target.low) return `${target.low} to ${target.high}${exercise.unit || ''}${target.moved ? `, ${target.load.toLowerCase()}` : ''}`;
   if (exercise.kind === 'band') return `1 to 3, ${reps.length} sets, ${target.load}`;
   if (exercise.kind === 'range') return `${reps[0]} to ${target.high}`;
   if (exercise.kind === 'superset') {
@@ -778,7 +810,7 @@ function shortTarget(exercise, target) {
 
 const TEST_MAIN = ['Pull ups submax', 'Dips submax', 'Pull ups EMOM', 'Push ups EMOM'];
 
-const TEST_SCENARIOS = [
+let TEST_SCENARIOS = [
   { id: 'all', label: 'Hits every target', description: 'The plan exactly as drafted.', pick: () => 'hit' },
   { id: 'pull', label: 'Pull-ups get hard', description: 'Close misses on submax pull-ups and the pull-up EMOM in weeks 5 to 8.', pick: (exercise, week) => (['Pull ups submax', 'Pull ups EMOM'].includes(exercise.name) && week >= 5 && week <= 8 ? 'close' : 'hit') },
   { id: 'first', label: 'Beats first sets', description: 'Goes 2 reps past the first-set targets in weeks 3, 6 and 9.', pick: (exercise, week) => (exercise.kind === 'straight' && [3, 6, 9].includes(week) ? 'first' : 'hit') },
@@ -794,9 +826,9 @@ function scenarioLogs(plan, scenario) {
   for (let week = 1; week <= PLAN_WEEKS; week += 1) {
     const targets = runPlan(plan, logs)[week - 1].targets;
     const log = { days: {}, ex: {} };
-    [1, 2, 3, 4].forEach((day) => { log.days[day] = scenario.day ? scenario.day(week) : defaultDay(); });
+    CHALLENGE.days.forEach((day) => { log.days[day] = scenario.day ? scenario.day(week) : defaultDay(); });
     plan.exercises.forEach((exercise) => {
-      if (exercise.kind === 'fixed') return;
+      if (exercise.kind === 'fixed' || !inWeek(exercise, week)) return;
       const type = scenario.pick(exercise, week);
       log.ex[exercise.id] = { actual: fillActual(exercise, targets[exercise.id], week, type), tooEasy: type === 'easy' };
     });

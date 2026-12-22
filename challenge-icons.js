@@ -87,7 +87,7 @@ function exerciseIcon(exercise) {
   if (exercise.block === 'Abs') return 'abs';
   if (exercise.block === 'Legs') return 'squat';
   const name = exercise.name.toLowerCase();
-  const found = [['pull', /pull|chin/], ['dip', /dip/], ['push', /push/], ['row', /row/], ['squat', /squat|lunge|sit/]]
+  const found = [['pull', /pull|chin|muscle/], ['dip', /dip/], ['push', /push/], ['row', /row/], ['squat', /squat|lunge|sit/]]
     .map(([key, words]) => [key, name.search(words)])
     .filter(([, at]) => at >= 0)
     .sort((a, b) => a[1] - b[1]);

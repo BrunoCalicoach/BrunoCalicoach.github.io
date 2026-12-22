@@ -48,7 +48,7 @@ function workoutSetCount(exercise, target, week) {
 
 // Every set of the day in the order it is done. A circuit goes round by round instead of exercise by exercise.
 function workoutSteps(plan, day, targets, week) {
-  const list = plan.exercises.filter((exercise) => exercise.day === day);
+  const list = dayExercises(plan, day, week);
   const steps = [];
   if (list.every((exercise) => exercise.kind === 'circuit')) {
     const rounds = targets[list[0].id].reps.length;
@@ -70,6 +70,7 @@ function workoutSteps(plan, day, targets, week) {
       let after = null;
       if (set < sets - 1) after = Object.assign({ label: 'Rest' }, own);
       // An EMOM has no rest of its own after the last round, so the next exercise gets a normal rest
+      else if (position < list.length - 1 && exercise.restAfter) after = Object.assign({ label: 'Get ready for the next exercise' }, exercise.restAfter);
       else if (position < list.length - 1) after = own.every ? { min: 60, max: 180, label: 'Rest before the next exercise' } : Object.assign({}, own, { label: 'Rest before the next exercise' });
       steps.push({ exercise, set, sets, position, count: list.length, after });
     }
@@ -89,7 +90,9 @@ function stepTarget(step, target) {
   if (exercise.kind === 'superset') {
     return { main: `${reps[set * 2]} ${exercise.sides[0].toLowerCase()}`, sub: `then ${reps[set * 2 + 1]} ${exercise.sides[1].toLowerCase()}` };
   }
-  if (exercise.kind === 'range') return { main: `${reps[set]} to ${target.high} reps`, sub: '' };
+  if (exercise.kind === 'maxsets') return { main: 'Max reps', sub: target.open ? '' : `Goal: ${repsTotal(reps)} in total` };
+  if (exercise.kind === 'climb') return { main: '1 rep, then 2, 3...', sub: target.open ? 'As many rounds as you can' : `Goal: ${reps[0]} ${reps[0] === 1 ? 'round' : 'rounds'}` };
+  if (exercise.kind === 'range') return { main: `${target.low || reps[set]} to ${target.high} reps${exercise.unit || ''}`, sub: target.low ? target.load : '' };
   if (exercise.kind === 'band') return { main: '1 to 3 reps', sub: target.load };
   return { main: `${reps[set]} ${reps[set] === 1 ? 'rep' : 'reps'}`, sub: '' };
 }
@@ -105,7 +108,7 @@ function stepSlots(step) {
   const { exercise, set } = step;
   if (exercise.kind === 'fixed') return [];
   if (exercise.kind === 'superset') return [{ index: set * 2, label: exercise.sides[0] }, { index: set * 2 + 1, label: exercise.sides[1] }];
-  return [{ index: set, label: 'Reps done' }];
+  return [{ index: set, label: exercise.kind === 'climb' ? 'Rounds finished' : 'Reps done' }];
 }
 
 function workoutContext() {
@@ -143,7 +146,7 @@ function adjustBlock(step, title = 'Reps you did') {
   if (!slots.length) return '';
   const entry = draft.ex[step.exercise.id];
   return `<div class="player-adjust">
-    <div class="adjust-title">${esc(title)}</div>
+    <div class="adjust-title">${esc(step.exercise.kind === 'climb' ? 'Rounds you finished' : title)}</div>
     <div class="adjust-row">${slots.map((slot) => `<div class="adjust-slot">
       ${slots.length > 1 ? `<div class="adjust-label">${esc(slot.label)}</div>` : ''}
       <div class="stepper">
@@ -152,7 +155,7 @@ function adjustBlock(step, title = 'Reps you did') {
         <button type="button" class="step" data-workout="adjust" data-ex="${step.exercise.id}" data-set="${slot.index}" data-change="1" aria-label="One rep more">+</button>
       </div>
     </div>`).join('')}</div>
-    <div class="adjust-hint">Leave it if you hit the target.</div>
+    <div class="adjust-hint">${{ maxsets: 'Set it to the reps you really did.', range: 'Set it to the reps you really did.', climb: 'Change it if it is not right.' }[step.exercise.kind] || 'Leave it if you hit the target.'}</div>
   </div>`;
 }
 
@@ -164,7 +167,12 @@ const SKIP_LEAVES = 3;
 const GET_READY = 3;
 
 function intervalSeconds(step) {
-  return step.circuit ? 0 : restWindow(step.exercise.rest).every || 0;
+  return step.circuit || step.exercise.kind === 'climb' ? 0 : restWindow(step.exercise.rest).every || 0;
+}
+
+// Seconds of hold or timed work in a set. `holds` gives every set its own time.
+function holdSeconds(exercise, set) {
+  return (exercise.holds ? exercise.holds[set] : exercise.hold) || 0;
 }
 
 // The first and last step of the clock-driven block the current step belongs to
@@ -189,7 +197,7 @@ function intervalScreen(context, step) {
         <div class="player-count">${rounds} rounds, a new round every ${esc(clock(block.every))}</div>
         <div class="player-target">${esc(goal.main)}</div>
         ${goal.sub ? `<div class="player-sub">${esc(goal.sub)}</div>` : ''}
-        <div class="player-meta">The clock runs by itself. ${step.exercise.hold ? 'Hold until the hold timer ends, rest' : 'Do your reps, rest'} for what is left of the round.</div>
+        <div class="player-meta">The clock runs by itself. ${step.exercise.timedWork ? 'Work until the timer ends, rest' : step.exercise.hold ? 'Hold until the hold timer ends, rest' : 'Do your reps, rest'} for what is left of the round.</div>
       </div>
       <button type="button" class="btn-primary player-button" data-workout="interval-start">Start ${step.exercise.kind === 'emom' ? 'EMOM' : 'the clock'}</button>`;
   }
@@ -202,7 +210,7 @@ function intervalScreen(context, step) {
       <div class="player-count">Round ${round + 1} of ${rounds}</div>
       <div class="player-target">${esc(goal.main)}</div>
       ${goal.sub ? `<div class="player-sub">${esc(goal.sub)}</div>` : ''}
-      ${step.exercise.hold ? '<div class="hold-clock" id="interval-hold" role="timer"></div>' : ''}
+      ${holdSeconds(step.exercise, round) ? '<div class="hold-clock" id="interval-hold" role="timer"></div>' : ''}
       <div class="player-meta">${next ? `Next round: ${esc(next)}` : 'Last round'}</div>
     </div>
     <div class="interval-clock-block">
@@ -214,14 +222,75 @@ function intervalScreen(context, step) {
     ${round > 0 ? adjustBlock(context.steps[player.index - 1], 'Reps you did last round') : ''}`;
 }
 
+// Ladder: 1 rep, then 2, 3... A new round starts by itself until the athlete can't finish one and taps End
+function climbScreen(step, target) {
+  const every = restWindow(step.exercise.rest).every;
+  const goal = stepTarget(step, target);
+  if (!player.climb) {
+    return `${topBar(step)}
+      ${playerName(step.exercise)}
+      <div class="player-media">${playerMedia(step.exercise)}</div>
+      <div class="player-main">
+        <div class="player-count">A new round every ${esc(clock(every))}</div>
+        <div class="player-target">${esc(goal.main)}</div>
+        <div class="player-sub">${esc(goal.sub)}</div>
+        <div class="player-meta">Every round adds 1 rep. When you can't finish a round in time, tap End ladder.</div>
+      </div>
+      <button type="button" class="btn-primary player-button" data-workout="climb-start">Start ladder</button>`;
+  }
+  return `${topBar(step)}
+    ${playerName(step.exercise)}
+    <div class="player-media player-media-small">${playerMedia(step.exercise)}</div>
+    <div class="player-main">
+      <div class="player-count" id="climb-round">Round 1</div>
+      <div class="player-target" id="climb-reps">1 rep</div>
+      <div class="player-sub">${esc(goal.sub)}</div>
+    </div>
+    <div class="interval-clock-block">
+      <div class="rest-label" id="climb-label">Get into position. Starts in</div>
+      <div class="rest-clock" id="climb-clock">${GET_READY}</div>
+      <div class="interval-bar" aria-hidden="true"><span id="climb-fill"></span></div>
+    </div>
+    <button type="button" class="btn-outline player-button" data-workout="climb-end" id="climb-end" disabled>End ladder</button>`;
+}
+
+function updateClimbClock(now) {
+  const climb = player.climb;
+  const big = document.getElementById('climb-clock');
+  if (!big) return;
+  const fill = document.getElementById('climb-fill');
+  if (now < climb.startedAt) {
+    const wait = Math.ceil((climb.startedAt - now) / 1000);
+    if (climb.lastTick !== `ready-${wait}`) { climb.lastTick = `ready-${wait}`; countdownBeep(); }
+    big.textContent = String(wait);
+    return;
+  }
+  const seconds = (now - climb.startedAt) / 1000;
+  const round = Math.floor(seconds / climb.every) + 1;
+  const left = climb.every - (seconds % climb.every);
+  if (climb.round !== round) {
+    climb.round = round;
+    roundStartBeep();
+    saveTestState();
+  }
+  document.getElementById('climb-round').textContent = `Round ${round}`;
+  document.getElementById('climb-reps').textContent = `${round} ${round === 1 ? 'rep' : 'reps'}`;
+  document.getElementById('climb-label').textContent = 'Next round in';
+  document.getElementById('climb-end').disabled = false;
+  const tick = Math.ceil(left);
+  if (tick <= 3 && climb.lastTick !== `${round}-${tick}`) { climb.lastTick = `${round}-${tick}`; countdownBeep(); }
+  big.textContent = clock(left);
+  fill.style.width = `${(1 - left / climb.every) * 100}%`;
+}
+
 function workScreen(step, target) {
   const goal = stepTarget(step, target);
-  const meta = [step.exercise.tempo && 'Tempo ' + step.exercise.tempo, step.exercise.kind !== 'band' && target && target.load].filter(Boolean).join(' · ');
+  const meta = [step.exercise.tempo && 'Tempo ' + step.exercise.tempo, !['band', 'range'].includes(step.exercise.kind) && target && target.load].filter(Boolean).join(' · ');
   const label = step.after ? (step.circuit || step.exercise.kind === 'emom' || step.exercise.roundLabel ? 'Round done' : 'Set done') : 'Last set done';
   // A hold gets a timer instead of reps: it counts down and moves on by itself
   const hold = step.exercise.hold;
   let action = `<button type="button" class="btn-primary player-button" data-workout="done">${label}</button>`;
-  if (hold && !player.holdAt) action = `<button type="button" class="btn-primary player-button" data-workout="hold">Start ${hold} sec hold</button>`;
+  if (hold && !player.holdAt) action = `<button type="button" class="btn-primary player-button" data-workout="hold">Start ${hold} sec ${step.exercise.timedWork ? 'work' : 'hold'}</button>`;
   return `${topBar(step)}
     ${playerName(step.exercise)}
     <div class="player-media">${playerMedia(step.exercise)}</div>
@@ -286,7 +355,7 @@ function checkRow(key, name, question, max, low, high) {
 
 function reviewScreen(context) {
   const done = player.check.effort && player.check.energy && player.check.sleep;
-  const adaptive = context.plan.exercises.filter((exercise) => exercise.day === player.day && exercise.kind !== 'fixed');
+  const adaptive = context.plan.exercises.filter((exercise) => exercise.day === player.day && exercise.kind !== 'fixed' && !exercise.noEasy && inWeek(exercise, context.week));
   return `<div class="player-review">
     <div>
       <h2 class="text-2xl font-bold">Workout complete</h2>
@@ -295,7 +364,7 @@ function reviewScreen(context) {
     ${checkRow('effort', 'flame', 'How hard was it?', 10, 'very easy', 'maximum')}
     ${checkRow('energy', 'bolt', 'Your energy today', 5, 'very low', 'very high')}
     ${checkRow('sleep', 'moon', 'Sleep last night', 5, 'very bad', 'very good')}
-    <div>
+    <div${adaptive.length ? '' : ' hidden'}>
       <div class="checkin-label title-icon">${icon('check', 20)}Anything too easy? Tap it</div>
       <div class="easy-chips">${adaptive.map((exercise) => `<button type="button" class="easy-chip${draft.ex[exercise.id].tooEasy ? ' active' : ''}" aria-pressed="${!!draft.ex[exercise.id].tooEasy}" data-workout="easy" data-ex="${exercise.id}">${esc(exercise.name)}</button>`).join('')}</div>
     </div>
@@ -321,6 +390,7 @@ function playerScreen() {
   if (player.phase === 'review') body = reviewScreen(context);
   else if (player.phase === 'last') body = lastSetScreen(step);
   else if (player.phase === 'rest') body = restScreen(step, context.steps[player.index + 1], context.targets);
+  else if (step.exercise.kind === 'climb') body = climbScreen(step, context.targets[step.exercise.id]);
   else if (intervalSeconds(step)) body = intervalScreen(context, step);
   else body = workScreen(step, context.targets[step.exercise.id]);
   return `<div class="player${player.phase === 'review' ? ' player-scroll' : ''}">${body}${player.confirmExit ? exitPrompt() : ''}</div>`;
@@ -372,6 +442,10 @@ function updatePlayerClock() {
   if (block && (player.phase !== 'work' || player.index < block.first || player.index > block.last)) player.interval = null;
   if (player.interval) {
     updateIntervalClock(now);
+    return;
+  }
+  if (player.phase === 'work' && player.climb) {
+    updateClimbClock(now);
     return;
   }
   if (player.phase === 'work' && player.holdAt) {
@@ -499,11 +573,12 @@ function updateIntervalClock(now) {
   }
   const left = block.every - (seconds % block.every);
   // A hold counts down at the start of each round, then the rest of the round is rest
-  if (block.hold) {
+  const hold = block.holds ? block.holds[round] : block.hold;
+  if (hold) {
     const into = seconds % block.every;
     const holdClock = document.getElementById('interval-hold');
-    if (holdClock) holdClock.textContent = into < block.hold ? `Hold ${clock(block.hold - into)}` : 'Hold done, rest';
-    if (into >= block.hold && block.holdBeep !== round) {
+    if (holdClock) holdClock.textContent = into < hold ? `${block.timedWork ? 'Work' : 'Hold'} ${clock(hold - into)}` : block.timedWork ? 'Time! Rest' : 'Hold done, rest';
+    if (into >= hold && block.holdBeep !== round) {
       block.holdBeep = round;
       beep();
     }
@@ -605,6 +680,10 @@ function handleWorkoutClick(button) {
       player.interval.startedAt += Date.now() - player.interval.pausedAt;
       player.interval.pausedAt = null;
     }
+    if (player.climb && player.climb.pausedAt) {
+      player.climb.startedAt += Date.now() - player.climb.pausedAt;
+      player.climb.pausedAt = null;
+    }
     keepScreenOn();
     saveTestState();
     renderPlayer();
@@ -617,7 +696,7 @@ function handleWorkoutClick(button) {
     const week = currentWeek();
     const targets = runPlan(plan, testState.logs)[week - 1].targets;
     plan.exercises.forEach((exercise) => {
-      if (exercise.day !== day || exercise.kind === 'fixed') return;
+      if (exercise.day !== day || exercise.kind === 'fixed' || !inWeek(exercise, week)) return;
       draft.ex[exercise.id] = { actual: fillActual(exercise, targets[exercise.id], week, 'hit'), tooEasy: false };
     });
     startWorkout(day);
@@ -635,10 +714,20 @@ function handleWorkoutClick(button) {
     beep();
     saveTestState();
     renderPlayer();
+  } else if (action === 'climb-start') {
+    player.climb = { every: restWindow(step.exercise.rest).every, startedAt: Date.now() + GET_READY * 1000, round: 0 };
+    saveTestState();
+    renderPlayer();
+  } else if (action === 'climb-end' && player.climb) {
+    // The round in progress was not finished
+    draft.ex[step.exercise.id].actual[0] = Math.max(0, (player.climb.round || 1) - 1);
+    player.climb = null;
+    beep();
+    stepDone(step);
   } else if (action === 'interval-start') {
     const block = intervalBlock(context.steps, player.index);
     player.index = block.first;
-    player.interval = { first: block.first, last: block.last, every: block.every, hold: step.exercise.hold || 0, startedAt: Date.now() + GET_READY * 1000 };
+    player.interval = { first: block.first, last: block.last, every: block.every, hold: step.exercise.hold || 0, holds: step.exercise.holds, timedWork: step.exercise.timedWork, startedAt: Date.now() + GET_READY * 1000 };
     saveTestState();
     renderPlayer();
   } else if (action === 'skip' && player.interval) {
@@ -691,11 +780,11 @@ function handleWorkoutClick(button) {
     closePlayer();
     // Back to the start menu after every saved workout
     testState.tab = 'home';
-    if ([1, 2, 3, 4].every((n) => draft.daysDone[n])) {
+    if (CHALLENGE.days.every((n) => draft.daysDone[n])) {
       finishWeek();
     } else {
       lastMessage = `Day ${day} saved. Great work!`;
-      draft.activeDay = [1, 2, 3, 4].find((n) => !draft.daysDone[n]);
+      draft.activeDay = CHALLENGE.days.find((n) => !draft.daysDone[n]);
       saveTestState();
       render();
       window.scrollTo({ top: 0 });
@@ -712,6 +801,7 @@ function handleWorkoutClick(button) {
     // A hold left halfway starts again from its button
     player.holdAt = null;
     if (player.interval) player.interval.pausedAt = Date.now();
+    if (player.climb) player.climb.pausedAt = Date.now();
     closePlayer();
     saveTestState();
     render();

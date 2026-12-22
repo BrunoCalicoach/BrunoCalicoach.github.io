@@ -5,7 +5,7 @@
   if (member) return;
 
   const SHIFT_KEY = 'challengeTestShift';
-  const POINTS_KEY = 'challengeTestPoints';
+  const POINTS_KEY = CHALLENGE.pointsKey;
   const MAX_POINTS = 10;
   // How the quick log fills in a week: which result every exercise gets, and how the athlete felt
   const MODES = {
@@ -40,7 +40,7 @@
     const cycle = cycleNumber() > 1 ? `Cycle ${cycleNumber()}, ` : '';
     if (week > PLAN_WEEKS) return `${cycle}all ${PLAN_WEEKS} weeks done${testState.retesting ? ', retest started' : ''}`;
     const done = draft ? Object.keys(draft.daysDone || {}).filter((day) => draft.daysDone[day]).length : 0;
-    return `${cycle}week ${week}, ${done} of 4 workouts done`;
+    return `${cycle}week ${week}, ${done} of ${CHALLENGE.days.length} workouts done`;
   }
 
   function dateText() {
@@ -95,7 +95,7 @@
     }
     const lines = [];
     now.weeks.forEach((item, i) => {
-      const changes = now.plan.exercises.filter((exercise) => exercise.kind !== 'fixed').map((exercise) => {
+      const changes = now.plan.exercises.filter((exercise) => exercise.kind !== 'fixed' && inWeek(exercise, item.week)).map((exercise) => {
         const a = shortTarget(exercise, before.weeks[i].targets[exercise.id]);
         const b = shortTarget(exercise, item.targets[exercise.id]);
         return a === b ? '' : `<li><strong>${esc(exercise.name)}</strong><br>${esc(a)} → ${esc(b)}</li>`;
@@ -115,11 +115,11 @@
     const week = currentWeek();
     const targets = runPlan(plan, testState.logs)[week - 1].targets;
     const how = MODES[mode];
-    [1, 2, 3, 4].forEach((day) => {
+    CHALLENGE.days.forEach((day) => {
       if (draft.daysDone[day]) return;
       draft.days[day] = Object.assign({}, how.day || defaultDay(), { date: todayText(), minutes: 45 });
       draft.daysDone[day] = true;
-      plan.exercises.filter((exercise) => exercise.day === day && exercise.kind !== 'fixed').forEach((exercise) => {
+      dayExercises(plan, day, week).filter((exercise) => exercise.kind !== 'fixed').forEach((exercise) => {
         draft.ex[exercise.id] = { actual: fillActual(exercise, targets[exercise.id], week, how.pick), tooEasy: how.pick === 'easy' };
       });
     });
@@ -133,7 +133,7 @@
     const targets = runPlan(plan, testState.logs)[week - 1].targets;
     delete draft.daysDone[day];
     draft.days[day] = defaultDay();
-    plan.exercises.filter((exercise) => exercise.day === day && exercise.kind !== 'fixed').forEach((exercise) => {
+    dayExercises(plan, day, week).filter((exercise) => exercise.kind !== 'fixed').forEach((exercise) => {
       draft.ex[exercise.id] = { actual: fillActual(exercise, targets[exercise.id], week, 'hit'), tooEasy: false };
     });
     draft.activeDay = day;
@@ -150,6 +150,7 @@
     if (player) {
       ['startedAt', 'phaseAt', 'roundAt', 'holdAt'].forEach((key) => { if (player[key]) player[key] -= step; });
       if (player.interval) player.interval.startedAt -= step;
+      if (player.climb) player.climb.startedAt -= step;
       updatePlayerClock();
     }
     if (tester && tester.startedAt) {
@@ -171,7 +172,7 @@
     const week = currentWeek();
     const training = planned && week <= PLAN_WEEKS && draft;
     const points = readPoints();
-    const days = training ? [1, 2, 3, 4].map((day) => (draft.daysDone[day]
+    const days = training ? CHALLENGE.days.map((day) => (draft.daysDone[day]
       ? button('redo-day', `Redo Day ${day}`, `data-day="${day}"`)
       : `<span class="tools-day">Day ${day} open</span>`)).join('') : '';
     const athletes = [['custom', 'Real testing']].concat(Object.keys(TEST_PLANS).map((key) => [key, TEST_PLANS[key].label]));
@@ -180,6 +181,11 @@
         <div><strong>Testing panel</strong><div class="tools-small">${esc(whereText())}</div></div>
         <button type="button" class="player-exit icon-button" data-tool="close" aria-label="Close">${icon('close', 20)}</button>
       </div>
+      <section>
+        <h3>${icon('plan', 18)}Challenge</h3>
+        <div class="tools-modes" role="group" aria-label="Challenge">${CHALLENGE_LIST.map((item) => `<button type="button" class="tools-mode${item.id === CHALLENGE.id ? ' active' : ''}" aria-pressed="${item.id === CHALLENGE.id}" data-tool="challenge" data-challenge="${item.id}">${esc(item.name)}</button>`).join('')}</div>
+        <p class="tools-small">Each one keeps its own results, workouts and saved points.</p>
+      </section>
       <section class="tools-view">
         <div class="tools-modes" role="group" aria-label="Version">
           <button type="button" class="tools-mode${memberView ? '' : ' active'}" aria-pressed="${!memberView}" data-tool="view" data-member="">Testing version</button>
@@ -272,6 +278,12 @@
     notice = '';
     if (tool === 'open') open = !open;
     else if (tool === 'close') open = false;
+    else if (tool === 'challenge') {
+      if (target.dataset.challenge === CHALLENGE.id) return;
+      saveTestState();
+      // The page starts again with the other challenge's plan and its own saved training
+      try { localStorage.setItem(CHALLENGE_KEY, target.dataset.challenge); location.reload(); return; } catch (error) { notice = 'This browser blocks saving, so the challenge can\'t be switched.'; }
+    }
     else if (tool === 'day' || tool === 'day-real') {
       testDayShift = tool === 'day-real' ? 0 : testDayShift + Number(target.dataset.change);
       try { localStorage.setItem(SHIFT_KEY, String(testDayShift)); } catch (error) { /* Stays for this visit */ }

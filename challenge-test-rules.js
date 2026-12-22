@@ -4,7 +4,11 @@
 const PLAN_WEEKS = 9;
 // Logs saved from an older plan cannot be replayed on this one, so they are cleared once
 const PLAN_VERSION = 2;
-const TEST_RULES = { closePercent: 0.1, closeReps: 2, weeklyLimit: 0.1, stallSessions: 2 };
+// Lighter week after 2 big misses in a row, or 3 misses of any kind in a row (Bruno, 22 Dec 2026)
+const TEST_RULES = { closePercent: 0.1, closeReps: 2, weeklyLimit: 0.1, bigMissesForLighter: 2, missesForLighter: 3 };
+// How much of a planned step that a miss held back can be made up later, by how the athlete felt that day.
+// A bad day says little about the plan, so it is made up in full; a miss on a good day means this pace suits them.
+const CATCH_UP = { low: 1, middle: 0.5, high: 0 };
 
 // One pull step and one push step per workout. Week 2 is the step out of the adaptation week.
 const PULL_WEEKS = [2, 3, 5, 6, 7, 9];
@@ -493,6 +497,18 @@ function advanceExercise(exercise, state, target, entry, week, day) {
   }
 
   const last = exercise.seq.length - 1;
+  const scheduled = exercise.weeks.includes(next);
+  // A planned step this week cannot take is partly kept for later, see CATCH_UP
+  const holdStep = (share) => { if (scheduled) state.owed += share; };
+
+  // The adaptation week is meant to be easy for everyone, so a miss there changes nothing
+  if (result.status !== 'hit' && week === 1) {
+    result.notable = true;
+    result.text = `${detail} Week 1 is the adaptation week, so a miss here doesn't change the plan.`;
+    if (scheduled) state.idx = Math.min(state.idx + 1, last);
+    return result;
+  }
+
   if (result.status !== 'hit') {
     const label = result.status === 'close' ? 'Close miss' : 'Big miss';
     result.notable = true;
@@ -502,18 +518,29 @@ function advanceExercise(exercise, state, target, entry, week, day) {
     const feeling = readiness(day);
     if (feeling === 'low') {
       result.status = 'low';
+      holdStep(CATCH_UP.low);
       result.text = `${detail} Low energy and sleep, so the same target repeats next week. Rested, it should go better.`;
       return result;
     }
-    state.stall += 1;
+    state.rate = CATCH_UP[feeling];
+    holdStep(state.rate);
+    state.misses += 1;
+    state.bigMisses = result.status === 'big' ? state.bigMisses + 1 : 0;
     if (state.lighter) {
       result.text = `${label}. ${detail} Stays on the lighter target. An athlete stuck here should talk to the coach.`;
       return result;
     }
-    if (state.stall >= TEST_RULES.stallSessions) {
+    if (state.bigMisses >= TEST_RULES.bigMissesForLighter || state.misses >= TEST_RULES.missesForLighter) {
+      const why = state.bigMisses >= TEST_RULES.bigMissesForLighter ? "Second big miss" : "Third miss";
       state.lighter = true;
-      state.stall = 0;
-      result.text = `${label}. ${detail} Second session in a row without progress, so next week is lighter: one set fewer and about 1 rep less per set.`;
+      state.misses = 0;
+      state.bigMisses = 0;
+      state.rate = 0;
+      result.text = `${label}. ${detail} ${why} in a row, so next week is lighter: one set fewer and about 1 rep less per set.`;
+      return result;
+    }
+    if (result.status === 'close') {
+      result.text = `Close miss. ${detail} Only a few reps short, so the same target repeats next week.`;
       return result;
     }
     const reason = feeling === 'high'
@@ -532,14 +559,17 @@ function advanceExercise(exercise, state, target, entry, week, day) {
     return result;
   }
 
-  state.stall = 0;
+  state.misses = 0;
+  state.bigMisses = 0;
   if (state.lighter) {
+    holdStep(state.rate);
     state.lighter = false;
     result.notable = true;
     result.text = 'Lighter week done. Returns to the target from before it.';
     return result;
   }
   if (state.custom) {
+    holdStep(state.rate);
     // Climb back to the plan by 1 rep per set each week instead of jumping straight back
     const planned = exercise.seq[state.idx].reps;
     const climbed = exercise.kind === 'emom'
@@ -576,7 +606,6 @@ function advanceExercise(exercise, state, target, entry, week, day) {
   }
 
   // The scheduled step, then any extra step earned. The weekly limit can take back only the extra.
-  const scheduled = exercise.weeks.includes(next);
   if (scheduled && day.effort >= 10 && !entry.tooEasy) {
     result.notable = true;
     result.text = 'Target hit at maximum effort, so the planned step waits.';
@@ -585,6 +614,16 @@ function advanceExercise(exercise, state, target, entry, week, day) {
   }
   state.beforeExtra = state.idx;
   state.floorBefore = state.firstFloor;
+  state.owedBefore = state.owed;
+
+  // Back on plan after a miss: one held-back step is made up per week, never two at once
+  if (state.owed >= 1 && state.idx < last && day.effort < 10) {
+    state.idx += 1;
+    state.owed -= 1;
+    result.extra = true;
+    result.notable = true;
+    result.text = 'Target hit again, so this makes up a step the plan held back after the miss.';
+  }
 
   // Extra reps on the first set lift the next first set; extra reps elsewhere move the plan up
   const counted = exercise.kind === 'straight'
@@ -602,9 +641,13 @@ function advanceExercise(exercise, state, target, entry, week, day) {
   }
   if (entry.tooEasy) {
     state.idx = Math.min(state.idx + 1, last);
+    // Too easy also pays back every step still held back from earlier misses
+    const caughtUp = Math.min(Math.floor(state.owed), last - state.idx);
+    state.idx += caughtUp;
+    state.owed = 0;
     result.extra = true;
     result.notable = true;
-    result.text = 'Marked too easy, so this gets an extra step next week.';
+    result.text = caughtUp ? 'Marked too easy, so this catches up with the plan.' : 'Marked too easy, so this gets an extra step next week.';
   }
   if (exercise.kind === 'straight' && actual[0] > exercise.seq[state.idx].reps[0]) {
     state.firstFloor = actual[0];
@@ -648,6 +691,16 @@ function advanceCircuit(plan, circuit, targets, log) {
   const first = members.find((exercise) => results[exercise.id].status !== 'hit');
   const missResult = results[first.id];
   missResult.notable = true;
+  if (circuit.stage === 0) {
+    circuit.stage = 1;
+    missResult.text = 'Week 1 is the adaptation week, so a missed circuit doesn\'t change the plan.';
+    return results;
+  }
+  const allClose = members.every((exercise) => results[exercise.id].status !== 'big');
+  if (feeling !== 'low' && allClose) {
+    missResult.text = 'Circuit reps only a few short, so the same circuit repeats next week.';
+    return results;
+  }
   if (feeling === 'low') {
     members.forEach((exercise) => { if (results[exercise.id].status !== 'hit') results[exercise.id].status = 'low'; });
     missResult.text = 'Circuit reps missed with low energy and sleep, so the same circuit repeats next week.';
@@ -668,7 +721,7 @@ function runPlan(plan, logs) {
   const circuit = { stage: 0, stall: 0 };
   const adaptive = plan.exercises.filter((exercise) => exercise.kind !== 'fixed');
   adaptive.forEach((exercise) => {
-    states[exercise.id] = { idx: 0, custom: null, lighter: false, stall: 0, band: 0, firstFloor: 0 };
+    states[exercise.id] = { idx: 0, custom: null, lighter: false, misses: 0, bigMisses: 0, owed: 0, rate: 0, band: 0, firstFloor: 0 };
   });
   const allTargets = () => {
     const targets = {};
@@ -694,6 +747,7 @@ function runPlan(plan, logs) {
           if (familyTotals(plan, allTargets())[family] > totals[family] * (1 + TEST_RULES.weeklyLimit)) {
             states[exercise.id].idx = states[exercise.id].beforeExtra;
             states[exercise.id].firstFloor = states[exercise.id].floorBefore;
+            states[exercise.id].owed = states[exercise.id].owedBefore;
             results[exercise.id].extra = false;
             results[exercise.id].text += ' The weekly limit holds this step back for now.';
           }

@@ -22,7 +22,11 @@
   let compared = null;
   let notice = '';
 
-  try { testDayShift = Number(localStorage.getItem(SHIFT_KEY)) || 0; } catch (error) { /* Starts on the real date */ }
+  const VIEW_KEY = 'challengeAthleteView';
+  try {
+    testDayShift = Number(localStorage.getItem(SHIFT_KEY)) || 0;
+    memberView = localStorage.getItem(VIEW_KEY) === 'yes';
+  } catch (error) { /* Starts on the real date, in the testing version */ }
 
   const clone = (value) => JSON.parse(JSON.stringify(value));
   const readPoints = () => { try { return JSON.parse(localStorage.getItem(POINTS_KEY)) || []; } catch (error) { return []; } };
@@ -176,6 +180,13 @@
         <div><strong>Testing panel</strong><div class="tools-small">${esc(whereText())}</div></div>
         <button type="button" class="player-exit icon-button" data-tool="close" aria-label="Close">${icon('close', 20)}</button>
       </div>
+      <section class="tools-view">
+        <div class="tools-modes" role="group" aria-label="Version">
+          <button type="button" class="tools-mode${memberView ? '' : ' active'}" aria-pressed="${!memberView}" data-tool="view" data-member="">Testing version</button>
+          <button type="button" class="tools-mode${memberView ? ' active' : ''}" aria-pressed="${memberView}" data-tool="view" data-member="yes">Preview as an athlete</button>
+        </div>
+        <p class="tools-small">${memberView ? 'You see the app the way athletes will: for now, the plan shows one week ahead only. The controls below still work.' : 'All 9 weeks are visible. Switch to the athlete preview to see what athletes get.'}</p>
+      </section>
       ${notice ? `<div class="message">${esc(notice)}</div>` : ''}
 
       <section>
@@ -224,8 +235,6 @@
         <p class="tools-small">Real testing uses your own results. The others are ready-made plans for each level.</p>
         <div class="tools-modes">${athletes.map(([key, label]) => `<button type="button" class="tools-mode${key === testState.athlete ? ' active' : ''}" data-tool="athlete" data-athlete="${key}">${esc(label)}</button>`).join('')}</div>
         ${planned ? `<p class="tools-small">Fill all ${PLAN_WEEKS} weeks with a story:</p><div class="tools-modes">${TEST_SCENARIOS.map((scenario) => `<button type="button" class="tools-mode" data-tool="scenario" data-scenario="${scenario.id}" title="${esc(scenario.description)}">${esc(scenario.label)}</button>`).join('')}</div>` : ''}
-        <p class="tools-small">Calendar and table:</p>
-        <div class="tools-modes"><button type="button" class="tools-mode${memberView ? '' : ' active'}" data-tool="view" data-member="">All 9 weeks</button><button type="button" class="tools-mode${memberView ? ' active' : ''}" data-tool="view" data-member="yes">Like members: one week ahead</button></div>
         <div class="tools-row">${button('fresh', 'Start completely fresh')}</div>
         <p class="tools-small">Big changes save a point first, so you can always go back.</p>
       </section>
@@ -233,7 +242,7 @@
   }
 
   function draw() {
-    root.innerHTML = `<button type="button" class="tools-toggle" data-tool="open" aria-expanded="${open}">${icon('info', 18)}Test</button>
+    root.innerHTML = `<button type="button" class="tools-toggle" data-tool="open" aria-expanded="${open}">${icon('info', 18)}${memberView ? 'Athlete preview' : 'Test'}</button>
       ${open ? `<div class="tools-backdrop" data-tool="close"></div>${panel()}` : ''}`;
   }
 
@@ -298,6 +307,7 @@
       compared = null;
     } else if (tool === 'view') {
       memberView = Boolean(target.dataset.member);
+      try { localStorage.setItem(VIEW_KEY, memberView ? 'yes' : ''); } catch (error) { /* Stays for this visit */ }
       calendarWeek = null;
       render();
     } else if (tool === 'skip') skipAhead();

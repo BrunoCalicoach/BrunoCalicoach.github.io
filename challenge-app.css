@@ -1559,6 +1559,7 @@ html.workout-open .tools-toggle{ bottom:auto; top:14px; right:70px; }
 .tools-backdrop{ position:fixed; inset:0; z-index:61; background:rgba(0,0,0,.35); }
 .tools-sheet{ position:fixed; z-index:62; left:0; right:0; bottom:0; max-height:88vh; overflow-y:auto; display:grid; gap:18px; padding:18px 16px 28px; border-radius:22px 22px 0 0; background:#ffffff; color:#111827; }
 @media (min-width:768px){ .tools-sheet{ left:auto; top:0; width:420px; max-height:none; border-radius:0; } }
+.tools-sheet section.tools-view{ border-top:0; padding-top:0; }
 .tools-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 .tools-sheet section{ display:grid; gap:8px; padding-top:14px; border-top:1px solid #ececec; }
 .tools-sheet h3{ display:flex; align-items:center; gap:8px; font-weight:700; }

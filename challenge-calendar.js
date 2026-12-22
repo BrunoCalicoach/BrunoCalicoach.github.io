@@ -4,9 +4,11 @@
 // The week on screen. Empty means the week the member is training now.
 let calendarWeek = null;
 
-// Members see one week ahead only: later weeks still change with how they train, so showing them would confuse.
-// The test page shows all weeks, unless the testing panel switches on the member view.
+// True for members, and on the test page when "Preview as an athlete" is on.
+// Everything that differs between Bruno's testing version and what athletes get checks this one flag.
 let memberView = Boolean(window.challengeMember);
+
+// Members see one week ahead only: later weeks still change with how they train, so showing them would confuse.
 
 function lastShownWeek() {
   return memberView ? Math.min(PLAN_WEEKS, currentWeek() + 1) : PLAN_WEEKS;

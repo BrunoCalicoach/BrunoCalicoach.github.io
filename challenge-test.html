@@ -6,6 +6,11 @@
 <meta name="robots" content="noindex, nofollow">
 
 <script>
+// The testing version holds the whole plans, so online it leads to the member app
+if (location.hostname.endsWith('brunozgela.com')) location.replace('challenge-app.html');
+</script>
+
+<script>
 // Runs before the page draws, so dark mode does not flash white first
 (function () {
   let saved = null;

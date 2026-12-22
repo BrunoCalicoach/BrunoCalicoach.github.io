@@ -442,8 +442,7 @@
     bar.hidden = true;
     show('Sign-ups are closed right now', `You are logged in as ${user.email}. If you joined with a different email, log out and use that one.`,
       actionButton('Check again', 'btn-primary', openAccount),
-      actionButton('Log out', 'btn-outline', logOut),
-      el('p', { class: 'text-sm text-gray-600 mt-4' }, 'Not in the challenge yet? ', el('a', { href: 'challenge.html', class: 'underline', textContent: 'See what it includes' }), '.'));
+      actionButton('Log out', 'btn-outline', logOut));
   }
 
   /* ---------- Consent: asked once, before any training is stored (GDPR, ratings are health data) ---------- */

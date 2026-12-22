@@ -8,7 +8,6 @@ const FIGURES = (function () {
   const ARM = 15;
   const NECK = 11;
   const FLOOR = 114;
-  const FRAMES = 30;
 
   /* ---------- Movement helpers ---------- */
 
@@ -51,30 +50,34 @@ const FIGURES = (function () {
   };
   const arm = (shoulder, hand, bend, look) => line([shoulder, joint(shoulder, hand, ARM, bend), hand], 6, look);
   const leg = (hip, foot, look, bend = 1) => line([hip, joint(hip, foot, BONE, bend), foot], 7, look);
-  const shoe = (foot, look) => line([foot, [foot[0] + 5, foot[1] + 1]], 6, look);
   const trunk = (hip, shoulder) => line([hip, shoulder], 11);
-  // Something to load the exercise with: a plate on a chain from the belt
-  const plate = ([x, y], chain = 20) => [line([[x, y], [x, y + chain]], 1.8, 'gear'), dot([x, y + chain + 5], 8, 'extra')];
+  // A weight plate on a chain. `belt` is where the chain is fixed at the hips, `low` where its ends meet.
+  const plate = (belt, low, chain) => [...belt.map((point) => line([point, low], 3, 'chain')), line([low, [low[0], low[1] + chain]], 3, 'chain'), dot([low[0], low[1] + chain + 7], 8, 'extra')];
 
   /* ---------- Standing, seen from the side ---------- */
 
-  function squatBody(depth, lift = 0, straight = 0) {
-    const foot = [52, 109 - lift];
-    const hip = mix([51, 70 - lift], [35, 92], depth);
-    const lean = mix(3, 36, depth);
-    const shoulder = polar(hip, 180 - lean, TORSO);
-    const hand = polar(shoulder, mix(mix(8, 96, depth), -25, straight), 28);
-    return [leg(hip, foot), shoe(foot), trunk(hip, shoulder), headFrom(shoulder, hip, 8), arm(shoulder, hand, 1)];
+  // The heel stays down and the knee only moves forward while the hip goes back and down
+  function squatLeg(foot, depth, shin, thigh) {
+    const knee = polar(foot, 180 - mix(4, shin, depth), BONE);
+    return { knee, hip: polar(knee, 180 + mix(2, thigh, depth), BONE) };
   }
 
+  function squatBody(depth, lift = 0, swing = 0) {
+    const foot = [54, 109.5 - lift];
+    const { knee, hip } = squatLeg(foot, depth, 30, 88);
+    const shoulder = polar(hip, 180 - mix(3, 36, depth), TORSO);
+    const hand = polar(shoulder, mix(mix(6, 90, depth), -25, swing), 28);
+    return [line([hip, knee, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, 8), line([shoulder, hand], 6)];
+  }
+
+  // With `hand` the athlete holds on to a post, otherwise the arms stay straight in front
   function pistolBody(depth, hand) {
-    const foot = [48, 109];
-    const hip = mix([48, 70], [35, 95], depth);
-    const shoulder = polar(hip, 180 - mix(3, 32, depth), TORSO);
-    const free = polar(hip, mix(22, 88, depth), 39);
+    const foot = [50, 109.5];
+    const { knee, hip } = squatLeg(foot, depth, 33, 98);
+    const shoulder = polar(hip, 180 - mix(3, 34, depth), TORSO);
     return [
-      line([hip, polar(hip, mix(26, 88, depth), BONE), free], 7, 'far'), leg(hip, foot), shoe(foot), trunk(hip, shoulder), headFrom(shoulder, hip, 8),
-      arm(shoulder, hand || polar(shoulder, mix(30, 92, depth), 28), 1)
+      line([hip, polar(hip, mix(24, 88, depth), 2 * BONE - 1)], 7, 'far'), line([hip, knee, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, 8),
+      hand ? arm(shoulder, hand, -1) : line([shoulder, polar(shoulder, mix(20, 90, depth), 28)], 6)
     ];
   }
 
@@ -83,7 +86,7 @@ const FIGURES = (function () {
     const hip = [55, hipY];
     const shoulder = polar(hip, 177, TORSO);
     return [
-      leg(hip, off, 'far'), shoe(off, 'far'), leg(hip, near), shoe(near), trunk(hip, shoulder), headFrom(shoulder, hip),
+      leg(hip, off, 'far'), leg(hip, near), trunk(hip, shoulder), headFrom(shoulder, hip),
       line([shoulder, polar(shoulder, -28, ARM), polar(polar(shoulder, -28, ARM), 60, ARM)], 6)
     ];
   }
@@ -98,18 +101,18 @@ const FIGURES = (function () {
   }
 
   function pushUp(k) {
-    const foot = [16, 105];
-    const { shoulder, hip } = plankTo(foot, mix(82, 100.5, k));
-    return [floor(4, 116), line([foot, hip], 7), line([foot, [14, 110]], 5), trunk(hip, shoulder), headFrom(shoulder, hip, 8), arm(shoulder, [78, 110], -1)];
+    const foot = [14, 109.5];
+    const { shoulder, hip } = plankTo(foot, mix(82, 102.5, k));
+    return [floor(4, 116), line([foot, hip], 7), trunk(hip, shoulder), headFrom(shoulder, hip, 8), arm(shoulder, [77, 110], -1)];
   }
 
   function row(k) {
-    const foot = [14, 107];
+    const foot = [14, 109.5];
     const bar = [62, 58];
     const { shoulder, hip } = plankTo(foot, mix(82, 67, k));
     // The elbows end up behind the back, which a joint between shoulder and bar cannot show
     const elbow = mix([72, 70], [61, 80], k);
-    return [floor(4, 116), line([bar, [62, FLOOR]], 2.6, 'gear'), line([foot, hip], 7), line([foot, [16, 101]], 5), trunk(hip, shoulder), headFrom(shoulder, hip, 6), dot(bar, 4, 'gear'), line([shoulder, elbow, bar], 6)];
+    return [floor(4, 116), line([bar, [62, FLOOR]], 2.6, 'gear'), line([foot, hip], 7), trunk(hip, shoulder), headFrom(shoulder, hip, 6), dot(bar, 4, 'gear'), line([shoulder, elbow, bar], 6)];
   }
 
   /* ---------- Dips, seen from the side ---------- */
@@ -123,7 +126,7 @@ const FIGURES = (function () {
     const foot = polar(knee, -78, BONE);
     const parts = [floor(), line([[22, FLOOR], [22, rail], [98, rail], [98, FLOOR]], 2.8, 'gear')];
     if (extra === 'band') parts.push(line([[42, rail], knee, [72, rail]], 3, 'extra'));
-    return parts.concat([line([hip, knee, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, -8), arm(shoulder, hand, -1)], extra === 'weight' ? plate([hip[0] + 5, hip[1]], 11) : []);
+    return parts.concat([line([hip, knee, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, -8), arm(shoulder, hand, -1)], extra === 'weight' ? plate([[hip[0] - 5, hip[1] - 6], [hip[0] + 6, hip[1] - 4]], [hip[0] + 2, hip[1] + 2], 12) : []);
   }
 
   /* ---------- Hanging, seen from the front ---------- */
@@ -137,10 +140,10 @@ const FIGURES = (function () {
     const parts = frame();
     if (extra === 'handles') parts.push(dot([60 - grip, BAR], 3.6, 'gear'), dot([60 + grip, BAR], 3.6, 'gear'));
     parts.push(line([[56, y + TORSO], [56, y + 55]], 7), line([[64, y + TORSO], [64, y + 55]], 7), line([[60, y + 2], [60, y + TORSO - 2]], 15));
-    // The band and the weight are in front of the body, the head in front of the band
-    if (extra === 'band') parts.push(line([[60, BAR], [55, y + 57], [65, y + 57], [60, BAR]], 2.6, 'extra'));
-    if (extra === 'weight') parts.push(...plate([60, y + TORSO]));
     parts.push(dot([60, y - NECK], 6.6));
+    // The band and the weight are in front of the whole body
+    if (extra === 'band') parts.push(line([[60, BAR], [55, y + 57], [65, y + 57], [60, BAR]], 2.6, 'extra'));
+    if (extra === 'weight') parts.push(...plate([[53, y + TORSO - 3], [67, y + TORSO - 3]], [60, y + TORSO + 4], 14));
     [-1, 1].forEach((side) => {
       const shoulder = [60 + side * 7, y];
       const hand = [60 + side * grip, BAR];
@@ -186,17 +189,20 @@ const FIGURES = (function () {
 
   /* ---------- Muscle-up: from the hang, around the bar, to straight arms on top ---------- */
 
-  function muscleUp(t, band) {
-    const bar = [76, 66];
-    const shoulder = at(t, [[0, [75, 95]], [0.06, [75, 95]], [0.2, [64, 77]], [0.29, [61, 63]], [0.37, [70, 50]], [0.5, [78, 37]], [0.64, [78, 37]], [0.74, [70, 50]], [0.81, [61, 63]], [0.88, [64, 77]], [0.98, [75, 95]], [1, [75, 95]]]);
-    const body = at(t, [[0, 0], [0.2, 20], [0.29, 4], [0.37, -28], [0.5, -4], [0.64, -4], [0.74, -28], [0.81, 4], [0.88, 16], [1, 0]]);
-    const hip = polar(shoulder, body, TORSO);
-    const knee = polar(hip, at(t, [[0, 6], [0.2, 30], [0.37, 6], [0.64, 6], [0.88, 20], [1, 6]]), BONE);
-    const foot = polar(knee, -55, BONE);
-    const parts = [line([bar, [18, 66], [18, 152]], 2.8, 'gear'), line([[8, 152], [32, 152]], 2.6, 'gear')];
-    if (band) parts.push(line([bar, knee], 3, 'extra'));
-    return parts.concat([line([hip, knee, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, -10), dot(bar, 4, 'gear'), arm(shoulder, bar, -1)]);
+  // One curve from k 0 to 1: the shoulders go around the bar in an arch, the body leans back, then forward over the bar
+  function muscleUp(k, band) {
+    const bar = [98, 60];
+    const turn = k * Math.PI;
+    const shoulder = [bar[0] - 17 * Math.sin(turn) + 3 * k, bar[1] + 29 * Math.cos(turn)];
+    const lean = Math.sin(2 * turn);
+    const hip = polar(shoulder, 17 * lean - 10 * k, TORSO);
+    const foot = polar(hip, 24 * lean - 10 * k, 2 * BONE);
+    const parts = [line([bar, [34, 60], [34, 164]], 2.8, 'gear'), line([[24, 164], [46, 164]], 2.6, 'gear'), line([hip, foot], 7), trunk(hip, shoulder), headFrom(shoulder, hip, 6)];
+    // In front of the body, behind the hands
+    if (band) parts.push(line([bar, [foot[0] - 3.5, foot[1] + 1], [foot[0] + 3.5, foot[1] + 1], bar], 3, 'extra'));
+    return parts.concat([dot(bar, 4, 'gear'), arm(shoulder, bar, -1)]);
   }
+  const muscleRep = (t) => at(t, [[0, 0], [0.05, 0], [0.46, 1], [0.58, 1], [0.96, 0], [1, 0]]);
 
   /* ---------- The exercises ---------- */
 
@@ -217,7 +223,7 @@ const FIGURES = (function () {
     const hip = [60 + x * 14, mix(78, 93, low)];
     const y = hip[1] - TORSO;
     const parts = [floor()];
-    [-1, 1].forEach((n) => { const foot = [60 + n * 23, 109]; parts.push(leg([hip[0] + n * 4, hip[1]], foot, 'body', n), line([foot, [foot[0] + n * 4, 110]], 6)); });
+    [-1, 1].forEach((n) => { const foot = [60 + n * 23, 109.5]; parts.push(leg([hip[0] + n * 4, hip[1]], foot, 'body', n)); });
     parts.push(line([[hip[0], hip[1] - 2], [hip[0], y + 2]], 15), dot([hip[0], y - NECK], 6.6));
     [-1, 1].forEach((n) => parts.push(line([[hip[0] + n * 7, y], [hip[0] + n * 11, y + 13], [hip[0] + n * 1.5, y + 11]], 6)));
     return parts;
@@ -234,8 +240,8 @@ const FIGURES = (function () {
     negativePullUp: { name: 'Negative pull-ups', group: 'Pull', seconds: 5, still: 0.5, draw: (t) => pullUp(at(t, [[0, 0], [0.03, 0], [0.15, 1], [0.22, 1], [0.95, 0], [1, 0]]), 21).concat(line([[96, 44], [96, 74]], 3, 'extra'), line([[90, 67], [96, 74], [102, 67]], 3, 'extra')) },
     row: { name: 'Australian pull-ups (rows)', group: 'Pull', video: 'rZh7jaGAgZQ', draw: (t) => row(rep(t)) },
     chinRow: { name: 'Australian chin-ups', group: 'Pull', draw: (t) => row(rep(t)) },
-    muscleUp: { name: 'Muscle-ups', group: 'Pull', seconds: 4, still: 0.55, box: 158, draw: (t) => muscleUp(t) },
-    bandMuscleUp: { name: 'Band-assisted muscle-ups', group: 'Pull', seconds: 4, still: 0.55, box: 158, draw: (t) => muscleUp(t, true) },
+    muscleUp: { name: 'Muscle-ups', group: 'Pull', seconds: 4.6, still: 0.5, box: 168, frames: 60, draw: (t) => muscleUp(muscleRep(t)) },
+    bandMuscleUp: { name: 'Band-assisted muscle-ups', group: 'Pull', seconds: 4.6, still: 0.5, box: 168, frames: 60, draw: (t) => muscleUp(muscleRep(t), true) },
     dip: { name: 'Dips', group: 'Push', video: 'vB0jOPge8s4', draw: (t) => dip(rep(t)) },
     bandDip: { name: 'Band-assisted dips', group: 'Push', draw: (t) => dip(rep(t), 'band') },
     weightedDip: { name: 'Weighted dips', group: 'Push', draw: (t) => dip(rep(t), 'weight') },
@@ -249,10 +255,10 @@ const FIGURES = (function () {
     jumpLunge: { name: 'Jumping lunges', group: 'Legs', seconds: 2, still: 0, draw: (t) => lunge(t, true) },
     sideSquat: { name: 'Side squats', group: 'Legs', seconds: 4.4, still: 0.27, draw: sideSquat },
     pistol: { name: 'Pistol squats', group: 'Legs', seconds: 3.2, draw: (t) => [floor(), ...pistolBody(rep(t))] },
-    supportedPistol: { name: 'Supported pistol squats', group: 'Legs', seconds: 3.2, video: 'lmlGqj43KZ4', draw: (t) => [floor(), line([[75, FLOOR], [75, 30]], 3, 'gear'), ...pistolBody(rep(t), [75, 60])] },
+    supportedPistol: { name: 'Supported pistol squats', group: 'Legs', seconds: 3.2, video: 'lmlGqj43KZ4', draw: (t) => [floor(), line([[77, FLOOR], [77, 30]], 3, 'gear'), ...pistolBody(rep(t), [77, 59])] },
     wallSit: {
       name: 'Wall sit', group: 'Legs', seconds: 3.6,
-      draw: (t) => { const y = 62 + breathe(t) * 0.5; return [floor(), line([[29, FLOOR], [29, 18]], 3, 'gear'), line([[38, 89], [58, 89], [58, 109]], 7), shoe([58, 109]), trunk([38, 89], [38, y]), dot([39, y - NECK], 6.6), line([[38, y], [42, y + 14], [55, y + 19]], 6)]; }
+      draw: (t) => { const y = 62 + breathe(t) * 0.5; return [floor(), line([[29, FLOOR], [29, 18]], 3, 'gear'), line([[38, 89], [58, 89], [58, 109]], 7), trunk([38, 89], [38, y]), dot([39, y - NECK], 6.6), line([[38, y], [42, y + 14], [55, y + 19]], 6)]; }
     },
     kneeRaise: { name: 'Knee raises', group: 'Abs', draw: (t) => hang(between({}, { swing: 5, body: 12, thigh: 108, shin: 8 }, rep(t))) },
     legRaise: { name: 'Leg raises', group: 'Abs', draw: (t) => hang(between({}, LSIT, rep(t))) },
@@ -298,11 +304,11 @@ const FIGURES = (function () {
   }
 
   function figure(key, moving = true) {
-    const { name, draw, seconds = 2.8, still = 0.48, box = 120 } = list[key];
+    const { name, draw, seconds = 2.8, still = 0.48, box = 120, frames: count = 30 } = list[key];
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const frames = Array.from({ length: FRAMES + 1 }, (_, i) => draw(i / FRAMES));
+    const frames = Array.from({ length: count + 1 }, (_, i) => draw(i / count));
     const show = moving && !calm;
-    const parts = frames[0].map((_, i) => part(frames.map((drawn) => drawn[i]), seconds, show, show ? 0 : Math.round(still * FRAMES)));
+    const parts = frames[0].map((_, i) => part(frames.map((drawn) => drawn[i]), seconds, show, show ? 0 : Math.round(still * count)));
     return `<svg class="figure" viewBox="0 0 ${box} ${box}" role="img" aria-label="${name}">${parts.join('')}</svg>`;
   }
 

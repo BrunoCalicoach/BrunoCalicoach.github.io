@@ -1552,10 +1552,11 @@ html[data-theme="dark"] button.test-chip{ background:#1c1f26; border-color:#4b55
 
 /* ---------- Moving exercise figures (challenge-figures.js) and the Exercise Showcase ---------- */
 
-.figure{ --body:#006666; --far:#7db8b8; --gear:#9ca3af; --extra:#d39b1f; display:block; flex:none; overflow:visible; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.figure{ --body:#006666; --far:#7db8b8; --gear:#9ca3af; --chain:#b4bcc8; --extra:#d39b1f; display:block; flex:none; overflow:visible; fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .fig-body{ stroke:var(--body); }
 .fig-far{ stroke:var(--far); }
 .fig-gear{ stroke:var(--gear); }
+.fig-chain{ stroke:var(--chain); stroke-dasharray:2.4 4.6 .1 4.6; }
 .fig-extra{ stroke:var(--extra); }
 .figure .fig-dot{ stroke:none; }
 .fig-dot.fig-body{ fill:var(--body); }
@@ -1575,7 +1576,7 @@ html[data-theme="dark"] button.test-chip{ background:#1c1f26; border-color:#4b55
 .video-dialog-top{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
 .video-dialog iframe{ display:block; width:100%; aspect-ratio:16 / 9; border:0; border-radius:12px; background:#000000; }
 
-html[data-theme="dark"] .figure{ --body:#5cc9c9; --far:#2f7f80; --gear:#6b7280; --extra:#e8c46a; }
+html[data-theme="dark"] .figure{ --body:#5cc9c9; --far:#2f7f80; --gear:#6b7280; --chain:#596273; --extra:#e8c46a; }
 html[data-theme="dark"] .figure-plus{ color:#a7afbc; }
 html[data-theme="dark"] .showcase-card,
 html[data-theme="dark"] .video-dialog{ background:#1c1f26; border-color:#2d323c; color:#f3f4f6; }

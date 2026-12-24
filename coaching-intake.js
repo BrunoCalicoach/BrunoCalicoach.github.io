@@ -113,3 +113,33 @@ function intakeProblem(f, v) {
   if (f.type === 'email' && !/^\S+@\S+\.\S+$/.test(String(v))) return 'Please enter a valid email.';
   return '';
 }
+
+// The input for one question; get and set read and write its answer. Used by the athlete's form and by Bruno's "Fill in for them".
+function intakeControl(f, get, set, onChange) {
+  const v = get(f);
+  if (f.type === 'choice') {
+    const box = el('div', { class: 'choice-grid' + (f.wide ? ' wide' : '') });
+    const draw = () => box.replaceChildren(...intakeOptions(f).map(([k, label]) => el('button', { type: 'button', class: 'choice-btn' + (String(get(f)) === String(k) ? ' active' : ''), 'aria-pressed': String(String(get(f)) === String(k)),
+      onclick: () => { set(f, k); draw(); onChange(); } }, label)));
+    draw();
+    return box;
+  }
+  if (f.type === 'multi') {
+    const chosen = new Set(Array.isArray(v) ? v : []);
+    return el('div', { class: 'allergen-chips' }, ...intakeOptions(f).map(([k, label]) => {
+      const box = el('input', { type: 'checkbox', checked: chosen.has(k) });
+      box.addEventListener('change', () => { if (box.checked) chosen.add(k); else chosen.delete(k); set(f, intakeOptions(f).map(([o]) => o).filter((o) => chosen.has(o))); onChange(); });
+      return el('label', { class: 'allergen-chip pick' }, box, label);
+    }));
+  }
+  if (f.type === 'textarea') {
+    const t = el('textarea', { class: 'field', value: v || '', placeholder: f.placeholder || '', rows: 3 });
+    t.addEventListener('input', () => { set(f, t.value); onChange(); });
+    return t;
+  }
+  const type = { number: 'text', tel: 'tel', email: 'email', date: 'date', time: 'time' }[f.type] || 'text';
+  const input = el('input', { class: 'field', type, value: v ?? '', placeholder: f.placeholder || '', inputMode: f.type === 'number' ? 'decimal' : null, max: f.type === 'date' ? today() : null,
+    autocomplete: f.type === 'tel' ? 'tel' : f.type === 'email' ? 'email' : f.key === 'name' ? 'name' : null });
+  input.addEventListener('input', () => { set(f, input.value); onChange(); });
+  return f.unit ? el('div', { class: 'row nowrap', style: 'gap:8px' }, el('div', { class: 'grow' }, input), el('span', { class: 'muted' }, f.unit)) : input;
+}

@@ -101,6 +101,7 @@ addTranslations({
   'Your initial form': 'Tvoj početni upitnik',
   'Before you start': 'Prije nego što kreneš',
   'Bruno asked you to look over your initial form again. Your earlier answers are filled in: update anything that has changed and send it again.': 'Bruno te zamolio da ponovno pregledaš početni upitnik. Tvoji raniji odgovori su već upisani: promijeni ono što se promijenilo i pošalji ga ponovno.',
+  'Bruno already filled in some answers from your chat. Check them, change anything that isn\'t right and answer the rest. Your answers are saved after every step, so you can finish later.': 'Bruno je već upisao neke odgovore iz vašeg razgovora. Provjeri ih, promijeni ono što nije točno i odgovori na ostala pitanja. Odgovori se spremaju nakon svakog koraka pa možeš završiti i kasnije.',
   'Before your first plan, Bruno needs to get to know you. It takes about 5–10 minutes and your answers are saved after every step, so you can finish later. Please be thorough: the more Bruno knows, the better he can coach you.': 'Prije prvog plana Bruno te treba upoznati. Traje oko 5–10 minuta, a odgovori se spremaju nakon svakog koraka pa možeš završiti i kasnije. Budi temeljit: što Bruno više zna, to te bolje može voditi.',
   'You are offline': 'Nisi online',
   'Something went wrong': 'Nešto je pošlo po zlu',

@@ -219,36 +219,10 @@ function intakeForm({ onDone, editing = false }) {
   const set = (f, v) => { if (f.profile) profile[f.key] = v; else answers[f.key] = v; };
   let step = Math.max(0, Math.min(sections.length - 1, editing ? 0 : (S.intake?.answers?._step || 0)));
   const reopened = !editing && S.intake && !S.intake.submitted_at && S.intake.answers?._sentBefore;
+  const prefilled = !editing && !reopened && S.intake?.answers?._prefilled;
   tabsNav.classList.add('hidden');
 
-  function control(f, onChange) {
-    const v = get(f);
-    if (f.type === 'choice') {
-      const box = el('div', { class: 'choice-grid' + (f.wide ? ' wide' : '') });
-      const draw = () => box.replaceChildren(...intakeOptions(f).map(([k, label]) => el('button', { type: 'button', class: 'choice-btn' + (String(get(f)) === String(k) ? ' active' : ''), 'aria-pressed': String(String(get(f)) === String(k)),
-        onclick: () => { set(f, k); draw(); onChange(); } }, label)));
-      draw();
-      return box;
-    }
-    if (f.type === 'multi') {
-      const chosen = new Set(Array.isArray(v) ? v : []);
-      return el('div', { class: 'allergen-chips' }, ...intakeOptions(f).map(([k, label]) => {
-        const box = el('input', { type: 'checkbox', checked: chosen.has(k) });
-        box.addEventListener('change', () => { if (box.checked) chosen.add(k); else chosen.delete(k); set(f, intakeOptions(f).map(([o]) => o).filter((o) => chosen.has(o))); onChange(); });
-        return el('label', { class: 'allergen-chip pick' }, box, label);
-      }));
-    }
-    if (f.type === 'textarea') {
-      const t = el('textarea', { class: 'field', value: v || '', placeholder: f.placeholder || '', rows: 3 });
-      t.addEventListener('input', () => { set(f, t.value); onChange(); });
-      return t;
-    }
-    const type = { number: 'text', tel: 'tel', email: 'email', date: 'date', time: 'time' }[f.type] || 'text';
-    const input = el('input', { class: 'field', type, value: v ?? '', placeholder: f.placeholder || '', inputMode: f.type === 'number' ? 'decimal' : null, max: f.type === 'date' ? today() : null,
-      autocomplete: f.type === 'tel' ? 'tel' : f.type === 'email' ? 'email' : f.key === 'name' ? 'name' : null });
-    input.addEventListener('input', () => { set(f, input.value); onChange(); });
-    return f.unit ? el('div', { class: 'row nowrap', style: 'gap:8px' }, el('div', { class: 'grow' }, input), el('span', { class: 'muted' }, f.unit)) : input;
-  }
+  const control = (f, onChange) => intakeControl(f, get, set, onChange);
 
   // Saves what is there so far (the athlete can close the app and continue later)
   async function saveDraft(submitted) {
@@ -325,6 +299,7 @@ function intakeForm({ onDone, editing = false }) {
         el('h1', {}, step === 0 && !editing ? `Hi ${(answers.name || S.client.name).split(' ')[0]}!` : s.title)),
       step === 0 && !editing ? el('p', { class: 'soft' }, reopened
         ? 'Bruno asked you to look over your initial form again. Your earlier answers are filled in: update anything that has changed and send it again.'
+        : prefilled ? 'Bruno already filled in some answers from your chat. Check them, change anything that isn\'t right and answer the rest. Your answers are saved after every step, so you can finish later.'
         : 'Before your first plan, Bruno needs to get to know you. It takes about 5–10 minutes and your answers are saved after every step, so you can finish later. Please be thorough: the more Bruno knows, the better he can coach you.') : null,
       el('div', { class: 'intake-steps', 'aria-label': `Step ${step + 1} of ${sections.length}` }, ...sections.map((x, i) => el('span', { class: i < step ? 'done' : i === step ? 'now' : '' }))),
       el('div', { class: 'small muted' }, `Step ${step + 1} of ${sections.length} · ${s.title}`),

@@ -186,6 +186,73 @@ async function renderAthlete(content) {
   if (C.tab === 'settings') renderSettings(body);
 }
 
+/* ---------- Fill in the initial form for an athlete (from a chat or a call); they check it, add the rest and send it ---------- */
+
+// Only until the athlete starts the form themselves, so nothing they wrote can be overwritten
+const canPrefill = (intake) => intake === null || Boolean(intake && !intake.submitted_at && intake.answers?._prefilled && intake.answers._step === undefined);
+// Health data waits for the athlete's own consent in the app
+const needsConsent = (s, f) => s.key === 'health' || ['start_weight', 'allergies'].includes(f.key);
+
+let PREFILL_DRAFT = null; // unsaved answers survive closing the window by accident
+
+function prefillForm() {
+  const c = client(), first = c.name.split(' ')[0];
+  if (PREFILL_DRAFT?.id !== c.user_id) PREFILL_DRAFT = { id: c.user_id, answers: clone(C.d.intake?.answers || {}), profile: { ...C.d.profile }, changed: new Set() };
+  const { answers, profile, changed } = PREFILL_DRAFT;
+  const consent = Boolean(C.d.profile?.consent_at);
+  const get = (f) => (f.profile ? (profile[f.key] ?? '') : answers[f.key]);
+  const set = (f, v) => { changed.add(f.key); if (f.profile) profile[f.key] = v; else answers[f.key] = v; };
+  const sections = intakeSectionsFor(c.tier === 'pro').map((s) => ({ ...s,
+    fields: s.fields.filter((f) => !['name', 'email'].includes(f.key) && (consent || !needsConsent(s, f))) })).filter((s) => s.fields.length);
+  const all = sections.flatMap((s) => s.fields);
+  const isEmpty = (v) => v === undefined || v === null || String(v).trim() === '' || (Array.isArray(v) && !v.length);
+  const msg = el('p', { class: 'msg' });
+  const errs = new Map();
+  const question = (f) => {
+    const err = el('p', { class: 'msg err small' }); errs.set(f.key, err);
+    const q = el('div', { class: 'q' }, el('div', { class: 'q-label' }, f.label), intakeControl(f, get, set, () => { err.textContent = ''; toggle(); }), err);
+    const toggle = () => all.filter((x) => x.showIf).forEach((x) => { const box = boxes.get(x.key); if (box) box.hidden = !x.showIf(answers); });
+    return q;
+  };
+  const boxes = new Map();
+  const cards = sections.map((s) => el('div', { class: 'card stack' }, cardHead(s.icon, s.title),
+    ...s.fields.map((f) => { const q = question(f); if (f.showIf) q.hidden = !f.showIf(answers); boxes.set(f.key, q); return q; })));
+  const save = el('button', { class: 'btn primary block', type: 'button', onclick: async () => {
+    let bad = null;
+    for (const f of all) {
+      const problem = isEmpty(get(f)) || (f.showIf && !f.showIf(answers)) ? '' : intakeProblem(f, get(f));
+      errs.get(f.key).textContent = problem;
+      if (problem && !bad) bad = f.key;
+    }
+    if (bad) return boxes.get(bad).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    save.disabled = true; msg.className = 'msg'; msg.textContent = 'Saving…';
+    try {
+      // Look again right before saving: the athlete may have started the form in the meantime
+      const now = (await Data.select('coaching_intake', { client_id: c.user_id }))[0] || null;
+      if (!canPrefill(now)) {
+        msg.className = 'msg err'; msg.textContent = `Not saved: ${first} has already started the form. Close this and reload the page to see their answers.`;
+        return;
+      }
+      const prof = { user_id: c.user_id };
+      for (const f of all) if (f.profile && changed.has(f.key)) {
+        const v = profile[f.key];
+        prof[f.key] = isEmpty(v) ? null : ['height_cm', 'start_weight', 'activity'].includes(f.key) ? num(v) : v;
+      }
+      for (const f of all) if (!f.profile && (isEmpty(answers[f.key]) || (f.showIf && !f.showIf(answers)))) delete answers[f.key];
+      const row = { client_id: c.user_id, answers: { ...answers, _prefilled: true }, submitted_at: null };
+      if (Object.keys(prof).length > 1) await Data.upsert('coaching_profiles', prof);
+      await Data.upsert('coaching_intake', row);
+      C.d.profile = { ...C.d.profile, ...prof }; C.d.intake = row;
+      PREFILL_DRAFT = null;
+      m.close(); toast(`Saved. ${first} sees these answers in the form.`); render();
+    } catch (e) { save.disabled = false; msg.className = 'msg err'; msg.textContent = 'Not saved: ' + e.message; }
+  } }, 'Save answers');
+  const m = modal(`Fill in for ${first}`,
+    el('p', { class: 'soft' }, `Fill in what you already know and leave the rest empty. ${first} checks your answers, adds what's missing and sends the form.`),
+    consent ? null : el('p', { class: 'small muted' }, `${first} answers the health questions${c.tier === 'pro' ? ', weight and allergies' : ' and weight'} in the app, after agreeing to share health data. Please don't write injuries or illnesses here.`),
+    ...cards, save, msg);
+}
+
 /* ---------- Overview: the Initial Form and the athlete's key numbers in one place ---------- */
 
 function renderOverview(body) {
@@ -202,6 +269,7 @@ function renderOverview(body) {
   const sentBefore = Boolean(a._sentBefore);
   const status = intake === undefined ? el('span', { class: 'pill' }, 'Form not set up')
     : intake?.submitted_at ? el('span', { class: 'status-badge done' }, icon('check', 14), `Sent ${niceDate(ymd(intake.submitted_at))}`)
+    : a._prefilled && canPrefill(intake) ? el('span', { class: 'status-badge partial' }, 'Filled in by you, not sent yet')
     : intake ? el('span', { class: 'status-badge partial' }, sentBefore ? 'Asked to update' : `In progress · step ${(a._step || 0) + 1} of ${sections.length}`)
     : el('span', { class: 'pill warn' }, 'Not started');
   const askAgain = intake?.submitted_at ? el('button', { class: 'btn small ghost', type: 'button', onclick: async () => {
@@ -211,6 +279,8 @@ function renderOverview(body) {
       await Data.upsert('coaching_intake', row); C.d.intake = row; render();
     } catch (e) { alert('Not saved: ' + e.message); }
   } }, 'Ask to update') : null;
+
+  const prefill = canPrefill(intake) ? el('button', { class: 'btn small' + (intake ? ' ghost' : ' primary'), type: 'button', onclick: prefillForm }, intake ? 'Edit answers' : 'Fill in for them') : null;
 
   // Contact and basics
   const phone = String(a.phone || '').trim();
@@ -268,10 +338,10 @@ function renderOverview(body) {
 
   const empty = intake === undefined
     ? el('div', { class: 'notice warn' }, 'The Initial Form needs the database update first: run supabase/coaching-update-2026-11-26-initial-form.sql in the Supabase SQL Editor.')
-    : !intake ? el('div', { class: 'notice' }, `${c.name.split(' ')[0]} hasn't started the initial form yet. The app asks for it the next time they open it.`) : null;
+    : !intake ? el('div', { class: 'notice' }, `${c.name.split(' ')[0]} hasn't started the initial form yet. The app asks for it the next time they open it. Already know some answers? Tap "Fill in for them".`) : null;
 
   body.replaceChildren(el('div', { class: 'stack' },
-    el('div', { class: 'card stack' }, cardHead('users', a.name || c.name, el('div', { class: 'row nowrap', style: 'gap:8px' }, status, askAgain)), contact, now),
+    el('div', { class: 'card stack' }, cardHead('users', a.name || c.name, el('div', { class: 'row nowrap', style: 'gap:8px' }, status, askAgain, prefill)), contact, now),
     empty,
     intake ? el('div', { class: 'overview-grid' }, ...sections.map(sectionCard)) : null));
 }
